@@ -170,6 +170,7 @@ export function makeSearchPlacesTool({ signal, emit }: Deps) {
         .describe('Optional Mapbox category slug (e.g. "coffee", "park").'),
     }),
     execute: async (input) => {
+      signal?.throwIfAborted();
       emitPlanToolProgress(
         emit,
         'searchPlaces',
@@ -178,6 +179,7 @@ export function makeSearchPlacesTool({ signal, emit }: Deps) {
       );
       try {
         const candidates = await fetchCandidates(input, signal);
+        signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,
           'searchPlaces',
@@ -185,16 +187,11 @@ export function makeSearchPlacesTool({ signal, emit }: Deps) {
           completedMessage(input.query, candidates.length),
         );
         return { candidates };
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Place search failed.';
-        emitPlanToolProgress(
-          emit,
-          'searchPlaces',
-          'failed',
-          `Place search failed for “${input.query}”: ${message}`,
-        );
-        throw error;
+      } catch {
+        signal?.throwIfAborted();
+        const message = 'Place search failed.';
+        emitPlanToolProgress(emit, 'searchPlaces', 'failed', message);
+        throw new Error(message);
       }
     },
   });

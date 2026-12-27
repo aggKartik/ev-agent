@@ -7,10 +7,8 @@ import ItineraryStage from '#/features/plan/components/ItineraryStage';
 import PlanStage from '#/features/plan/components/PlanStage';
 import { usePersistVehicleOverrides } from '#/features/plan/hooks/usePersistVehicleOverrides';
 import { usePlanForm } from '#/features/plan/hooks/usePlanForm';
-import {
-  usePlanStreamSubscription,
-  usePlanSubmit,
-} from '#/features/plan/hooks/usePlanSubmit';
+import { usePlanStreamSubscription } from '#/features/plan/hooks/usePlanStreamSubscription';
+import { usePlanSubmit } from '#/features/plan/hooks/usePlanSubmit';
 import { useStatus } from '#/features/plan/store';
 import { trpc } from '#/lib/trpc';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
@@ -48,9 +46,9 @@ function PlanRoute() {
   const sessionLabel =
     status === 'ready'
       ? 'TRIP · READY'
-      : status === 'planning'
-        ? 'TRIP · PLANNING'
-        : 'TRIP · NEW';
+      : status === 'draft'
+        ? 'TRIP · NEW'
+        : 'TRIP · PLANNING';
 
   return (
     <AppShell
@@ -99,8 +97,7 @@ function ReadyPlanStage({
   const { submit: submitPlan, isSubmitting } = usePlanSubmit();
   const handleSubmit = useCallback(
     (request: Parameters<typeof submitPlan>[0]) => {
-      persistOverrides(request);
-      submitPlan(request);
+      if (submitPlan(request)) persistOverrides(request);
     },
     [persistOverrides, submitPlan],
   );

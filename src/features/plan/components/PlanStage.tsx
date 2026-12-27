@@ -70,11 +70,12 @@ export default function PlanStage({
   const selectStop = usePlanFlowStore((s) => s.selectStop);
 
   const mapRequest = activeRequest ?? draftRequest;
-  const revealCount = status === 'planning' ? streamedStops.length : undefined;
+  const isPlanning = status === 'planning' || status === 'cancelling';
+  const revealCount = isPlanning ? streamedStops.length : undefined;
 
   return (
     <Grid className={plannerGridClass}>
-      {status === 'planning' && activeRequest ? (
+      {isPlanning && activeRequest ? (
         <PlanningLog request={activeRequest} />
       ) : (
         <PlanForm

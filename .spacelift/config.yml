@@ -1,0 +1,5 @@
+version: '2'
+stack_defaults:
+  opentofu:
+    workflow_tool: OPENTOFU
+    version: '1.13.13'

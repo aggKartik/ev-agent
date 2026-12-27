@@ -34,7 +34,7 @@ const config = defineConfig(({ mode }) => ({
           devtools(),
           tsconfigPaths({ projects: ['./tsconfig.json'] }),
           tanstackStart(),
-          nitro({ preset: 'bun' }),
+          nitro({ preset: process.env.VERCEL === '1' ? 'vercel' : 'bun' }),
           viteReact(),
         ],
 }));

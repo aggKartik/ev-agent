@@ -12,21 +12,12 @@ import {
 } from '../orchestration/planAgentConstants';
 import { recoverPlanResultFromRepairedModelText } from './planAgentModelParse';
 
-function logNoObjectError(error: NoObjectGeneratedError): void {
-  const text = error.text;
-  console.error('[planAgent] NoObjectGeneratedError', {
-    finishReason: error.finishReason,
-    cause: error.cause,
-    textLength: text?.length,
-    textPreview: text?.slice(0, 800),
-  });
-}
-
 async function tryLlmRepair(
   rawText: string,
   request: PlanRequest,
   signal?: AbortSignal,
 ): Promise<PlanResult | null> {
+  signal?.throwIfAborted();
   const snippet =
     rawText.length > PLAN_AGENT_REPAIR_SNIPPET_MAX_CHARS
       ? rawText.slice(0, PLAN_AGENT_REPAIR_SNIPPET_MAX_CHARS)
@@ -57,7 +48,7 @@ export async function recoverPlanResultAfterNoObjectError(
   request: PlanRequest,
   signal?: AbortSignal,
 ): Promise<PlanResult | null> {
-  logNoObjectError(error);
+  signal?.throwIfAborted();
 
   const raw = error.text ?? '';
   if (!raw.trim()) {
@@ -71,8 +62,8 @@ export async function recoverPlanResultAfterNoObjectError(
 
   try {
     return await tryLlmRepair(raw, request, signal);
-  } catch (repairError) {
-    console.error('[planAgent] LLM repair failed', repairError);
+  } catch {
+    signal?.throwIfAborted();
     return null;
   }
 }

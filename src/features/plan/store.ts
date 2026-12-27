@@ -12,8 +12,10 @@ import {
   PLAN_START_PROGRESS_PERCENT,
 } from '#/shared/plan/progress';
 
-type PlanFlowStatus = 'draft' | 'planning' | 'ready';
+type PlanFlowStatus = 'draft' | 'planning' | 'cancelling' | 'ready';
 export type PlanMapMode = 'preview' | 'building' | 'ready';
+
+type PlanRun = { attempt: symbol; runId: string | null };
 
 const NARRATION_CAP = 80;
 function capNarrationEntries<T>(entries: T[], cap: number): T[] {
@@ -51,6 +53,7 @@ type PlanFlowState = {
   status: PlanFlowStatus;
   result: PlanResult | null;
   activeRequest: PlanRequest | null;
+  activeRun: PlanRun | null;
   selectedStopId: string | null;
   narration: NarrationEntry[];
   narrationCounter: number;
@@ -62,7 +65,9 @@ type PlanFlowState = {
 };
 
 type PlanFlowActions = {
-  startPlanning: (request: PlanRequest) => void;
+  startPlanning: (request: PlanRequest) => symbol | null;
+  activateRun: (attempt: symbol, runId: string) => boolean;
+  startCancelling: () => PlanRun | null;
   appendNarration: (message: string) => void;
   appendToolProgress: (event: {
     tool: string;
@@ -74,7 +79,6 @@ type PlanFlowActions = {
   appendStop: (stop: PlanStop) => void;
   applyResult: (result: PlanResult) => void;
   failPlanning: (message?: string) => void;
-  finishPlanning: () => void;
   selectStop: (id: string) => void;
   editPlan: () => void;
 };
@@ -83,6 +87,7 @@ const initialState: PlanFlowState = {
   status: 'draft',
   result: null,
   activeRequest: null,
+  activeRun: null,
   selectedStopId: null,
   narration: [],
   narrationCounter: 0,
@@ -96,19 +101,32 @@ export const usePlanFlowStore = create<PlanFlowState & PlanFlowActions>(
   (set, get) => ({
     ...initialState,
 
-    startPlanning: (request) =>
+    startPlanning: (request) => {
+      if (get().status !== 'draft') return null;
+      const attempt = Symbol();
       set({
+        ...initialState,
         status: 'planning',
         activeRequest: request,
-        result: null,
-        selectedStopId: null,
-        narration: [],
-        narrationCounter: 0,
-        currentPhase: null,
+        activeRun: { attempt, runId: null },
         progressPercent: PLAN_START_PROGRESS_PERCENT,
-        streamedStops: [],
-        lastPlanningError: null,
-      }),
+      });
+      return attempt;
+    },
+
+    activateRun: (attempt, runId) => {
+      const { status, activeRun } = get();
+      if (status !== 'planning' || activeRun?.attempt !== attempt) return false;
+      set({ activeRun: { attempt, runId } });
+      return true;
+    },
+
+    startCancelling: () => {
+      const { status, activeRun } = get();
+      if (status !== 'planning') return null;
+      set({ status: 'cancelling' });
+      return activeRun;
+    },
 
     appendNarration: (message) => {
       const { narration, narrationCounter } = get();
@@ -166,37 +184,25 @@ export const usePlanFlowStore = create<PlanFlowState & PlanFlowActions>(
     },
 
     applyResult: (result) => {
-      set({ result });
-      get().finishPlanning();
-    },
-
-    failPlanning: (message) =>
-      set({
-        status: 'draft',
-        result: null,
-        activeRequest: null,
-        selectedStopId: null,
-        narration: [],
-        narrationCounter: 0,
-        currentPhase: null,
-        progressPercent: 0,
-        streamedStops: [],
-        lastPlanningError:
-          message ?? 'Something went wrong while planning. Try again.',
-      }),
-
-    finishPlanning: () => {
-      const { result } = get();
       const firstStopId =
-        result?.stops.find((stop) => stop.kind === 'activity')?.id ??
-        result?.stops[0]?.id ??
+        result.stops.find((stop) => stop.kind === 'activity')?.id ??
+        result.stops[0]?.id ??
         null;
       set({
         status: 'ready',
+        result,
+        activeRun: null,
         selectedStopId: firstStopId,
         progressPercent: PLAN_COMPLETE_PROGRESS_PERCENT,
       });
     },
+
+    failPlanning: (message) =>
+      set({
+        ...initialState,
+        lastPlanningError:
+          message ?? 'Something went wrong while planning. Try again.',
+      }),
 
     selectStop: (id) => set({ selectedStopId: id }),
 
@@ -207,6 +213,10 @@ export const usePlanFlowStore = create<PlanFlowState & PlanFlowActions>(
 export const useStatus = () => usePlanFlowStore((s) => s.status);
 export const useResult = () => usePlanFlowStore((s) => s.result);
 export const useActiveRequest = () => usePlanFlowStore((s) => s.activeRequest);
+export const useStreamingRunId = () =>
+  usePlanFlowStore((s) =>
+    s.status === 'planning' ? (s.activeRun?.runId ?? null) : null,
+  );
 export const useSelectedStopId = () =>
   usePlanFlowStore((s) => s.selectedStopId);
 export const useNarration = () => usePlanFlowStore((s) => s.narration);
@@ -219,9 +229,9 @@ export const useLastPlanningError = () =>
 
 export const useMapMode = (): PlanMapMode =>
   usePlanFlowStore((s) =>
-    s.status === 'planning'
-      ? 'building'
+    s.status === 'draft'
+      ? 'preview'
       : s.status === 'ready'
         ? 'ready'
-        : 'preview',
+        : 'building',
   );

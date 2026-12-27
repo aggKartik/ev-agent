@@ -124,6 +124,7 @@ export function makeGetDirectionsTool({ signal, emit }: Deps) {
         .max(25),
     }),
     execute: async ({ waypoints }) => {
+      signal?.throwIfAborted();
       emitPlanToolProgress(
         emit,
         'getDirections',
@@ -132,6 +133,7 @@ export function makeGetDirectionsTool({ signal, emit }: Deps) {
       );
       try {
         const result = await fetchDirections(waypoints, signal);
+        signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,
           'getDirections',
@@ -139,16 +141,11 @@ export function makeGetDirectionsTool({ signal, emit }: Deps) {
           completedMessage(result),
         );
         return result;
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Directions failed.';
-        emitPlanToolProgress(
-          emit,
-          'getDirections',
-          'failed',
-          `Direction finalization failed: ${message}`,
-        );
-        throw error;
+      } catch {
+        signal?.throwIfAborted();
+        const message = 'Direction finalization failed.';
+        emitPlanToolProgress(emit, 'getDirections', 'failed', message);
+        throw new Error(message);
       }
     },
   });

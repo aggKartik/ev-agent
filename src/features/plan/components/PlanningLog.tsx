@@ -1,4 +1,6 @@
 import { Box, Stack } from 'styled-system/jsx';
+import Button from '#/components/ui/Button';
+import { usePlanCancel } from '#/features/plan/hooks/usePlanCancel';
 import {
   type NarrationEntryKind,
   useCurrentPhase,
@@ -57,6 +59,13 @@ const bodyClass = css({
   },
 });
 
+const footerClass = css({
+  px: '5',
+  py: '4',
+  borderTopWidth: 'hair',
+  borderTopColor: 'alpha.cream.10',
+});
+
 const lineClass = css({
   display: 'grid',
   gridTemplateColumns: '{spacing.6} 1fr',
@@ -110,6 +119,7 @@ export default function PlanningLog({ request }: PlanningLogProps) {
   const narration = useNarration();
   const currentPhase = useCurrentPhase();
   const pct = useProgressPercent();
+  const { cancel, isCancelling } = usePlanCancel();
   const progressClasses = progress({ size: 'terminal' });
   const headerLines = [
     { token: '→', message: 'boot :: ev-agent/0.4.2 · session 9f2c' },
@@ -171,6 +181,17 @@ export default function PlanningLog({ request }: PlanningLogProps) {
           );
         })}
       </Stack>
+      <Box className={footerClass}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={cancel}
+          loading={isCancelling}
+          loadingText="Canceling…"
+        >
+          Cancel planning
+        </Button>
+      </Box>
     </Box>
   );
 }

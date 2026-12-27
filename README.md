@@ -127,3 +127,9 @@ src/
 ```
 
 [Domain model](CONTEXT.md) · [Vehicle energy profile decision](docs/adr/0001-vehicle-as-derived-profile.md) · [Technical design](docs/technical-design.md)
+
+### Vercel hosting
+
+See the [Spacelift and Neon runbook](infra/vercel/README.md) for provisioning and the [deployment checklist](docs/vercel-hosting-plan.md) for the hosted streaming proof, promotion and rollback. Releases are manual. Local development still targets standalone Bun.
+
+Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.
