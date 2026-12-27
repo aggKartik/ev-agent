@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host EV Agent on Firebase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #1a1438;
+      --night-deep: #0f0a24;
+      --night-raise: #241a4a;
+      --cream: #f5ead0;
+      --cream-soft: #ebdfc0;
+      --peach: #ff9566;
+      --peach-deep: #e8613f;
+      --magenta: #e94a8c;
+      --lime: #d6ff3d;
+      --line: rgba(245, 234, 208, 0.16);
+      --measure: 68ch;
+      --rail: 16.5rem;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 90% 50% at 80% -10%, rgba(233, 74, 140, 0.22), transparent 55%),
+        radial-gradient(ellipse 70% 40% at 0% 100%, rgba(255, 149, 102, 0.12), transparent 50%),
+        var(--night);
+      color: var(--cream);
+      font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+    }
+
+    ::selection { background: rgba(255, 149, 102, 0.35); color: var(--cream); }
+    :focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
+
+    a { color: var(--peach); text-underline-offset: 0.18em; }
+    a:hover { color: #ffc3a8; }
+
+    html, body { max-width: 100%; }
+    .shell {
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+    }
+    nav, main { min-width: 0; max-width: 100%; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 1.75rem 1.25rem 2rem;
+      border-right: 1px solid var(--line);
+      background: rgba(15, 10, 36, 0.55);
+      overflow: auto;
+    }
+
+    .brand {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .brand span { color: var(--peach); }
+
+    nav ol {
+      list-style: none;
+      margin: 1.5rem 0 0;
+      padding: 0;
+    }
+
+    nav a {
+      display: block;
+      padding: 0.35rem 0;
+      color: var(--cream-soft);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    nav a:hover, nav a[aria-current="true"] { color: var(--cream); }
+
+    main { padding: 2.5rem clamp(1.25rem, 4vw, 4.5rem) 5rem; }
+
+    .hero, section { max-width: var(--measure); scroll-margin-top: 1.25rem; }
+    .wide { max-width: 58rem; }
+
+    h1, h2, h3 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; margin: 0 0 1rem; }
+    h2 { font-size: 1.7rem; margin: 3.2rem 0 0.8rem; }
+    h3 { font-size: 1.15rem; margin: 1.8rem 0 0.5rem; }
+
+    p, li { text-wrap: pretty; }
+    .lede { font-size: 1.2rem; color: var(--cream-soft); max-width: 62ch; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin: 1.25rem 0 0;
+      color: var(--cream-soft);
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+    }
+
+    figure {
+      margin: 1.5rem 0 0;
+      padding: 1rem;
+      background: var(--night-deep);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    figure { overflow-x: auto; }
+    figure svg { display: block; width: 100%; height: auto; }
+    .table-wrap { overflow-x: auto; }
+    figcaption {
+      margin-top: 0.75rem;
+      color: var(--cream-soft);
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th { color: var(--peach); font-weight: 600; }
+
+    pre, code { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    code { font-size: 0.88em; }
+    pre {
+      overflow: auto;
+      padding: 1rem 1.1rem;
+      background: var(--night-deep);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .note {
+      margin: 1.25rem 0 0;
+      padding: 0.9rem 1rem;
+      background: rgba(255, 149, 102, 0.1);
+      border: 1px solid rgba(255, 149, 102, 0.28);
+      border-radius: 12px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      max-width: 58rem;
+    }
+
+    .env {
+      padding: 1.1rem 1.15rem 1.2rem;
+      background: var(--night-raise);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .env h3 { margin-top: 0; }
+    .env p { margin: 0.4rem 0 0; color: var(--cream-soft); }
+
+    ol.steps { padding-left: 1.2rem; }
+    ol.steps li { margin: 0.45rem 0; }
+
+    footer {
+      max-width: var(--measure);
+      margin-top: 3.5rem;
+      color: var(--cream-soft);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      nav {
+        position: relative;
+        height: auto;
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav ol { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+      .split { grid-template-columns: 1fr; }
+      main { padding-inline: 1.1rem; }
+      h1 { font-size: 2.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="Plan contents">
+      <a class="brand" href="#top">ev<span>/</span>agent</a>
+      <ol>
+        <li><a href="#short">The short version</a></li>
+        <li><a href="#picture">What you are building</a></li>
+        <li><a href="#owns">Who owns what</a></li>
+        <li><a href="#envs">Preview and production</a></li>
+        <li><a href="#request">How a request travels</a></li>
+        <li><a href="#release">How a release travels</a></li>
+        <li><a href="#prove">Prove preview</a></li>
+        <li><a href="#setup">Firebase setup</a></li>
+        <li><a href="#database">Database</a></li>
+        <li><a href="#network">Private network</a></li>
+        <li><a href="#identity">Identities</a></li>
+        <li><a href="#gemini">Gemini without a key</a></li>
+        <li><a href="#secrets">Secrets</a></li>
+        <li><a href="#launch">Launch</a></li>
+      </ol>
+    </nav>
+
+    <main id="top">
+      <header class="hero">
+        <h1>Host EV Agent on Firebase</h1>
+        <p class="lede">Keep the app you already have. Put it on Firebase App Hosting. Let OpenTofu create the database, secrets, and network. Call Gemini with the machine’s Google identity, not an API key.</p>
+        <div class="meta">
+          <span class="pill">Personal, low-traffic</span>
+          <span class="pill">Nothing provisioned yet</span>
+          <span class="pill"><a href="firebase-hosting-plan.md">Markdown source</a></span>
+        </div>
+      </header>
+
+      <section id="short">
+        <h2>The short version</h2>
+        <p>Clerk still signs people in. Kysely still talks to Postgres. Local work still uses Docker Postgres and <code>bun dev</code>.</p>
+        <p>There are two hosted copies: preview and production. Preview is where you prove streaming, login, and the database. Production is the real site, on your domain, after preview passes.</p>
+      </section>
+
+      <section id="picture" class="wide">
+        <h2>What you are building</h2>
+        <p>A driver opens the site. App Hosting serves the TanStack Start app. The app checks Clerk, reads Postgres with Kysely, and runs the planner.</p>
+        <figure>
+          <svg viewBox="0 0 920 340" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">Firebase hosting architecture</title>
+            <desc id="arch-desc">Browser traffic goes through App Hosting to the app. The app talks to Cloud SQL, Clerk, Agent Platform, maps, and Tesla. OpenTofu creates the database.</desc>
+            <rect x="28" y="36" width="130" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="93" y="70" text-anchor="middle" fill="#f5ead0" font-size="15" font-family="Inter Tight, sans-serif">Browser</text>
+            <path d="M158 64 H198" stroke="#ff9566" stroke-width="2"/>
+            <rect x="198" y="36" width="160" height="56" rx="12" fill="#241a4a" stroke="#e94a8c"/>
+            <text x="278" y="60" text-anchor="middle" fill="#f5ead0" font-size="15" font-family="Inter Tight, sans-serif">App Hosting</text>
+            <text x="278" y="78" text-anchor="middle" fill="#ebdfc0" font-size="12" font-family="Inter Tight, sans-serif">CDN and Node</text>
+            <path d="M358 64 H398" stroke="#ff9566" stroke-width="2"/>
+            <rect x="398" y="28" width="180" height="72" rx="12" fill="#2c2452" stroke="#f5ead0"/>
+            <text x="488" y="58" text-anchor="middle" fill="#f5ead0" font-size="15" font-family="Inter Tight, sans-serif">EV Agent app</text>
+            <text x="488" y="78" text-anchor="middle" fill="#ebdfc0" font-size="12" font-family="Inter Tight, sans-serif">Clerk, Kysely, tRPC</text>
+            <path d="M488 100 V132" stroke="#ff9566" stroke-width="2"/>
+            <path d="M120 132 H820" stroke="#ff9566" stroke-width="2"/>
+            <path d="M120 132 V156" stroke="#ff9566" stroke-width="2"/>
+            <path d="M295 132 V156" stroke="#ff9566" stroke-width="2"/>
+            <path d="M470 132 V156" stroke="#ff9566" stroke-width="2"/>
+            <path d="M645 132 V156" stroke="#ff9566" stroke-width="2"/>
+            <path d="M820 132 V156" stroke="#ff9566" stroke-width="2"/>
+            <rect x="50" y="156" width="140" height="56" rx="12" fill="#241a4a" stroke="#d6ff3d"/>
+            <text x="120" y="190" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Cloud SQL</text>
+            <rect x="225" y="156" width="140" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="295" y="190" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Gemini ADC</text>
+            <rect x="400" y="156" width="140" height="56" rx="12" fill="#241a4a" stroke="#ebdfc0"/>
+            <text x="470" y="190" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Clerk</text>
+            <rect x="575" y="156" width="140" height="56" rx="12" fill="#241a4a" stroke="#ebdfc0"/>
+            <text x="645" y="190" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Maps</text>
+            <rect x="750" y="156" width="140" height="56" rx="12" fill="#241a4a" stroke="#ebdfc0"/>
+            <text x="820" y="190" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Tesla</text>
+            <rect x="50" y="252" width="140" height="52" rx="12" fill="#241a4a" stroke="#e94a8c"/>
+            <text x="120" y="284" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">OpenTofu</text>
+            <path d="M120 252 V212" stroke="#e94a8c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="128" y="236" fill="#ebdfc0" font-size="12" font-family="Inter Tight, sans-serif">creates</text>
+          </svg>
+          <figcaption>OpenTofu creates Cloud SQL, secrets, and the App Hosting backend. The running app still uses Kysely.</figcaption>
+        </figure>
+      </section>
+
+      <section id="owns" class="wide">
+        <h2>Who owns what</h2>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Piece</th><th>Choice</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Website</td><td>Firebase App Hosting</td><td>Firebase builds, serves, and gives you a URL</td></tr>
+            <tr><td>Sign-in</td><td>Clerk, unchanged</td><td>Email codes and Google stay as they are</td></tr>
+            <tr><td>Database code</td><td>Kysely and pg</td><td>Schema, migrations, and plan runs stay</td></tr>
+            <tr><td>Database machine</td><td>Cloud SQL via OpenTofu</td><td>The app talks to Postgres with Kysely</td></tr>
+            <tr><td>Secrets</td><td>Secret Manager via OpenTofu</td><td>App Hosting reads them by name</td></tr>
+            <tr><td>Planner model</td><td>Agent Platform with ADC</td><td>No hosted Gemini API key</td></tr>
+            <tr><td>Migrations</td><td>Cloud Run job</td><td>App Hosting reaches private SQL only at runtime</td></tr>
+            <tr><td>Infrastructure</td><td>OpenTofu</td><td>No gcloud or Firebase CLI provisioning</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="note">Kysely remains the schema owner. Use PostgreSQL 18 unless preview shows a migration problem.</div>
+      </section>
+
+      <section id="envs" class="wide">
+        <h2>Preview and production</h2>
+        <p>Two Firebase projects, both in <code>us-east4</code>. Never copy production driver records or Tesla tokens into preview.</p>
+        <div class="split">
+          <article class="env">
+            <h3>Preview</h3>
+            <p><code>*.hosted.app</code> URL</p>
+            <p>Clerk development, restricted keys, synthetic trips</p>
+            <p>Roll out one reviewed commit after preview migrations</p>
+          </article>
+          <article class="env">
+            <h3>Production</h3>
+            <p>Your HTTPS domain</p>
+            <p>Clerk production and production-only secrets</p>
+            <p>Roll out a passing <code>main</code> commit after production migrations</p>
+          </article>
+        </div>
+        <p>Cache only fingerprinted static files. Signed-in HTML, OAuth, tRPC, and planner streams stay <code>private, no-store</code>.</p>
+      </section>
+
+      <section id="request" class="wide">
+        <h2>How a request travels</h2>
+        <figure>
+          <svg viewBox="0 0 920 180" role="img" aria-labelledby="req-title">
+            <title id="req-title">Planner request path</title>
+            <rect x="16" y="58" width="130" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="81" y="92" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Browser</text>
+            <path d="M146 86 H186" stroke="#ff9566" stroke-width="2"/>
+            <rect x="186" y="58" width="140" height="56" rx="12" fill="#241a4a" stroke="#e94a8c"/>
+            <text x="256" y="92" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">App Hosting</text>
+            <path d="M326 86 H366" stroke="#ff9566" stroke-width="2"/>
+            <rect x="366" y="58" width="120" height="56" rx="12" fill="#241a4a" stroke="#f5ead0"/>
+            <text x="426" y="92" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Clerk</text>
+            <path d="M486 86 H526" stroke="#ff9566" stroke-width="2"/>
+            <rect x="526" y="58" width="140" height="56" rx="12" fill="#241a4a" stroke="#d6ff3d"/>
+            <text x="596" y="92" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Cloud SQL</text>
+            <path d="M666 86 H706" stroke="#ff9566" stroke-width="2"/>
+            <rect x="706" y="58" width="190" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="801" y="92" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Agent Platform</text>
+            <text x="460" y="150" text-anchor="middle" fill="#ebdfc0" font-size="13" font-family="Inter Tight, sans-serif">Progress streams back to the browser for up to 90 seconds</text>
+          </svg>
+          <figcaption>App Hosting allows 5 minutes per request. The app deadline stays at 90 seconds.</figcaption>
+        </figure>
+      </section>
+
+      <section id="release" class="wide">
+        <h2>How a release travels</h2>
+        <figure>
+          <svg viewBox="0 0 920 140" role="img" aria-labelledby="rel-title">
+            <title id="rel-title">Release order</title>
+            <rect x="16" y="40" width="150" height="56" rx="12" fill="#241a4a" stroke="#f5ead0"/>
+            <text x="91" y="74" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">CI passes</text>
+            <path d="M166 68 H206" stroke="#ff9566" stroke-width="2"/>
+            <rect x="206" y="40" width="180" height="56" rx="12" fill="#241a4a" stroke="#d6ff3d"/>
+            <text x="296" y="74" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Kysely migrations</text>
+            <path d="M386 68 H426" stroke="#ff9566" stroke-width="2"/>
+            <rect x="426" y="40" width="180" height="56" rx="12" fill="#241a4a" stroke="#e94a8c"/>
+            <text x="516" y="74" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Roll out that SHA</text>
+            <path d="M606 68 H646" stroke="#ff9566" stroke-width="2"/>
+            <rect x="646" y="40" width="250" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="771" y="74" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Smoke-test, then domain</text>
+          </svg>
+          <figcaption>A git push does not go live by itself. Rolling back the app does not roll back the database.</figcaption>
+        </figure>
+      </section>
+
+      <section id="prove" class="wide">
+        <h2>Prove preview before production</h2>
+        <ol class="steps">
+          <li>Make the hosted build run on Node, with a committed npm lockfile. Keep Bun locally.</li>
+          <li>Point hosted Vite builds at Nitro <code>firebase_app_hosting</code>.</li>
+          <li>Add <code>apphosting.yaml</code> with runtime secrets, Direct VPC egress, and Agent Platform settings.</li>
+          <li>Make the production build succeed without a live <code>DATABASE_URL</code>.</li>
+          <li>Allow a private-IP Postgres URL with TLS.</li>
+          <li>Replace the Neon migration guard with a Cloud SQL check.</li>
+          <li>Switch the planner to <code>@ai-sdk/google-vertex</code> with ADC.</li>
+          <li>Keep Clerk, tRPC, and the planner stream real. Use a <code>+clerk_test</code> identity.</li>
+          <li>Roll out preview and watch the stream on the real App Hosting URL.</li>
+        </ol>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test</th><th>Pass when</th></tr></thead>
+          <tbody>
+            <tr><td>Stream</td><td>Early event, progress around 30 / 61 / 84 seconds, one final result, no end burst</td></tr>
+            <tr><td>Timeout</td><td>Planning exits once and offers a safe retry</td></tr>
+            <tr><td>Cancel</td><td>The server stops, frees the slot, and accepts another trip</td></tr>
+            <tr><td>Auth</td><td>Signed-out calls fail; another user cannot read or cancel the run</td></tr>
+            <tr><td>Agent Platform</td><td>Hosted planner finishes with ADC and a Pro-class model</td></tr>
+            <tr><td>CDN</td><td>The stream stays uncached and incremental</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="note">If planner events arrive in a burst at the end, stop. Use the raw Cloud Run plan instead.</div>
+      </section>
+
+      <section id="setup">
+        <h2>Set up the Firebase projects with OpenTofu</h2>
+        <ol class="steps">
+          <li>Upgrade <code>ev-agent-preview</code> and <code>ev-agent-production</code> to Blaze.</li>
+          <li>Apply the OpenTofu stacks. Do not provision with <code>gcloud</code> or the Firebase CLI.</li>
+          <li>Enable App Hosting, SQL Connect, Secret Manager, Agent Platform, Cloud SQL, Cloud Run, and the VPC APIs in OpenTofu.</li>
+          <li>Create each App Hosting backend in <code>us-east4</code> and connect the GitHub repo.</li>
+          <li>Turn automatic rollouts off.</li>
+        </ol>
+      </section>
+
+      <section id="database">
+        <h2>Create the database with OpenTofu</h2>
+        <p>Create Cloud SQL in OpenTofu. This can take 5 to 20 minutes. Use a paid tier, backups, and a private IP.</p>
+        <p>Create database <code>ev_agent</code> and the three Postgres logins: bootstrap, migrator, and app. OpenTofu can also create the SQL Connect service. The app does not query SQL Connect.</p>
+        <p>Use <code>db-g1-small</code> for production. <code>db-f1-micro</code> has no SLA, so keep it to preview only.</p>
+      </section>
+
+      <section id="network">
+        <h2>Private network</h2>
+        <p>Each environment gets its own VPC in OpenTofu. Cloud SQL gets a private IP. Leave public IPv4 off. Connect App Hosting with Direct VPC egress on port 5432.</p>
+        <pre>runConfig:
+  cpu: 1
+  memoryMiB: 1024
+  minInstances: 0
+  maxInstances: 3
+  concurrency: 20
+  vpcAccess:
+    egress: PRIVATE_RANGES_ONLY
+    networkInterfaces:
+      - network: ev-agent
+        subnetwork: ev-agent-us-east4</pre>
+      </section>
+
+      <section id="identity" class="wide">
+        <h2>Identities and GitHub</h2>
+        <p>Do not create Google JSON keys. GitHub Actions gets a short-lived token, runs migrations, then rolls out one SHA.</p>
+        <figure>
+          <svg viewBox="0 0 920 200" role="img" aria-labelledby="id-title">
+            <title id="id-title">Release and runtime identities</title>
+            <rect x="20" y="70" width="160" height="56" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="100" y="104" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">GitHub Actions</text>
+            <path d="M180 98 H230" stroke="#ff9566" stroke-width="2"/>
+            <rect x="230" y="70" width="180" height="56" rx="12" fill="#241a4a" stroke="#e94a8c"/>
+            <text x="320" y="104" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">ev-agent-release</text>
+            <path d="M410 86 H470" stroke="#d6ff3d" stroke-width="2"/>
+            <rect x="470" y="28" width="180" height="52" rx="12" fill="#241a4a" stroke="#d6ff3d"/>
+            <text x="560" y="60" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Migration job</text>
+            <path d="M410 110 H470" stroke="#ff9566" stroke-width="2"/>
+            <rect x="470" y="112" width="180" height="52" rx="12" fill="#241a4a" stroke="#ff9566"/>
+            <text x="560" y="144" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">App Hosting rollout</text>
+            <rect x="690" y="70" width="200" height="56" rx="12" fill="#241a4a" stroke="#f5ead0"/>
+            <text x="790" y="104" text-anchor="middle" fill="#f5ead0" font-size="14" font-family="Inter Tight, sans-serif">Runtime ADC identity</text>
+          </svg>
+          <figcaption>The runtime account can read secrets, call Agent Platform, and reach the private database. The migration account cannot read app secrets.</figcaption>
+        </figure>
+      </section>
+
+      <section id="gemini">
+        <h2>Gemini without an API key</h2>
+        <p>Today the planner uses <code>GEMINI_API_KEY</code>. Hosted and local calls should use Agent Platform with Application Default Credentials. Grant <code>roles/aiplatform.user</code>. Confirm the model location on preview; Agent Platform often documents <code>global</code>.</p>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setting</th><th>Hosted</th><th>Local</th></tr></thead>
+          <tbody>
+            <tr><td>Auth</td><td>App Hosting runtime ADC</td><td>Local Application Default Credentials</td></tr>
+            <tr><td>Project</td><td><code>GOOGLE_VERTEX_PROJECT</code></td><td>Same project as the environment under test</td></tr>
+            <tr><td>Model</td><td>Pro-class <code>GEMINI_MODEL</code></td><td>Same</td></tr>
+            <tr><td>Gemini secret</td><td>None</td><td>None</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="secrets" class="wide">
+        <h2>Secrets</h2>
+        <p>OpenTofu creates the Secret Manager secrets and accessor grants. <code>apphosting.yaml</code> stores names, not values. Keep secret values out of git.</p>
+        <pre>resource "google_secret_manager_secret" "database_url" {
+  secret_id = "ev-agent-database-url"
+  replication { auto {} }
+}
+
+resource "google_secret_manager_secret_iam_member" "database_url_app" {
+  secret_id = google_secret_manager_secret.database_url.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:firebase-app-hosting-compute@ev-agent-production.iam.gserviceaccount.com"
+}</pre>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setting</th><th>Where it lives</th></tr></thead>
+          <tbody>
+            <tr><td><code>DATABASE_URL</code></td><td>Secret Manager, written by OpenTofu</td></tr>
+            <tr><td>Clerk, Mapbox, TomTom, Tesla</td><td>Secret Manager, values supplied at apply time</td></tr>
+            <tr><td>Agent Platform project and location</td><td>Plain env</td></tr>
+            <tr><td>Planner flags and <code>GEMINI_MODEL</code></td><td>Plain env; production planner stays off until tests pass</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="launch">
+        <h2>Launch</h2>
+        <ol class="steps">
+          <li>Make the Node App Hosting build work. Keep local <code>bun dev</code>.</li>
+          <li>Switch the planner to Agent Platform ADC.</li>
+          <li>Prove the preview stream.</li>
+          <li>Apply the OpenTofu stacks for preview, then production.</li>
+          <li>Supply Clerk and vendor secret values at apply time, outside git.</li>
+          <li>Migrate, roll out, and prove preview.</li>
+          <li>Attach the production domain.</li>
+          <li>Leave Vercel in place until those tests pass.</li>
+        </ol>
+        <p>A person still supplies Clerk keys, Mapbox and TomTom keys, optional Tesla credentials, the GitHub app install, the domain DNS, and a local ADC login. Infrastructure itself is OpenTofu.</p>
+        <p>Not in this cut: Firebase Auth instead of Clerk, SQL Connect GraphQL instead of Kysely, and Firebase AI Logic in the browser. Clerk can be replaced later. Kysely stays.</p>
+      </section>
+
+      <footer>
+        Source of truth for operators: <a href="firebase-hosting-plan.md">docs/firebase-hosting-plan.md</a>.
+        Compare with the <a href="gcp-hosting-plan.md">raw Cloud Run plan</a> if you want Bun in production.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

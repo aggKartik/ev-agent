@@ -6,7 +6,7 @@
 - Quality checks: `bun run check` runs Biome + Vitest (with Istanbul coverage) + `fallow audit` against the saved baselines in `.fallow-baselines/`.
 - Tests: `bun test` (runs Vitest; missing tests now surface as failures since `--passWithNoTests` was removed).
 - Manual smoke (plan tools + EV prefetch, no LLM): `bun run smoke:tools` (entry `scripts/smoke/plan-tools/main.ts`; use `--help` for flags).
-- Production build: `bun run build` (runs `prepare` first, then Vite build).
+- Production build: `bun run build` (runs Node-compatible `prepare` then Vite build). Local `bun dev` is unchanged. Hosted App Hosting builds use `FIREBASE_APP_HOSTING=1` and the Nitro `firebase_app_hosting` preset.
 
 ### Fallow baselines
 
@@ -33,7 +33,7 @@
 ## Trip planner APIs
 - `TOMTOM_API_KEY`: TomTom Long Distance EV Routing prefetch (`computeEvRoute` → `src/server/capabilities/evRouting/adapters/tomtom/longDistanceEv.ts`) supplies corridor geometry + charger-hint anchors for the plan agent.
 - `MAPBOX_TOKEN`: Mapbox Places + final `getDirections` polyline in plan agent tools (unchanged UX contract).
-- Plan LLM (`GEMINI_API_KEY`, optional `GEMINI_MODEL` in `src/server/capabilities/ai/orchestration/getPlanModel.ts`): defaults to a Pro-class Gemini model through `@ai-sdk/google`. If you see structured-output failures (*No object generated* / parse errors) after the agent’s jsonrepair + repair pass, keep `GEMINI_MODEL` on a strong Pro-class model rather than downgrading to a smaller/Flash model for long itineraries.
+- Plan LLM (`src/server/capabilities/ai/orchestration/getPlanModel.ts`): defaults to a Pro-class Gemini model (`gemini-2.5-pro`, override with `GEMINI_MODEL`). When `GOOGLE_VERTEX_PROJECT` is set, the planner uses `@ai-sdk/google-vertex` with Application Default Credentials and `GOOGLE_VERTEX_LOCATION` (default `global`). `GEMINI_API_KEY` remains the Vercel / local fallback through `@ai-sdk/google`. If you see structured-output failures (*No object generated* / parse errors) after the agent’s jsonrepair + repair pass, keep `GEMINI_MODEL` on a strong Pro-class model rather than downgrading to a smaller/Flash model for long itineraries. Hosted Firebase settings live in `apphosting.yaml`; see the [Firebase hosting plan](docs/firebase-hosting-plan.md).
 
 ## Repo Conventions
 - Formatting/linting is Biome (`biome.json`): 2-space indent, single quotes, import organization via Biome.
