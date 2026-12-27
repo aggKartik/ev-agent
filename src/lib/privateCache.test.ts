@@ -37,6 +37,16 @@ describe('private cache headers', () => {
         api,
       ),
     ).toBe(true);
+
+    const health = new Response('{"ok":true}', {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(
+      shouldSendPrivateNoStore(
+        new Request('https://ev.example/health'),
+        health,
+      ),
+    ).toBe(true);
   });
 
   it('does not rewrite static asset cache headers', () => {
