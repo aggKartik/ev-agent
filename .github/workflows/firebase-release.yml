@@ -1,0 +1,67 @@
+name: Firebase release
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: Preview or production App Hosting environment
+        options: [preview, production]
+        required: true
+      operation:
+        type: choice
+        description: Migrate Cloud SQL, then roll out this main SHA
+        options: [migrate-and-rollout]
+        required: true
+        default: migrate-and-rollout
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: firebase-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: firebase-${{ inputs.environment }}
+    env:
+      FIREBASE_ENVIRONMENT: ${{ inputs.environment }}
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      APP_HOSTING_BACKEND_ID: ${{ vars.APP_HOSTING_BACKEND_ID }}
+      MIGRATION_JOB_NAME: ${{ vars.MIGRATION_JOB_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Verify CI passed for this main SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          status=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main" --jq '.workflow_runs[0].conclusion')
+          [[ "$status" == success ]] || { echo "Wait for passing main CI on this SHA"; exit 1; }
+          [[ "${{ inputs.operation }}" == migrate-and-rollout ]]
+      - name: Authenticate to Google with Workload Identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_RELEASE_SERVICE_ACCOUNT }}
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - name: Publish the migration image for this SHA
+        run: bun scripts/firebase/publishMigrationImage.ts
+      - name: Run Cloud SQL migrations through the Cloud Run job
+        run: bun scripts/firebase/runMigrationJob.ts
+      - name: Roll out this SHA to App Hosting
+        run: bun scripts/firebase/rollout.ts
