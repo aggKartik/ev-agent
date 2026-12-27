@@ -68,10 +68,10 @@ resource "google_service_account_iam_member" "release_act_as_runtime" {
 }
 
 locals {
-  direct_vpc_members = toset([
-    "serviceAccount:${var.runtime_sa_email}",
-    "serviceAccount:service-${data.google_project.this.number}@serverless-robot-prod.iam.gserviceaccount.com",
-  ])
+  direct_vpc_members = {
+    runtime          = "serviceAccount:${var.runtime_sa_email}"
+    serverless_robot = "serviceAccount:service-${data.google_project.this.number}@serverless-robot-prod.iam.gserviceaccount.com"
+  }
 }
 
 resource "google_compute_subnetwork_iam_member" "direct_vpc" {

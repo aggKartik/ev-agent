@@ -290,7 +290,8 @@ output "custom_domain_status" {
 }
 
 output "private_ip" {
-  value = module.database.private_ip
+  value     = module.database.private_ip
+  sensitive = true
 }
 
 output "release_sa_email" {
