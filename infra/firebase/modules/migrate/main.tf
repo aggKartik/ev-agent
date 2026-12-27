@@ -154,6 +154,12 @@ resource "google_cloud_run_v2_job" "migrate" {
   }
 
   depends_on = [google_artifact_registry_repository.migrate]
+
+  lifecycle {
+    ignore_changes = [
+      template[0].template[0].containers[0].image,
+    ]
+  }
 }
 
 resource "google_cloud_run_v2_job_iam_member" "release_invoker" {

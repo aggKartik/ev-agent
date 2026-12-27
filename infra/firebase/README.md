@@ -102,7 +102,7 @@ Set `custom_domain` on the production stack after preview passes. OpenTofu creat
 
 - SQL Connect: `google_firebase_data_connect_service` creates the service in `us-east4`. The provider does not expose the Cloud SQL attachment. The app talks to Cloud SQL with Kysely, so this stack does not deploy SQL Connect schemas or connectors.
 - Direct VPC egress for App Hosting is configured in `apphosting.yaml`, which lives outside this directory. These stacks create the VPC, subnet, and `roles/compute.networkUser` grants the runtime needs.
-- The migration job needs a real Artifact Registry image before a release can run. The example image is a placeholder so validate can succeed.
+- The first apply creates the migration job with Google's public Cloud Run job image. The Firebase release workflow then publishes `migrate:<sha>` and updates the job. Later applies ignore image drift.
 
 ## Human apply-time inputs
 
@@ -110,7 +110,6 @@ Set `custom_domain` on the production stack after preview passes. OpenTofu creat
 - Bootstrap `github_principal` copied into each environment stack
 - Clerk secret and publishable keys, plus Mapbox and TomTom secrets
 - Optional OpenChargeMap and Tesla secrets
-- Migration image after the first Artifact Registry push
 - Optional production `custom_domain`
 - Optional existing Firebase `app_id` if a web app already exists
 - The one-time GitHub `action_uri` grant

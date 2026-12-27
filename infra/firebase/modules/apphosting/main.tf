@@ -6,6 +6,9 @@ terraform {
     google-beta = {
       source = "hashicorp/google-beta"
     }
+    time = {
+      source = "hashicorp/time"
+    }
   }
 }
 
@@ -117,10 +120,18 @@ resource "google_project_service_identity" "developer_connect" {
   service  = "developerconnect.googleapis.com"
 }
 
+resource "time_sleep" "developer_connect_identity" {
+  create_duration = "60s"
+
+  depends_on = [google_project_service_identity.developer_connect]
+}
+
 resource "google_project_iam_member" "developer_connect_secrets" {
   project = var.project_id
   role    = "roles/secretmanager.admin"
   member  = google_project_service_identity.developer_connect.member
+
+  depends_on = [time_sleep.developer_connect_identity]
 }
 
 resource "google_developer_connect_connection" "github" {

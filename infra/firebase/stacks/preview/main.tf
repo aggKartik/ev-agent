@@ -14,6 +14,10 @@ terraform {
       source  = "hashicorp/random"
       version = "3.9.1"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "0.13.1"
+    }
   }
 }
 
@@ -47,9 +51,9 @@ variable "app_id" {
 }
 
 variable "migration_image" {
-  description = "Migration job image. Replace the placeholder before the first real apply."
+  description = "Initial migration job image. The release workflow replaces it with migrate:<sha>."
   type        = string
-  default     = "us-east4-docker.pkg.dev/ev-agent-preview/ev-agent/migrate:bootstrap"
+  default     = "us-docker.pkg.dev/cloudrun/container/job:latest"
 }
 
 variable "clerk_secret_key" {
