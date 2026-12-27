@@ -1,14 +1,23 @@
-# This file is maintained automatically by "terraform init".
+# This file is maintained automatically by "tofu init".
 # Manual edits may be lost in future updates.
 
-provider "registry.terraform.io/vercel/vercel" {
+provider "registry.opentofu.org/vercel/vercel" {
   version     = "5.33.2"
   constraints = "5.33.2"
   hashes = [
     "h1:/dNVWFZtmJYxjQNfP7BnQCF9njBVVt0PDIBk9qN1AAk=",
+    "h1:2kBLjhqey2WFkFpiE0N94p5JnS8nsIL6jiHzbrPe2ks=",
+    "h1:4w8BJgr93mUSIGr0UeOkb9wV9ccKQx3mgChrH2haWbc=",
+    "h1:EWaezVCykdM5HEr35sQooccOBiiXt0Cnquu4AkbgviM=",
+    "h1:Jc7W/p+A7GhZy9e/jtEgGeUwer31nvk8cOtIhosrjd4=",
     "h1:M3MlfLW9VAwjkrH2R1wd711BHo50C0m3DoRiPWcFhFo=",
+    "h1:RdHIxwQWIEU8tg2qcY4ELLJTGIcPUu+cDGucFvBOlfc=",
     "h1:Wtt9CgjvOD4aMOVVB5g1jzIHkBk3wKEAbHLU7yWrUzg=",
+    "h1:aJPrK5Kmx1V8S37PzTyuGx2/KpTk5hR6i2wtYz6b14c=",
+    "h1:dVl2q4y4OxjiJFyfdSFohrwVsilUpRRwkqWK72P/Vfc=",
+    "h1:ewAB+lg55UDPP+E/eA/lvBh7jqTfchLKpXghyGeQMzM=",
     "h1:iNKauJgevjkpv42vH+/IVGPCw9L+PAzFCa3NANGag7Q=",
+    "h1:ywOrAhTJHHsjieOj/8UICyvAH99Cx8PgLy83QkSOvD8=",
     "zh:23a3cfaf1b7799bd0be51348ff691af0145dd9f7df7c817c890baa0e53501ff2",
     "zh:3fd861a22e90f766211cfa47a78f86949172d10e2fc441c8573a0dc1136047b7",
     "zh:419353692270b58343e10a685d3e86a7c4e3413a98a6d9df75c1c64f39e438d6",

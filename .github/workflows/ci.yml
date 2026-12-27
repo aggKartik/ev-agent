@@ -65,18 +65,18 @@ jobs:
             )
           done
 
-  terraform:
+  opentofu:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: opentofu/setup-opentofu@v2
         with:
-          terraform_version: 1.14.6
-          terraform_wrapper: false
+          tofu_version: 1.13.13
+          tofu_wrapper: false
       - name: Validate every root without cloud credentials
         run: |
-          terraform fmt -check -recursive infra/vercel
+          tofu fmt -check -recursive infra/vercel
           for root in infra/vercel/stacks/*; do
-            terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
-            terraform -chdir="$root" validate
+            tofu -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            tofu -chdir="$root" validate
           done

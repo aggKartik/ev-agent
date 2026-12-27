@@ -1,12 +1,5 @@
 terraform {
-  required_version = "1.14.6"
-
-  # Supply the organization through TF_CLOUD_ORGANIZATION.
-  cloud {
-    workspaces {
-      name = "ev-agent-preview"
-    }
-  }
+  required_version = "1.13.13"
 
   required_providers {
     vercel = {
