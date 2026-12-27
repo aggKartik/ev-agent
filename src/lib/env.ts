@@ -52,6 +52,12 @@ export const envSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
 
+  PLANNER_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  PLANNER_DAILY_START_LIMIT: z.coerce.number().int().positive().default(25),
+
   // Plan agent LLM. Gemini provider; see
   // `src/server/capabilities/ai/orchestration/getPlanModel.ts`.
   GEMINI_API_KEY: z.string().trim().min(1),

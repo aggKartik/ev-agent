@@ -6,7 +6,7 @@ import {
   Migrator,
   NO_MIGRATIONS,
 } from 'kysely';
-import { createDb } from './index';
+import { migrationDb } from './migrationDb';
 
 function logResult(result: MigrationResult) {
   if (result.status === 'Success') {
@@ -23,7 +23,7 @@ function logResult(result: MigrationResult) {
 }
 
 async function rollbackAllMigrations() {
-  const db = createDb();
+  const db = migrationDb();
   const migrationFolder = path.resolve(
     process.cwd(),
     'src/server/platform/db/migrations',

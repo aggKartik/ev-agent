@@ -46,6 +46,8 @@ function startPlanAgentStream(request: PlanRequest, emit: Emit, opts: RunOpts) {
     stopWhen: stepCountIs(PLAN_AGENT_MAX_STEPS),
     maxOutputTokens: PLAN_AGENT_MAX_OUTPUT_TOKENS,
     abortSignal: signal,
+    // The planner reports a safe failure after the stream settles.
+    onError: () => {},
   });
 }
 
@@ -83,22 +85,19 @@ async function emitNewStopsFromStream(
 async function awaitStreamOutput(
   stream: StreamHandle,
   request: PlanRequest,
-  emit: Emit,
   signal: AbortSignal | undefined,
-): Promise<PlanAgentModelResult | { recovered: PlanResult }> {
+): Promise<PlanAgentModelResult | PlanResult> {
   try {
     return await stream.output;
   } catch (error) {
+    signal?.throwIfAborted();
     if (!NoObjectGeneratedError.isInstance(error)) throw error;
     const recovered = await recoverPlanResultAfterNoObjectError(
       error,
       request,
       signal,
     );
-    if (recovered) {
-      emit({ type: 'result', result: recovered });
-      return { recovered };
-    }
+    if (recovered) return recovered;
     throw error;
   }
 }
@@ -108,21 +107,13 @@ export async function runPlanAgent(
   emit: Emit,
   opts: RunOpts = {},
 ): Promise<PlanResult> {
-  try {
-    const stream = startPlanAgentStream(request, emit, opts);
-
-    await emitNewStopsFromStream(stream, emit);
-
-    const output = await awaitStreamOutput(stream, request, emit, opts.signal);
-    if ('recovered' in output) return output.recovered;
-
-    const finalResult = mergePlanResultFromAgentOutput(output, request);
-    emit({ type: 'result', result: finalResult });
-    return finalResult;
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'Plan agent failed';
-    emit({ type: 'error', message });
-    throw error;
-  }
+  opts.signal?.throwIfAborted();
+  const stream = startPlanAgentStream(request, emit, opts);
+  await emitNewStopsFromStream(stream, emit);
+  opts.signal?.throwIfAborted();
+  const output = await awaitStreamOutput(stream, request, opts.signal);
+  opts.signal?.throwIfAborted();
+  return 'request' in output
+    ? output
+    : mergePlanResultFromAgentOutput(output, request);
 }

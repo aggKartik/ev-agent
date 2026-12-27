@@ -19,6 +19,29 @@ describe('envSchema', () => {
     expect(parsed.TOMTOM_API_KEY).toBe('tomtom-test');
   });
 
+  it('validates the planner controls', () => {
+    expect(envSchema.parse(baseEnv)).toMatchObject({
+      PLANNER_ENABLED: true,
+      PLANNER_DAILY_START_LIMIT: 25,
+    });
+    expect(
+      envSchema.parse({
+        ...baseEnv,
+        PLANNER_ENABLED: 'false',
+        PLANNER_DAILY_START_LIMIT: '8',
+      }),
+    ).toMatchObject({ PLANNER_ENABLED: false, PLANNER_DAILY_START_LIMIT: 8 });
+    for (const invalid of [
+      { PLANNER_ENABLED: 'yes' },
+      { PLANNER_DAILY_START_LIMIT: '0' },
+      { PLANNER_DAILY_START_LIMIT: '2.5' },
+    ]) {
+      expect(envSchema.safeParse({ ...baseEnv, ...invalid }).success).toBe(
+        false,
+      );
+    }
+  });
+
   it('throws when DATABASE_URL is missing', () => {
     const { DATABASE_URL: _drop, ...rest } = baseEnv;
     expect(() => envSchema.parse(rest)).toThrow();

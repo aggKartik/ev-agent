@@ -20,3 +20,14 @@ coverage/
 
 ## Local Tesla command proxy secrets/certs
 tesla-proxy-config/
+
+# Deployment output, Terraform state and local credentials
+.vercel/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+.env.*
+!.env.example

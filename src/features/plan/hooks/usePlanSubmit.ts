@@ -1,72 +1,64 @@
-import { skipToken } from '@tanstack/react-query';
+import { isTRPCClientError } from '@trpc/client';
 import { useCallback } from 'react';
-import {
-  useActiveRequest,
-  usePlanFlowStore,
-  useStatus,
-} from '#/features/plan/store';
-import { trpc } from '#/lib/trpc';
-import type { PlanRequest, PlanStreamEvent } from '#/shared/plan/contracts';
+import { usePlanFlowStore, useStatus } from '#/features/plan/store';
+import { trpcClient } from '#/lib/trpc';
+import type { PlanRequest } from '#/shared/plan/contracts';
+import { cancelPlanRun, PLAN_CANCEL_FAILED_MESSAGE } from './usePlanCancel';
+
+function planStartErrorMessage(error: unknown) {
+  const code = isTRPCClientError(error) ? error.data?.code : undefined;
+  switch (code) {
+    case 'CONFLICT':
+      return 'A trip is still planning. Wait a moment and try again.';
+    case 'TOO_MANY_REQUESTS':
+      return 'The planning limit has been reached. Try again later.';
+    case 'SERVICE_UNAVAILABLE':
+      return 'Planning is temporarily unavailable. Try again later.';
+    case 'UNAUTHORIZED':
+      return 'Sign in again to plan your trip.';
+    case 'BAD_REQUEST':
+      return 'Check your trip details and try again.';
+    default:
+      return 'Could not start planning. Try again.';
+  }
+}
+
+async function reservePlan(request: PlanRequest, attempt: symbol) {
+  let reservation: { runId: string };
+  try {
+    reservation = await trpcClient.plan.start.mutate(request, {
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (error) {
+    const store = usePlanFlowStore.getState();
+    if (store.activeRun?.attempt === attempt) {
+      store.failPlanning(
+        store.status === 'cancelling'
+          ? PLAN_CANCEL_FAILED_MESSAGE
+          : planStartErrorMessage(error),
+      );
+    }
+    return;
+  }
+
+  const { runId } = reservation;
+  if (!usePlanFlowStore.getState().activateRun(attempt, runId)) {
+    await cancelPlanRun(runId, attempt);
+  }
+}
 
 export function usePlanSubmit() {
   const status = useStatus();
 
   const submit = useCallback((request: PlanRequest) => {
-    usePlanFlowStore.getState().startPlanning(request);
+    const attempt = usePlanFlowStore.getState().startPlanning(request);
+    if (!attempt) return false;
+    void reservePlan(request, attempt);
+    return true;
   }, []);
 
-  return { submit, isSubmitting: status === 'planning' };
-}
-
-export function dispatchStreamEvent(event: PlanStreamEvent) {
-  const store = usePlanFlowStore.getState();
-  switch (event.type) {
-    case 'phase':
-      store.setPhase({ label: event.label, detail: event.detail });
-      return;
-    case 'progress':
-      store.setProgress(event.percent);
-      return;
-    case 'narration':
-      store.appendNarration(event.message);
-      return;
-    case 'toolProgress':
-      store.appendToolProgress({
-        tool: event.tool,
-        status: event.status,
-        message: event.message,
-      });
-      return;
-    case 'stop':
-      store.appendStop(event.stop);
-      return;
-    case 'result':
-      store.applyResult(event.result);
-      return;
-    case 'error':
-      store.failPlanning(event.message);
-      return;
-    default: {
-      const _exhaustive: never = event;
-      void _exhaustive;
-    }
-  }
-}
-
-export function usePlanStreamSubscription() {
-  const status = useStatus();
-  const activeRequest = useActiveRequest();
-
-  const shouldStream = status === 'planning' && activeRequest !== null;
-
-  trpc.plan.stream.useSubscription(shouldStream ? activeRequest : skipToken, {
-    onData: (envelope) => {
-      dispatchStreamEvent(envelope.data);
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : 'Connection error while planning.';
-      usePlanFlowStore.getState().failPlanning(message);
-    },
-  });
+  return {
+    submit,
+    isSubmitting: status === 'planning' || status === 'cancelling',
+  };
 }

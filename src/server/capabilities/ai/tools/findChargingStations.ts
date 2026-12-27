@@ -199,6 +199,7 @@ export function makeFindChargingStationsTool({ signal, emit }: Deps) {
         .describe('Minimum per-stall kW (e.g. 150 for fast chargers).'),
     }),
     execute: async (input) => {
+      signal?.throwIfAborted();
       emitPlanToolProgress(
         emit,
         'findChargingStations',
@@ -207,6 +208,7 @@ export function makeFindChargingStationsTool({ signal, emit }: Deps) {
       );
       try {
         const stations = await readOpenChargeMapStations(input, signal);
+        signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,
           'findChargingStations',
@@ -214,16 +216,11 @@ export function makeFindChargingStationsTool({ signal, emit }: Deps) {
           completedMessage(stations),
         );
         return { stations };
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Charging search failed.';
-        emitPlanToolProgress(
-          emit,
-          'findChargingStations',
-          'failed',
-          `Charging search failed near ${formatCoordinate(input.near)}: ${message}`,
-        );
-        throw error;
+      } catch {
+        signal?.throwIfAborted();
+        const message = 'Charging search failed.';
+        emitPlanToolProgress(emit, 'findChargingStations', 'failed', message);
+        throw new Error(message);
       }
     },
   });

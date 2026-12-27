@@ -6,7 +6,7 @@ ev/agent builds a day-trip itinerary from a Driver's destination, activities, an
 
 1. **Resolve the vehicle settings.** `plan.context` loads the saved Vehicle and derives its Vehicle Energy Profile. Saved overrides take priority over the catalog and platform defaults. Available Tesla battery telemetry supplies the initial starting SOC; the Driver can adjust it on the form.
 2. **Validate the Plan Request.** Origin and destination need resolved coordinates. Each selected Activity includes dwell time and a preferred position along the trip. The shared Zod schema validates the request before planning starts.
-3. **Reserve a planning slot.** The authenticated `plan.stream` subscription applies per-Driver concurrency and rate limits and creates the cancellation and timeout signals.
+3. **Reserve a planning slot.** The authenticated `plan.start` mutation sends a Plan Request in a POST body. The `plan.stream` subscription sends only its single-use run ID. Claiming a run removes the pending payload from PostgreSQL.
 4. **Prefetch EV routing.** TomTom Long Distance EV Routing provides a Corridor and suggested Charge Regions. These are sampled into the EV Preplan sent to the agent.
 5. **Run the Plan Agent.** Gemini receives the Plan Request, EV Preplan, and four tools: `narrateProgress`, `searchPlaces`, `findChargingStations`, and `getDirections`. Mapbox supplies places and directions; OpenChargeMap supplies station candidates.
 6. **Stream progress and stops.** tRPC sends tracked events for phases, progress, narration, tool activity, and validated stops. The client dispatches them into the planning store.
@@ -24,16 +24,16 @@ If TomTom doesn't return a usable route, the preplan falls back to a straight-li
 
 ## Streaming and failure handling
 
-The client workflow has three states: `draft`, `planning`, and `ready`. A request starts the subscription; a final result moves it to `ready`; a failure returns it to `draft` with an error message.
+The client enters `planning` from `draft` and moves to `ready` on a result. An explicit cancel enters `cancelling` until the server responds. Timeout, connection loss, or failure returns the client to `draft` with an error. A retry starts a new run.
 
 - Individual stops are schema-validated before being emitted and deduplicated by ID.
 - Narration is capped at 80 entries in the client store.
 - A single planning stream has a 90-second timeout, and tool calls receive the abort signal.
-- Each Driver gets one concurrent stream and up to five starts per minute within one server process.
+- Each Driver can reserve one run at a time and start five per rolling minute. The shared UTC daily budget defaults to 25 starts.
 - When structured output generation fails, recovery first tries parsing and JSON repair, then a separate structured model repair call. An unrecovered failure becomes an error event.
-- Subscription cleanup waits for the agent task and releases the reserved slot in `finally`.
+- The `plan.cancel` mutation records cancellation in PostgreSQL. The worker polls every two seconds, aborts upstream requests, and persists the terminal status. Expiring leases bound abandoned work.
 
-The stream guards and Tesla response cache use process-local Maps. Multiple replicas have separate counters and cached values. Shared limits or cache consistency would need an external store.
+[Run reservations](../src/server/modules/plan/runStore.ts) expire after 30 seconds if unclaimed. Payloads are cleared on claim, cancellation or cleanup. Cleanup runs on reservation and claim or via `bun run scripts/plan/purge-expired-runs.ts`. Without traffic or a scheduled purge, an expired unclaimed payload remains stored until the next cleanup. The Tesla response cache is process-local.
 
 ## Vehicle data and identity
 

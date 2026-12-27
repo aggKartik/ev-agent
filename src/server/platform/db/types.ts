@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from 'kysely';
+import type { PlanRequest } from '#/shared/plan/contracts';
 
 /**
  * Internal source of truth for every user. External identity providers
@@ -61,8 +62,28 @@ export interface OAuthAccountTable {
   updatedAt: ColumnType<Date, Date | string | undefined, Date | string>;
 }
 
+export interface PlanRunTable {
+  id: string;
+  userId: number;
+  status:
+    | 'pending'
+    | 'running'
+    | 'canceling'
+    | 'completed'
+    | 'failed'
+    | 'canceled'
+    | 'interrupted'
+    | 'expired';
+  /** Cleared in the same transaction that claims, cancels or expires the run. */
+  payload: ColumnType<PlanRequest | null, string, null>;
+  createdAt: Generated<Date>;
+  leaseExpiresAt: Date;
+  finishedAt: Date | null;
+}
+
 export interface Database {
   users: UserTable;
   vehicles: VehicleTable;
   oauthAccounts: OAuthAccountTable;
+  planRuns: PlanRunTable;
 }

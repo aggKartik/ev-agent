@@ -1,5 +1,6 @@
-import EventEmitter, { on } from 'node:events';
-import { tracked } from '@trpc/server';
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { env } from '#/lib/env';
 import {
   retrieveAddressViaMapbox,
   reverseGeocodeViaMapbox,
@@ -15,18 +16,33 @@ import {
   addressSuggestSchema,
   type PlanAddress,
   type PlanContextResponse,
-  type PlanStreamEvent,
   planRequestSchema,
 } from '#/shared/plan/contracts';
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
-import { PLAN_START_PROGRESS_PERCENT } from '#/shared/plan/progress';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
-import { acquirePlanStreamSlot, PLAN_STREAM_TIMEOUT_MS } from './streamGuards';
-import { runPlanAgentWithProgress } from './streamProgress';
-import {
-  createProgressEmitter,
-  PREFLIGHT_EVENTS,
-} from './streamProgressEvents';
+import { planRunStream } from './planRunStream';
+import { cancelPlanRun } from './runCancellation';
+import { reservePlanRun } from './runStore';
+
+const planRunInput = z.object({ runId: z.uuid() });
+
+function requirePlannerEnabled() {
+  if (!env.PLANNER_ENABLED) {
+    throw new TRPCError({
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Trip planning is temporarily unavailable.',
+    });
+  }
+}
+
+function handlePlannerError(error: unknown): never {
+  if (error instanceof TRPCError) throw error;
+  console.error('[planner] Trip database request failed');
+  throw new TRPCError({
+    code: 'INTERNAL_SERVER_ERROR',
+    message: 'Trip planning is temporarily unavailable. Try again.',
+  });
+}
 
 export const planRouter = router({
   /**
@@ -90,50 +106,32 @@ export const planRouter = router({
       return resolved;
     }),
 
-  stream: protectedProcedure
+  start: protectedProcedure
     .input(planRequestSchema)
-    .subscription(async function* ({ ctx, input, signal }) {
-      const release = acquirePlanStreamSlot(String(ctx.userId));
+    .mutation(({ ctx, input }) => {
+      requirePlannerEnabled();
+      return reservePlanRun(
+        ctx.db,
+        ctx.userId,
+        input,
+        env.PLANNER_DAILY_START_LIMIT,
+      ).catch(handlePlannerError);
+    }),
 
-      const ee = new EventEmitter();
-      const finished = new AbortController();
-      const timeout = AbortSignal.timeout(PLAN_STREAM_TIMEOUT_MS);
-      const iterSignal = AbortSignal.any(
-        [signal, finished.signal, timeout].filter(Boolean) as AbortSignal[],
-      );
+  stream: protectedProcedure
+    .input(planRunInput)
+    .subscription(({ ctx, input, signal }) => {
+      requirePlannerEnabled();
+      return planRunStream(ctx.db, { ...input, userId: ctx.userId }, signal);
+    }),
 
-      const emit = (event: PlanStreamEvent) => ee.emit('event', event);
-      const progress = createProgressEmitter(emit);
-
-      let id = 0;
-      for (const event of PREFLIGHT_EVENTS) {
-        id += 1;
-        yield tracked(String(id), event);
-      }
-      progress.seedProgress(PLAN_START_PROGRESS_PERCENT);
-
-      const agentDone = runPlanAgentWithProgress({
-        request: input,
-        signal: iterSignal,
-        emitAgentEvent: progress.emitAgentEvent,
-        emitProgress: progress.emitProgress,
-      })
-        .catch(() => undefined)
-        .finally(() => finished.abort());
-
-      try {
-        for await (const [event] of on(ee, 'event', { signal: iterSignal })) {
-          id += 1;
-          yield tracked(String(id), event as PlanStreamEvent);
-        }
-      } catch (err) {
-        if (finished.signal.aborted || signal?.aborted || timeout.aborted) {
-          return;
-        }
-        throw err;
-      } finally {
-        await agentDone;
-        release();
-      }
+  cancel: protectedProcedure
+    .input(planRunInput)
+    .mutation(({ ctx, input, signal }) => {
+      return cancelPlanRun(
+        ctx.db,
+        { ...input, userId: ctx.userId },
+        signal,
+      ).catch(handlePlannerError);
     }),
 });
