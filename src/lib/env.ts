@@ -1,16 +1,29 @@
 import { z } from 'zod';
 
 /**
- * Centralized environment validation. Importing `env` (or any module that
- * does) parses `process.env` once and throws if a required key is missing or
- * malformed, so misconfiguration fails at startup rather than deep in a
- * request handler.
+ * Centralized environment validation.
+ *
+ * Runtime imports of `env` parse `process.env` and throw if a required key is
+ * missing or malformed, so misconfiguration fails at startup rather than deep
+ * in a request handler.
+ *
+ * Production Vite / App Hosting Cloud Build runs without runtime secrets and
+ * without VPC access. During that build phase the parser skips required
+ * secrets so the bundle can be produced. Runtime still fails closed.
  *
  * `envSchema` is exported for unit-testing the validation rules without
  * relying on `process.env`.
  */
 
-export const envSchema = z.object({
+const optionalNonEmpty = z.preprocess((value) => {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
+}, z.string().min(1).optional());
+
+const requiredSecret = z.string().trim().min(1);
+
+const envFields = {
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
@@ -60,19 +73,70 @@ export const envSchema = z.object({
 
   // Plan agent LLM. Gemini provider; see
   // `src/server/capabilities/ai/orchestration/getPlanModel.ts`.
-  GEMINI_API_KEY: z.string().trim().min(1),
+  GEMINI_API_KEY: optionalNonEmpty,
   GEMINI_MODEL: z.string().optional(),
+  GOOGLE_VERTEX_PROJECT: optionalNonEmpty,
+  GOOGLE_VERTEX_LOCATION: optionalNonEmpty,
 
   // Mapbox token for places + directions tools.
-  MAPBOX_TOKEN: z.string().trim().min(1),
+  MAPBOX_TOKEN: requiredSecret,
 
   // TomTom Long Distance EV Routing prefetch.
-  TOMTOM_API_KEY: z.string().trim().min(1),
+  TOMTOM_API_KEY: requiredSecret,
 
   // OpenChargeMap API key (optional but recommended for higher quotas).
   OPENCHARGEMAP_KEY: z.string().optional(),
+};
+
+function requirePlannerCredentials(
+  value: {
+    GEMINI_API_KEY?: string;
+    GOOGLE_VERTEX_PROJECT?: string;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (value.GOOGLE_VERTEX_PROJECT || value.GEMINI_API_KEY) return;
+  ctx.addIssue({
+    code: 'custom',
+    path: ['GEMINI_API_KEY'],
+    message:
+      'GEMINI_API_KEY is required unless GOOGLE_VERTEX_PROJECT is set for Agent Platform ADC.',
+  });
+}
+
+export const envSchema = z
+  .object(envFields)
+  .superRefine(requirePlannerCredentials);
+
+const buildEnvSchema = z.object({
+  ...envFields,
+  DATABASE_URL: z.string().url().optional(),
+  MAPBOX_TOKEN: optionalNonEmpty,
+  TOMTOM_API_KEY: optionalNonEmpty,
 });
 
 export type Env = z.infer<typeof envSchema>;
 
-export const env: Env = envSchema.parse(process.env);
+type BuildPhaseProcess = {
+  env: NodeJS.ProcessEnv;
+  argv: readonly string[];
+};
+
+export function isBuildPhase(proc: BuildPhaseProcess = process): boolean {
+  if (proc.env.EV_AGENT_ENV_MODE === 'build') return true;
+  if (proc.env.npm_lifecycle_event === 'build') return true;
+  const argv = proc.argv.join(' ');
+  return argv.includes('vite') && /\bbuild\b/.test(argv);
+}
+
+export function loadEnv(
+  source: NodeJS.ProcessEnv = process.env,
+  proc: BuildPhaseProcess = process,
+): Env {
+  if (isBuildPhase(proc)) {
+    return buildEnvSchema.parse(source) as Env;
+  }
+  return envSchema.parse(source);
+}
+
+export const env: Env = loadEnv();

@@ -65,6 +65,73 @@ jobs:
             )
           done
 
+  firebase-app-hosting:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ev_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ev_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked npm dependencies
+        run: |
+          test -f package-lock.json
+          npm ci
+      - name: Build the App Hosting Node bundle without runtime secrets
+        env:
+          NODE_ENV: production
+          FIREBASE_APP_HOSTING: '1'
+          NITRO_PRESET: firebase_app_hosting
+        run: npm run build
+      - name: Assert App Hosting bundle output
+        run: test -s .apphosting/bundle.yaml
+      - name: Boot the hosted Node server
+        env:
+          PORT: '3010'
+          NODE_ENV: production
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
+          GEMINI_API_KEY: test-gemini-key
+          MAPBOX_TOKEN: test-mapbox-token
+          TOMTOM_API_KEY: test-tomtom-key
+          # Clerk middleware runs on every request and 500s without keys.
+          CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA
+          CLERK_SECRET_KEY: sk_test_ci_dummy_secret_key_value
+        run: |
+          set -euo pipefail
+          node .output/server/index.mjs > /tmp/apphosting-node.log 2>&1 &
+          echo $! > /tmp/apphosting-node.pid
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS -D /tmp/apphosting-headers.txt -o /tmp/apphosting-home.html http://127.0.0.1:3010/; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo 'Hosted Node server did not return HTTP 200 for /'
+            cat /tmp/apphosting-node.log
+            exit 1
+          fi
+          grep -i 'cache-control: private, no-store' /tmp/apphosting-headers.txt
+          if grep -F 'pg-native' /tmp/apphosting-node.log; then
+            echo 'Hosted Node server failed to resolve pg-native'
+            cat /tmp/apphosting-node.log
+            exit 1
+          fi
+          kill "$(cat /tmp/apphosting-node.pid)"
+
   opentofu:
     runs-on: ubuntu-latest
     steps:
@@ -77,6 +144,12 @@ jobs:
         run: |
           tofu fmt -check -recursive infra/vercel
           for root in infra/vercel/stacks/*; do
+            tofu -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            tofu -chdir="$root" validate
+          done
+          test -d infra/firebase/stacks
+          tofu fmt -check -recursive infra/firebase
+          for root in infra/firebase/stacks/*; do
             tofu -chdir="$root" init -backend=false -input=false -lockfile=readonly
             tofu -chdir="$root" validate
           done

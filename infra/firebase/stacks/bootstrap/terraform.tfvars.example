@@ -1,0 +1,6 @@
+identity_project_id    = "ev-agent-production"
+preview_project_id     = "ev-agent-preview"
+production_project_id  = "ev-agent-production"
+state_bucket_name      = "ev-agent-firebase-tofu-state"
+create_state_bucket    = true
+github_repository      = "aggKartik/ev-agent"

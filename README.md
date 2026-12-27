@@ -79,7 +79,8 @@ Fill in `.env` before starting:
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection; the template matches local Docker Compose |
 | `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk development instance |
-| `GEMINI_API_KEY` | Plan generation; `GEMINI_MODEL` can override the default |
+| `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION` | Local planner through Agent Platform ADC; no Gemini API key required when the project is set |
+| `GEMINI_API_KEY` | Plan generation fallback for Vercel and local runs without Vertex; `GEMINI_MODEL` can override the default |
 | `MAPBOX_TOKEN` | Address search, places, and driving directions |
 | `TOMTOM_API_KEY` | EV route prefetch; required by environment validation |
 | `OPENCHARGEMAP_KEY` | Optional authentication for charging station searches |
@@ -104,8 +105,9 @@ Stop the dev process with Ctrl+C and the database with `bun run db:stop`.
 bun run check         # TypeScript, Biome, coverage tests, and fallow audit
 bun test              # Vitest
 bun run smoke:tools   # Planning API smoke checks without an LLM call
-bun run build         # Generate styles and build for production
-bun run start         # Run the production server
+bun run build         # Generate styles and build for production (Node-compatible scripts)
+bun run start         # Run the Nitro production server with Node
+bun run start:bun     # Run a local Bun-preset production build
 ```
 
 CI runs the checks and tests on every pull request and pushes to `main`. Fallow compares findings against saved baselines to flag newly introduced issues.
@@ -136,8 +138,8 @@ See the [Spacelift and Neon runbook](infra/vercel/README.md) for provisioning an
 
 See the [GCP hosting plan](docs/gcp-hosting-plan.md) for the Cloud Run, Cloud SQL, Secret Manager, and OpenTofu state layout. That path is planned and not provisioned yet.
 
-### Light Firebase hosting
+### Firebase hosting
 
-See the [light Firebase hosting plan](docs/firebase-hosting-plan.md) for App Hosting, Cloud SQL, Secret Manager, and OpenTofu, while Clerk and Kysely stay in place. That path is planned and not provisioned yet.
+See the [Firebase hosting plan](docs/firebase-hosting-plan.md) or the [illustrated HTML plan](docs/firebase-hosting-plan.html) for App Hosting, OpenTofu-managed Cloud SQL and secrets, and Agent Platform ADC, while Clerk and Kysely stay in place. That path is planned and not provisioned yet.
 
 Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.

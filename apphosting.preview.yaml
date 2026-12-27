@@ -1,0 +1,16 @@
+# Preview overlay. Replace OAUTH_BASE_URL with the preview App Hosting origin
+# after OpenTofu creates the backend. Planner stays off until hosted tests pass.
+
+env:
+  - variable: GOOGLE_VERTEX_PROJECT
+    value: ev-agent-preview
+    availability:
+      - RUNTIME
+  - variable: OAUTH_BASE_URL
+    value: https://PREVIEW_APP_HOSTING_URL
+    availability:
+      - RUNTIME
+  - variable: PLANNER_ENABLED
+    value: "false"
+    availability:
+      - RUNTIME

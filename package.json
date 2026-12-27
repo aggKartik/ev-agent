@@ -2,6 +2,9 @@
   "name": "ev-agent",
   "private": true,
   "packageManager": "bun@1.3.14",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "imports": {
     "#/styled-system/*": "./styled-system/*",
@@ -9,10 +12,11 @@
   },
   "scripts": {
     "dev": "bun --bun vite dev --port 3000",
-    "prepare": "bunx panda codegen",
-    "build": "bun run prepare && bun --bun vite build",
-    "preview": "bun --bun vite preview",
-    "start": "bun --bun .output/server/index.mjs",
+    "prepare": "panda codegen",
+    "build": "NODE_ENV=production EV_AGENT_ENV_MODE=build npm run prepare && NODE_ENV=production EV_AGENT_ENV_MODE=build vite build",
+    "preview": "vite preview",
+    "start": "node .output/server/index.mjs",
+    "start:bun": "bun --bun .output/server/index.mjs",
     "db:start": "docker compose -f docker-compose.dev.yml up -d",
     "db:stop": "docker compose -f docker-compose.dev.yml down",
     "db:migrate": "bun run src/server/platform/db/migrate.ts",
@@ -30,6 +34,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.67",
+    "@ai-sdk/google-vertex": "4.0.120",
     "@ai-sdk/provider-utils": "^4.0.26",
     "@ark-ui/react": "^5.35.0",
     "@clerk/tanstack-react-start": "^1.1.3",
@@ -78,6 +83,7 @@
     "jsdom": "^28.1.0",
     "nitro": "^3.0.260311-beta",
     "postcss": "^8.5.8",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",
