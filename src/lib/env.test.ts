@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envSchema } from './env';
+import { envSchema, isBuildPhase, loadEnv } from './env';
 
 const baseEnv = {
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/ev_agent',
@@ -47,9 +47,21 @@ describe('envSchema', () => {
     expect(() => envSchema.parse(rest)).toThrow();
   });
 
-  it('throws when GEMINI_API_KEY is missing', () => {
+  it('throws when GEMINI_API_KEY is missing and Vertex is not configured', () => {
     const { GEMINI_API_KEY: _drop, ...rest } = baseEnv;
     expect(() => envSchema.parse(rest)).toThrow();
+  });
+
+  it('allows a missing GEMINI_API_KEY when GOOGLE_VERTEX_PROJECT is set', () => {
+    const { GEMINI_API_KEY: _drop, ...rest } = baseEnv;
+    const parsed = envSchema.parse({
+      ...rest,
+      GOOGLE_VERTEX_PROJECT: 'ev-agent-preview',
+      GOOGLE_VERTEX_LOCATION: 'global',
+    });
+    expect(parsed.GEMINI_API_KEY).toBeUndefined();
+    expect(parsed.GOOGLE_VERTEX_PROJECT).toBe('ev-agent-preview');
+    expect(parsed.GOOGLE_VERTEX_LOCATION).toBe('global');
   });
 
   it('throws when MAPBOX_TOKEN is missing', () => {
@@ -66,6 +78,16 @@ describe('envSchema', () => {
     expect(() =>
       envSchema.parse({ ...baseEnv, DATABASE_URL: 'not-a-url' }),
     ).toThrow();
+  });
+
+  it('accepts a private-IP Cloud SQL DATABASE_URL with TLS', () => {
+    const parsed = envSchema.parse({
+      ...baseEnv,
+      DATABASE_URL:
+        'postgresql://ev_agent_app:secret@10.8.0.3:5432/ev_agent?sslmode=require',
+    });
+    expect(parsed.DATABASE_URL).toContain('10.8.0.3');
+    expect(parsed.DATABASE_URL).toContain('sslmode=require');
   });
 
   it('rejects an unknown TESLA_REGION', () => {
@@ -121,9 +143,11 @@ describe('envSchema', () => {
     ).toThrow();
   });
 
-  it('treats GEMINI_MODEL and OPENCHARGEMAP_KEY as optional', () => {
+  it('treats GEMINI_MODEL, Vertex settings, and OPENCHARGEMAP_KEY as optional', () => {
     const parsed = envSchema.parse(baseEnv);
     expect(parsed.GEMINI_MODEL).toBeUndefined();
+    expect(parsed.GOOGLE_VERTEX_PROJECT).toBeUndefined();
+    expect(parsed.GOOGLE_VERTEX_LOCATION).toBeUndefined();
     expect(parsed.OPENCHARGEMAP_KEY).toBeUndefined();
   });
 
@@ -136,13 +160,46 @@ describe('envSchema', () => {
   });
 
   it('rejects empty / whitespace-only required secrets', () => {
-    for (const key of [
-      'GEMINI_API_KEY',
-      'MAPBOX_TOKEN',
-      'TOMTOM_API_KEY',
-    ] as const) {
+    for (const key of ['MAPBOX_TOKEN', 'TOMTOM_API_KEY'] as const) {
       expect(() => envSchema.parse({ ...baseEnv, [key]: '' })).toThrow();
       expect(() => envSchema.parse({ ...baseEnv, [key]: '   ' })).toThrow();
     }
+    expect(() => envSchema.parse({ ...baseEnv, GEMINI_API_KEY: '' })).toThrow();
+    expect(() =>
+      envSchema.parse({ ...baseEnv, GEMINI_API_KEY: '   ' }),
+    ).toThrow();
+  });
+});
+
+describe('loadEnv', () => {
+  const runtimeProcess = {
+    env: {},
+    argv: ['node', '.output/server/index.mjs'],
+  };
+
+  const buildProcess = {
+    env: { npm_lifecycle_event: 'build' },
+    argv: ['node', 'vite', 'build'],
+  };
+
+  it('detects the Vite production build phase', () => {
+    expect(isBuildPhase(buildProcess)).toBe(true);
+    expect(
+      isBuildPhase({
+        env: { EV_AGENT_ENV_MODE: 'build' },
+        argv: ['node'],
+      }),
+    ).toBe(true);
+    expect(isBuildPhase(runtimeProcess)).toBe(false);
+  });
+
+  it('allows missing runtime secrets during the production build', () => {
+    const parsed = loadEnv({}, buildProcess);
+    expect(parsed.DATABASE_URL).toBeUndefined();
+    expect(parsed.MAPBOX_TOKEN).toBeUndefined();
+  });
+
+  it('fails closed at runtime when required secrets are missing', () => {
+    expect(() => loadEnv({}, runtimeProcess)).toThrow();
   });
 });

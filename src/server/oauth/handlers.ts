@@ -1,5 +1,6 @@
 import { auth } from '@clerk/tanstack-react-start/server';
 import { env } from '#/lib/env';
+import { PRIVATE_NO_STORE, withPrivateNoStore } from '#/lib/privateCache';
 import { registerAllProviders } from '#/server/integrations';
 import { db } from '#/server/platform/db';
 import {
@@ -39,7 +40,7 @@ function redirectToOnboarding(params: Record<string, string>): Response {
   const search = new URLSearchParams(params).toString();
   const headers = new Headers({
     Location: `/onboarding?${search}`,
-    'Cache-Control': 'no-store',
+    'Cache-Control': PRIVATE_NO_STORE,
   });
   headers.append('Set-Cookie', clearStateCookie());
   return new Response(null, { status: 302, headers });
@@ -49,6 +50,20 @@ function redirectToOnboarding(params: Record<string, string>): Response {
  * Resolve a provider slug to its {@link OAuthProvider}, or return a 404
  * response if no integration is registered under that slug.
  */
+async function requireOAuthSession(): Promise<
+  { userId: string } | { response: Response }
+> {
+  const { isAuthenticated, userId } = await auth();
+  if (!isAuthenticated || !userId) {
+    return {
+      response: withPrivateNoStore(
+        new Response('Unauthorized', { status: 401 }),
+      ),
+    };
+  }
+  return { userId };
+}
+
 function resolveProvider(
   providerSlug: string,
 ): { provider: OAuthProvider } | { response: Response } {
@@ -57,9 +72,11 @@ function resolveProvider(
   } catch (err) {
     if (err instanceof UnknownProviderError) {
       return {
-        response: new Response(`Unknown OAuth provider "${providerSlug}".`, {
-          status: 404,
-        }),
+        response: withPrivateNoStore(
+          new Response(`Unknown OAuth provider "${providerSlug}".`, {
+            status: 404,
+          }),
+        ),
       };
     }
     throw err;
@@ -76,19 +93,17 @@ export async function handleOAuthConnect(
   providerSlug: string,
   _request: Request,
 ): Promise<Response> {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated || !userId) {
-    return new Response('Unauthorized', { status: 401 });
-  }
+  const session = await requireOAuthSession();
+  if ('response' in session) return session.response;
 
   const resolved = resolveProvider(providerSlug);
   if ('response' in resolved) {
-    return resolved.response;
+    return withPrivateNoStore(resolved.response);
   }
 
   const { redirectUrl, setCookie } = beginAuthorization({
     provider: resolved.provider,
-    clerkUserId: userId,
+    clerkUserId: session.userId,
     redirectUri: resolveRedirectUri(providerSlug),
   });
 
@@ -97,7 +112,7 @@ export async function handleOAuthConnect(
     headers: {
       Location: redirectUrl,
       'Set-Cookie': setCookie,
-      'Cache-Control': 'no-store',
+      'Cache-Control': PRIVATE_NO_STORE,
     },
   });
 }
@@ -163,13 +178,11 @@ export async function handleOAuthCallback(
   providerSlug: string,
   request: Request,
 ): Promise<Response> {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated || !userId) {
-    return new Response('Unauthorized', { status: 401 });
-  }
+  const session = await requireOAuthSession();
+  if ('response' in session) return session.response;
 
   const resolved = resolveProvider(providerSlug);
-  if ('response' in resolved) return resolved.response;
+  if ('response' in resolved) return withPrivateNoStore(resolved.response);
 
   const params = parseCallbackParams(request);
   if (!params.ok) return callbackErrorRedirect(providerSlug, params.reason);
@@ -178,7 +191,7 @@ export async function handleOAuthCallback(
     await persistOAuthCallback({
       provider: resolved.provider,
       providerSlug,
-      clerkUserId: userId,
+      clerkUserId: session.userId,
       request,
       code: params.code,
       state: params.state,

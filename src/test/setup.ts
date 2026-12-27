@@ -13,6 +13,9 @@ const TEST_ENV: Record<string, string> = {
   TOMTOM_API_KEY: 'test-tomtom-key',
 };
 
+// Vertex / Agent Platform settings stay unset in unit tests so the Gemini
+// API-key fallback remains the default path. Individual tests can opt in.
+
 for (const [key, value] of Object.entries(TEST_ENV)) {
   if (!process.env[key]) {
     process.env[key] = value;

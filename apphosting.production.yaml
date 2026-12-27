@@ -1,0 +1,12 @@
+# Production overlay. Replace OAUTH_BASE_URL with the production HTTPS origin
+# after the custom domain is attached.
+
+env:
+  - variable: GOOGLE_VERTEX_PROJECT
+    value: ev-agent-production
+    availability:
+      - RUNTIME
+  - variable: OAUTH_BASE_URL
+    value: https://PRODUCTION_APP_HOSTING_URL
+    availability:
+      - RUNTIME
