@@ -17,22 +17,26 @@ if (!source.includes('generation: off')) {
 if (!source.includes('name: ev-agent')) {
   fail('Blueprint must declare the ev-agent project.');
 }
-if (count(/healthCheckPath: \/health/g) !== 2) {
-  fail('Preview and production must health-check /health.');
+if (source.includes('name: production')) {
+  fail('This Blueprint is preview-only.');
 }
-if (count(/startCommand: bun run start:bun/g) !== 2) {
-  fail('Preview and production must start with bun run start:bun.');
+if (count(/plan: free/g) !== 2) {
+  fail('Preview web service and Postgres must use free plans.');
 }
-if (count(/preDeployCommand: bun run db:migrate/g) !== 2) {
-  fail('Preview and production must migrate with bun run db:migrate.');
+if (count(/healthCheckPath: \/health/g) !== 1) {
+  fail('Preview must health-check /health.');
 }
-if (count(/autoDeployTrigger: 'off'/g) !== 2) {
-  fail(
-    'Preview and production must keep auto-deploy off until hosted proofs pass.',
-  );
+if (!source.includes('startCommand: bun run db:migrate && bun run start:bun')) {
+  fail('Preview must migrate, then start with bun run start:bun.');
 }
-if (count(/ipAllowList: \[\]/g) !== 2) {
-  fail('Preview and production databases must allow private connections only.');
+if (source.includes('preDeployCommand:')) {
+  fail('Free web services cannot use preDeployCommand.');
+}
+if (count(/autoDeployTrigger: 'off'/g) !== 1) {
+  fail('Preview must keep auto-deploy off until hosted proofs pass.');
+}
+if (count(/ipAllowList: \[\]/g) !== 1) {
+  fail('Preview database must allow private connections only.');
 }
 
 console.log('Render Blueprint looks complete.');
