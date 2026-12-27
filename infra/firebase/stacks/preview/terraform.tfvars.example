@@ -1,0 +1,5 @@
+project_id        = "ev-agent-preview"
+region            = "us-east4"
+github_principal  = "principalSet://iam.googleapis.com/projects/0/locations/global/workloadIdentityPools/ev-agent-github/attribute.repository/aggKartik/ev-agent"
+app_id            = ""
+migration_image   = "us-east4-docker.pkg.dev/ev-agent-preview/ev-agent/migrate:bootstrap"
