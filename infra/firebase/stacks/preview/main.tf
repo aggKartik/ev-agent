@@ -15,8 +15,6 @@ terraform {
       version = "3.9.1"
     }
   }
-
-  backend "gcs" {}
 }
 
 variable "project_id" {
@@ -39,7 +37,7 @@ variable "region" {
 variable "github_principal" {
   description = "Workload Identity principal set from the bootstrap stack."
   type        = string
-  default     = "principalSet://iam.googleapis.com/projects/0/locations/global/workloadIdentityPools/ev-agent-github/attribute.repository/aggKartik/ev-agent"
+  default     = "principalSet://iam.googleapis.com/projects/320146066198/locations/global/workloadIdentityPools/ev-agent-github/attribute.repository/aggKartik/ev-agent"
 }
 
 variable "app_id" {

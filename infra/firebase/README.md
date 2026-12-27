@@ -2,6 +2,8 @@
 
 Use OpenTofu 1.13.13 and the committed provider locks. These stacks create the preview and production Firebase environments. Do not provision this path with `gcloud` or the Firebase CLI.
 
+Preview and production apply through Spacelift. Bootstrap stays on the GCS state bucket created by the first local apply.
+
 | Stack | Root | Owns |
 | --- | --- | --- |
 | `bootstrap` | `infra/firebase/stacks/bootstrap` | State bucket IAM, GitHub Workload Identity, OpenTofu runner |
@@ -15,14 +17,14 @@ The stacks take existing project IDs as variables. Create or import `ev-agent-pr
 ## Apply order
 
 1. Apply `bootstrap`.
-2. Apply `preview`.
-3. Prove preview, then apply `production`.
+2. Apply `preview` in Spacelift.
+3. Prove preview, then apply `production` in Spacelift.
 
 CI validates with `tofu fmt`, `tofu init -backend=false`, and `tofu validate`. No cloud credentials are required for that check.
 
 ### State
 
-Each stack uses a partial GCS backend:
+Bootstrap uses a partial GCS backend:
 
 ```hcl
 terraform {
@@ -30,15 +32,24 @@ terraform {
 }
 ```
 
-Initialize a trusted runner with the bootstrap bucket and a stack prefix:
+Initialize bootstrap with the state bucket and prefix:
 
 ```sh
 tofu init \
   -backend-config="bucket=ev-agent-firebase-tofu-state" \
-  -backend-config="prefix=firebase/preview"
+  -backend-config="prefix=firebase/bootstrap"
 ```
 
 The first bootstrap apply can use local state. After the bucket exists, run `tofu init -migrate-state` with the GCS backend config. Keep state out of git.
+
+Preview and production omit a backend block. Spacelift injects managed state on every run. Do not add a GCS backend to those stacks.
+
+| Spacelift stack | Project root |
+| --- | --- |
+| `ev-agent-firebase-preview` | `infra/firebase/stacks/preview` |
+| `ev-agent-firebase-production` | `infra/firebase/stacks/production` |
+
+Both stacks track `main`, use OpenTofu 1.13.13, keep Autodeploy off, and watch `infra/firebase/modules/**`.
 
 ### Bootstrap
 
@@ -51,7 +62,7 @@ GitHub Actions authenticates with Workload Identity. The OIDC provider requires 
 
 ### Environment secrets
 
-OpenTofu generates the database passwords and a 32-byte base64 OAuth encryption key, then writes Secret Manager versions. Supply the remaining values at apply time from a secure source:
+OpenTofu generates the database passwords and a 32-byte base64 OAuth encryption key, then writes Secret Manager versions. Supply the remaining values as Spacelift stack environment variables, marked write-only:
 
 | Variable | Secret |
 | --- | --- |
