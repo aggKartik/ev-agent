@@ -104,16 +104,26 @@ jobs:
           GEMINI_API_KEY: test-gemini-key
           MAPBOX_TOKEN: test-mapbox-token
           TOMTOM_API_KEY: test-tomtom-key
+          # Clerk middleware runs on every request and 500s without keys.
+          CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA
+          CLERK_SECRET_KEY: sk_test_ci_dummy_secret_key_value
         run: |
           set -euo pipefail
           node .output/server/index.mjs > /tmp/apphosting-node.log 2>&1 &
           echo $! > /tmp/apphosting-node.pid
+          ok=0
           for i in $(seq 1 30); do
             if curl -fsS -D /tmp/apphosting-headers.txt -o /tmp/apphosting-home.html http://127.0.0.1:3010/; then
+              ok=1
               break
             fi
             sleep 1
           done
+          if [ "$ok" -ne 1 ]; then
+            echo 'Hosted Node server did not return HTTP 200 for /'
+            cat /tmp/apphosting-node.log
+            exit 1
+          fi
           grep -i 'cache-control: private, no-store' /tmp/apphosting-headers.txt
           if grep -F 'pg-native' /tmp/apphosting-node.log; then
             echo 'Hosted Node server failed to resolve pg-native'
