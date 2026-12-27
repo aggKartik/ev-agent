@@ -65,6 +65,69 @@ jobs:
             )
           done
 
+  render:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ev_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ev_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Check the Render Blueprint
+        run: bun scripts/render/assertBlueprint.ts
+      - name: Check migrations without service credentials
+        env:
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
+        run: |
+          bun run db:migrate
+          bun run db:migrate | grep -F 'No pending migrations.'
+      - name: Build the standalone Bun server
+        run: |
+          bun run build
+          test -s .output/server/index.mjs
+      - name: Boot the hosted Bun server
+        env:
+          HOST: 0.0.0.0
+          PORT: '3011'
+          NODE_ENV: production
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
+          GEMINI_API_KEY: test-gemini-key
+          MAPBOX_TOKEN: test-mapbox-token
+          TOMTOM_API_KEY: test-tomtom-key
+          CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA
+          CLERK_SECRET_KEY: sk_test_ci_dummy_secret_key_value
+        run: |
+          set -euo pipefail
+          bun --bun .output/server/index.mjs > /tmp/render-bun.log 2>&1 &
+          echo $! > /tmp/render-bun.pid
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS -D /tmp/render-health-headers.txt -o /tmp/render-health.json http://127.0.0.1:3011/health; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo 'Hosted Bun server did not return HTTP 200 for /health'
+            cat /tmp/render-bun.log
+            exit 1
+          fi
+          grep -F '"ok":true' /tmp/render-health.json
+          grep -i 'cache-control: private, no-store' /tmp/render-health-headers.txt
+          kill "$(cat /tmp/render-bun.pid)"
+
   firebase-app-hosting:
     runs-on: ubuntu-latest
     services:
