@@ -136,4 +136,8 @@ See the [Spacelift and Neon runbook](infra/vercel/README.md) for provisioning an
 
 See the [GCP hosting plan](docs/gcp-hosting-plan.md) for the Cloud Run, Cloud SQL, Secret Manager, and OpenTofu state layout. That path is planned and not provisioned yet.
 
+### Light Firebase hosting
+
+See the [light Firebase hosting plan](docs/firebase-hosting-plan.md) for App Hosting, Cloud SQL, Secret Manager, and OpenTofu, while Clerk and Kysely stay in place. That path is planned and not provisioned yet.
+
 Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.
