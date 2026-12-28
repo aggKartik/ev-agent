@@ -25,6 +25,8 @@ The Blueprint sets `ev-agent.com` and `OAUTH_BASE_URL=https://ev-agent.com` toge
 2. Sync the Blueprint, confirm DNS for both `ev-agent.com` and `www.ev-agent.com`, and check [domain verification and TLS](https://render.com/docs/custom-domains) in Render.
 3. Confirm `https://ev-agent.com/health` returns HTTP 200 and `www.ev-agent.com` redirects to the apex. Start sign-in and Tesla linking from the apex so callback cookies stay on the same host.
 
+Production Clerk sessions must have `https://ev-agent.com` as their authorized party. A domain migration must also update [Clerk middleware](../src/start.ts) and the [browser security policy](../src/server/platform/browserSecurity.ts). HSTS lasts one year on the responding host only. HTML uses a fresh CSP nonce per response and must remain uncached.
+
 ## Configuration
 
 - Render supplies `PORT`. Listen on `0.0.0.0`. Resolve `DATABASE_URL` from the existing database via `fromDatabase`.
@@ -35,9 +37,9 @@ The Blueprint sets `ev-agent.com` and `OAUTH_BASE_URL=https://ev-agent.com` toge
 
 ## Release and recovery
 
-1. Run `bun scripts/render/assertBlueprint.ts`, `bun run check` and `bun run build`. Verify the Render CI job on the reviewed commit. It tests migrations, starts the Bun server and checks the Postgres-backed health endpoint.
+1. Run `bun scripts/render/assertBlueprint.ts`, `bun run check` and `bun run build`. Verify the Render CI job on the reviewed commit. It tests migrations, starts the Bun server and checks the Postgres-backed health endpoint, security headers and script nonces.
 2. Deploy the reviewed commit manually. Render builds with `bun install --frozen-lockfile && bun run build`. Every start runs `bun run db:migrate && bun run start:bun`. Keep migrations backward compatible with the previous release.
-3. Check that `/health` returns HTTP 200 and `{"ok":true}`. Verify sign-in, onboarding and persisted data after a reload. Verify signed-out requests cannot start a plan. Run one short trip, confirm streamed progress and completion, then cancel another run and check that it stops. Verify recovery after an idle cold start.
+3. Check that `/health` returns HTTP 200 and `{"ok":true}`. Verify Google sign-in, email codes, onboarding and persisted data after a reload. Check the browser console for CSP violations during sign-up and map rendering. Verify signed-out requests cannot start a plan. Run one short trip, confirm streamed progress and completion, then cancel another run and check that it stops. Verify recovery after an idle cold start.
 4. If planning misbehaves, disable `PLANNER_ENABLED` in Render and pause Blueprint syncing until the fix lands. The Blueprint enables planning with a daily start limit of 25. For a failed release, redeploy the previous compatible commit. Application rollback does not undo database migrations.
 
 ## Free-tier limits
