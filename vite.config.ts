@@ -10,17 +10,6 @@ const pgNativeStub = fileURLToPath(
   new URL('./src/server/platform/db/pgNativeStub.ts', import.meta.url),
 );
 
-function nitroPreset() {
-  if (process.env.VERCEL === '1') return 'vercel';
-  if (
-    process.env.FIREBASE_APP_HOSTING === '1' ||
-    process.env.NITRO_PRESET === 'firebase_app_hosting'
-  ) {
-    return 'firebase_app_hosting';
-  }
-  return 'bun';
-}
-
 const config = defineConfig(({ mode }) => ({
   resolve: {
     dedupe: ['react', 'react-dom'],
@@ -53,7 +42,7 @@ const config = defineConfig(({ mode }) => ({
           devtools(),
           tsconfigPaths({ projects: ['./tsconfig.json'] }),
           tanstackStart(),
-          nitro({ preset: nitroPreset() }),
+          nitro({ preset: 'bun' }),
           viteReact(),
         ],
 }));

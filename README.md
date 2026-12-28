@@ -80,7 +80,7 @@ Fill in `.env` before starting:
 | `DATABASE_URL` | PostgreSQL connection; the template matches local Docker Compose |
 | `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk development instance |
 | `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION` | Local planner through Agent Platform ADC; no Gemini API key required when the project is set |
-| `GEMINI_API_KEY` | Plan generation fallback for Vercel and local runs without Vertex; `GEMINI_MODEL` can override the default |
+| `GEMINI_API_KEY` | Plan generation on Render and local runs without Vertex. Override the default model with `GEMINI_MODEL` |
 | `MAPBOX_TOKEN` | Address search, places, and driving directions |
 | `TOMTOM_API_KEY` | EV route prefetch; required by environment validation |
 | `OPENCHARGEMAP_KEY` | Optional authentication for charging station searches |
@@ -105,9 +105,8 @@ Stop the dev process with Ctrl+C and the database with `bun run db:stop`.
 bun run check         # TypeScript, Biome, coverage tests, and fallow audit
 bun test              # Vitest
 bun run smoke:tools   # Planning API smoke checks without an LLM call
-bun run build         # Generate styles and build for production (Node-compatible scripts)
-bun run start         # Run the Nitro production server with Node
-bun run start:bun     # Run a local Bun-preset production build
+bun run build         # Generate styles and build the Nitro Bun server
+bun run start:bun     # Run the production build locally
 ```
 
 CI runs the checks and tests on every pull request and pushes to `main`. Fallow compares findings against saved baselines to flag newly introduced issues.
@@ -130,16 +129,8 @@ src/
 
 [Domain model](CONTEXT.md) · [Vehicle energy profile decision](docs/adr/0001-vehicle-as-derived-profile.md) · [Technical design](docs/technical-design.md)
 
-### Vercel hosting
+### Render hosting
 
-See the [Spacelift and Neon runbook](infra/vercel/README.md) for provisioning and the [deployment checklist](docs/vercel-hosting-plan.md) for the hosted streaming proof, promotion and rollback. Releases are manual. Local development still targets standalone Bun.
-
-### GCP hosting
-
-See the [GCP hosting plan](docs/gcp-hosting-plan.md) for the Cloud Run, Cloud SQL, Secret Manager, and OpenTofu state layout. That path is planned and not provisioned yet.
-
-### Firebase hosting
-
-See the [Firebase hosting plan](docs/firebase-hosting-plan.md) or the [illustrated HTML plan](docs/firebase-hosting-plan.html) for App Hosting, OpenTofu-managed Cloud SQL and secrets, and Agent Platform ADC, while Clerk and Kysely stay in place. That path is planned and not provisioned yet.
+The Render Blueprint defines a preview Bun web service and PostgreSQL database. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server. [Render deployment runbook](docs/render-hosting-plan.md).
 
 Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.

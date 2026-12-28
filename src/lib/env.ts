@@ -7,9 +7,8 @@ import { z } from 'zod';
  * missing or malformed, so misconfiguration fails at startup rather than deep
  * in a request handler.
  *
- * Production Vite / App Hosting Cloud Build runs without runtime secrets and
- * without VPC access. During that build phase the parser skips required
- * secrets so the bundle can be produced. Runtime still fails closed.
+ * The production build can run without runtime secrets. The parser skips
+ * required secrets during the build and enforces them at runtime.
  *
  * `envSchema` is exported for unit-testing the validation rules without
  * relying on `process.env`.
