@@ -20,6 +20,13 @@ const privateCacheMiddleware = createMiddleware().server(
 
 export const startInstance = createStart(() => {
   return {
-    requestMiddleware: [privateCacheMiddleware, clerkMiddleware()],
+    requestMiddleware: [
+      privateCacheMiddleware,
+      clerkMiddleware({
+        authorizedParties: import.meta.env.PROD
+          ? ['https://ev-agent.com']
+          : ['http://localhost:3000', 'http://127.0.0.1:3000'],
+      }),
+    ],
   };
 });

@@ -10,12 +10,12 @@ export function isFingerprintedOrPublicAsset(pathname: string): boolean {
 }
 
 export function shouldSendPrivateNoStore(request: Request, response: Response) {
+  // HTML error pages can be returned for asset-looking paths. Their nonces
+  // must stay private even when the URL ends in a static file extension.
+  if (response.headers.get('content-type')?.includes('text/html')) return true;
   const pathname = new URL(request.url).pathname;
   if (isFingerprintedOrPublicAsset(pathname)) return false;
-  if (pathname.startsWith('/api/')) return true;
-  if (pathname === '/health') return true;
-  const contentType = response.headers.get('content-type') ?? '';
-  return contentType.includes('text/html');
+  return pathname.startsWith('/api/') || pathname === '/health';
 }
 
 export function withPrivateNoStore(response: Response): Response {

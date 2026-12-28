@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
+import { browserSecurityHeaders } from './src/server/platform/browserSecurity.ts';
 
 const pgNativeStub = fileURLToPath(
   new URL('./src/server/platform/db/pgNativeStub.ts', import.meta.url),
@@ -38,7 +39,18 @@ const config = defineConfig(({ mode }) => ({
   plugins:
     mode === 'test'
       ? [viteReact()]
-      : [devtools(), tanstackStart(), nitro({ preset: 'bun' }), viteReact()],
+      : [
+          devtools(),
+          tanstackStart(),
+          nitro({
+            preset: 'bun',
+            routeRules:
+              mode === 'production'
+                ? { '/**': { headers: browserSecurityHeaders } }
+                : {},
+          }),
+          viteReact(),
+        ],
 }));
 
 export default config;

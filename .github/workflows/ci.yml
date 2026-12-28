@@ -93,4 +93,5 @@ jobs:
           fi
           grep -F '"ok":true' /tmp/render-health.json
           grep -i 'cache-control: private, no-store' /tmp/render-health-headers.txt
+          bun scripts/render/assertSecurityHeaders.ts
           kill "$(cat /tmp/render-bun.pid)"

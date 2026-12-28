@@ -49,6 +49,19 @@ describe('private cache headers', () => {
     ).toBe(true);
   });
 
+  it('keeps HTML with a per-request nonce private on asset-like paths', () => {
+    const response = new Response('Not found', {
+      status: 404,
+      headers: { 'content-type': 'text/html' },
+    });
+    expect(
+      shouldSendPrivateNoStore(
+        new Request('https://ev.example/missing.js'),
+        response,
+      ),
+    ).toBe(true);
+  });
+
   it('does not rewrite static asset cache headers', () => {
     const asset = new Response('console.log(1)', {
       headers: {
