@@ -13,7 +13,7 @@ const web = z.object({
   plan: z.literal('free'),
   healthCheckPath: z.literal('/health'),
   autoDeployTrigger: z.literal('off'),
-  preDeployCommand: z.undefined(),
+  preDeployCommand: z.never().optional(),
   startCommand: z.literal('bun run db:migrate && bun run start:bun'),
   envVars: z.array(z.object({ key: z.string() }).passthrough()),
 });

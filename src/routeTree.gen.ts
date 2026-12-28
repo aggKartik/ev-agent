@@ -9,35 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as HealthRouteImport } from './routes/health'
-import { Route as PlanRouteRouteImport } from './routes/plan/route'
-import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
-import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SsoCallbackIndexRouteImport } from './routes/sso-callback/index'
-import { Route as SignUpIndexRouteImport } from './routes/sign-up/index'
-import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
-import { Route as PlanIndexRouteImport } from './routes/plan/index'
-import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as HealthRouteImport } from './routes/health'
+import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
+import { Route as PlanRouteRouteImport } from './routes/plan/route'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as ApiTrpcTrpcRouteImport } from './routes/api.trpc.$trpc'
+import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
+import { Route as PlanIndexRouteImport } from './routes/plan/index'
+import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
+import { Route as SignUpIndexRouteImport } from './routes/sign-up/index'
+import { Route as SsoCallbackIndexRouteImport } from './routes/sso-callback/index'
 import { Route as DotwellKnownAppspecificComDotteslaDot3pDotpublicKeyDotpemRouteImport } from './routes/[.]well-known.appspecific.com[.]tesla[.]3p[.]public-key[.]pem'
-import { Route as ApiOauthProviderConnectRouteImport } from './routes/api.oauth.$provider.connect'
+import { Route as ApiTrpcTrpcRouteImport } from './routes/api.trpc.$trpc'
 import { Route as ApiOauthProviderCallbackRouteImport } from './routes/api.oauth.$provider.callback'
+import { Route as ApiOauthProviderConnectRouteImport } from './routes/api.oauth.$provider.connect'
 
-const HealthRoute = HealthRouteImport.update({
-  id: '/health',
-  path: '/health',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanRouteRoute = PlanRouteRouteImport.update({
-  id: '/plan',
-  path: '/plan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
@@ -45,14 +35,39 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const HealthRoute = HealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SsoCallbackIndexRoute = SsoCallbackIndexRouteImport.update({
-  id: '/sso-callback/',
-  path: '/sso-callback/',
+const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanRouteRoute = PlanRouteRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OnboardingRouteRoute,
+} as any)
+const PlanIndexRoute = PlanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlanRouteRoute,
+} as any)
+const SignInIndexRoute = SignInIndexRouteImport.update({
+  id: '/sign-in/',
+  path: '/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignUpIndexRoute = SignUpIndexRouteImport.update({
@@ -60,29 +75,9 @@ const SignUpIndexRoute = SignUpIndexRouteImport.update({
   path: '/sign-up/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignInIndexRoute = SignInIndexRouteImport.update({
-  id: '/sign-in/',
-  path: '/sign-in/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanIndexRoute = PlanIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => PlanRouteRoute,
-} as any)
-const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OnboardingRouteRoute,
-} as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const ApiTrpcTrpcRoute = ApiTrpcTrpcRouteImport.update({
-  id: '/api/trpc/$trpc',
-  path: '/api/trpc/$trpc',
+const SsoCallbackIndexRoute = SsoCallbackIndexRouteImport.update({
+  id: '/sso-callback/',
+  path: '/sso-callback/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownAppspecificComDotteslaDot3pDotpublicKeyDotpemRoute =
@@ -91,9 +86,9 @@ const DotwellKnownAppspecificComDotteslaDot3pDotpublicKeyDotpemRoute =
     path: '/.well-known/appspecific/com.tesla.3p.public-key.pem',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiOauthProviderConnectRoute = ApiOauthProviderConnectRouteImport.update({
-  id: '/api/oauth/$provider/connect',
-  path: '/api/oauth/$provider/connect',
+const ApiTrpcTrpcRoute = ApiTrpcTrpcRouteImport.update({
+  id: '/api/trpc/$trpc',
+  path: '/api/trpc/$trpc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOauthProviderCallbackRoute =
@@ -102,6 +97,11 @@ const ApiOauthProviderCallbackRoute =
     path: '/api/oauth/$provider/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiOauthProviderConnectRoute = ApiOauthProviderConnectRouteImport.update({
+  id: '/api/oauth/$provider/connect',
+  path: '/api/oauth/$provider/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -220,25 +220,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/health': {
-      id: '/health'
-      path: '/health'
-      fullPath: '/health'
-      preLoaderRoute: typeof HealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plan': {
-      id: '/plan'
-      path: '/plan'
-      fullPath: '/plan'
-      preLoaderRoute: typeof PlanRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -248,18 +234,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/health': {
+      id: '/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sso-callback/': {
-      id: '/sso-callback/'
-      path: '/sso-callback'
-      fullPath: '/sso-callback/'
-      preLoaderRoute: typeof SsoCallbackIndexRouteImport
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/onboarding/': {
+      id: '/onboarding/'
+      path: '/'
+      fullPath: '/onboarding/'
+      preLoaderRoute: typeof OnboardingIndexRouteImport
+      parentRoute: typeof OnboardingRouteRoute
+    }
+    '/plan/': {
+      id: '/plan/'
+      path: '/'
+      fullPath: '/plan/'
+      preLoaderRoute: typeof PlanIndexRouteImport
+      parentRoute: typeof PlanRouteRoute
+    }
+    '/sign-in/': {
+      id: '/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof SignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-up/': {
@@ -269,39 +290,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignUpIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-in/': {
-      id: '/sign-in/'
-      path: '/sign-in'
-      fullPath: '/sign-in/'
-      preLoaderRoute: typeof SignInIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plan/': {
-      id: '/plan/'
-      path: '/'
-      fullPath: '/plan/'
-      preLoaderRoute: typeof PlanIndexRouteImport
-      parentRoute: typeof PlanRouteRoute
-    }
-    '/onboarding/': {
-      id: '/onboarding/'
-      path: '/'
-      fullPath: '/onboarding/'
-      preLoaderRoute: typeof OnboardingIndexRouteImport
-      parentRoute: typeof OnboardingRouteRoute
-    }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/api/trpc/$trpc': {
-      id: '/api/trpc/$trpc'
-      path: '/api/trpc/$trpc'
-      fullPath: '/api/trpc/$trpc'
-      preLoaderRoute: typeof ApiTrpcTrpcRouteImport
+    '/sso-callback/': {
+      id: '/sso-callback/'
+      path: '/sso-callback'
+      fullPath: '/sso-callback/'
+      preLoaderRoute: typeof SsoCallbackIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/appspecific/com.tesla.3p.public-key.pem': {
@@ -311,11 +304,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownAppspecificComDotteslaDot3pDotpublicKeyDotpemRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/oauth/$provider/connect': {
-      id: '/api/oauth/$provider/connect'
-      path: '/api/oauth/$provider/connect'
-      fullPath: '/api/oauth/$provider/connect'
-      preLoaderRoute: typeof ApiOauthProviderConnectRouteImport
+    '/api/trpc/$trpc': {
+      id: '/api/trpc/$trpc'
+      path: '/api/trpc/$trpc'
+      fullPath: '/api/trpc/$trpc'
+      preLoaderRoute: typeof ApiTrpcTrpcRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/oauth/$provider/callback': {
@@ -323,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/api/oauth/$provider/callback'
       fullPath: '/api/oauth/$provider/callback'
       preLoaderRoute: typeof ApiOauthProviderCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/oauth/$provider/connect': {
+      id: '/api/oauth/$provider/connect'
+      path: '/api/oauth/$provider/connect'
+      fullPath: '/api/oauth/$provider/connect'
+      preLoaderRoute: typeof ApiOauthProviderConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

@@ -15,6 +15,9 @@ jobs:
           # analysis to attribute findings as introduced vs inherited; it needs
           # the full git history.
           fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
@@ -37,6 +40,9 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14

@@ -32,6 +32,10 @@ describe('Render Blueprint', () => {
     ['plan: free', 'plan: starter'],
     ['plan: free\n            postgres', 'plan: basic\n            postgres'],
     ['bun run db:migrate && ', ''],
+    [
+      'startCommand:',
+      'preDeployCommand: bun run db:migrate\n            startCommand:',
+    ],
     ['ev-agent-db', 'another-db'],
     [
       'name: ev-agent\n            runtime',
