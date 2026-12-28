@@ -1,13 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { PlanStreamEvent } from '#/shared/plan/contracts';
+import { tracePlanStage } from '#/server/platform/planLog';
 import { fetchMapboxJson, requireMapboxToken } from './mapboxHttp';
-import { emitPlanToolProgress } from './toolProgress';
-
-type Deps = {
-  signal?: AbortSignal;
-  emit?: (event: PlanStreamEvent) => void;
-};
+import { emitPlanToolProgress, type PlanToolDeps } from './toolProgress';
 
 type Waypoint = { lat: number; lng: number };
 
@@ -108,7 +103,7 @@ function completedMessage(result: DirectionsResult): string {
   return `Directions ready: ${result.totalMiles} mi, ${result.totalMinutes} min, ${result.legs.length} leg${plural}.`;
 }
 
-export function makeGetDirectionsTool({ signal, emit }: Deps) {
+export function makeGetDirectionsTool({ signal, emit }: PlanToolDeps) {
   return tool({
     description:
       'Get real driving directions between an ordered list of waypoints. Returns total miles, total minutes, per-leg durations, and a polyline (lat/lng array) for the full route. Call this once at the end with all stops in driving order.',
@@ -132,7 +127,11 @@ export function makeGetDirectionsTool({ signal, emit }: Deps) {
         `Finalizing directions across ${waypoints.length} waypoint${waypoints.length === 1 ? '' : 's'}.`,
       );
       try {
-        const result = await fetchDirections(waypoints, signal);
+        const result = await tracePlanStage(
+          'mapbox.directions',
+          () => fetchDirections(waypoints, signal),
+          signal,
+        );
         signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,

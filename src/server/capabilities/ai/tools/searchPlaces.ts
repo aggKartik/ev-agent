@@ -1,13 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { PlanStreamEvent } from '#/shared/plan/contracts';
+import { tracePlanStage } from '#/server/platform/planLog';
 import { fetchMapboxJson, requireMapboxToken } from './mapboxHttp';
-import { emitPlanToolProgress } from './toolProgress';
-
-type Deps = {
-  signal?: AbortSignal;
-  emit?: (event: PlanStreamEvent) => void;
-};
+import { emitPlanToolProgress, type PlanToolDeps } from './toolProgress';
 
 const MILES_PER_DEGREE_LAT = 69;
 
@@ -153,7 +148,7 @@ function completedMessage(query: string, count: number): string {
   return `Found ${count} place candidate${count === 1 ? '' : 's'} for “${query}”.`;
 }
 
-export function makeSearchPlacesTool({ signal, emit }: Deps) {
+export function makeSearchPlacesTool({ signal, emit }: PlanToolDeps) {
   return tool({
     description:
       'Find real points of interest along a route. Pass a free-text query (e.g. "specialty coffee" or "scenic overlook") and a coordinate to search around. Returns up to 5 candidates with names + coordinates.',
@@ -178,7 +173,11 @@ export function makeSearchPlacesTool({ signal, emit }: Deps) {
         startedMessage(input),
       );
       try {
-        const candidates = await fetchCandidates(input, signal);
+        const candidates = await tracePlanStage(
+          'mapbox.places',
+          () => fetchCandidates(input, signal),
+          signal,
+        );
         signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,
