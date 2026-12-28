@@ -30,7 +30,12 @@ describe('Render Blueprint', () => {
     ['plan: free', 'plan: starter'],
     ['plan: free\n            postgres', 'plan: basic\n            postgres'],
     ['bun run db:migrate && ', ''],
-    ['ev-agent-preview-db', 'another-db'],
+    ['ev-agent-db', 'another-db'],
+    [
+      'name: ev-agent\n            runtime',
+      'name: old-web\n            runtime',
+    ],
+    ['- name: ev-agent-db', '- name: old-db'],
     ['ipAllowList: []', 'ipAllowList: [{source: 0.0.0.0/0}]'],
     ["value: '25'", "value: '250'"],
     ['projects:', 'services: []\nprojects:'],

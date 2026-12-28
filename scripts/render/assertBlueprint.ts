@@ -4,10 +4,10 @@ import { z } from 'zod';
 // CI runs this entry point with Bun, while the app uses Vite's global types.
 declare const Bun: { YAML: { parse(source: string): unknown } };
 
-const databaseName = 'ev-agent-preview-db';
+const databaseName = 'ev-agent-db';
 const web = z.object({
   type: z.literal('web'),
-  name: z.literal('ev-agent-preview'),
+  name: z.literal('ev-agent'),
   plan: z.literal('free'),
   healthCheckPath: z.literal('/health'),
   autoDeployTrigger: z.literal('off'),

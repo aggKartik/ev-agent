@@ -4,17 +4,17 @@
 
 | Existing resource | Configuration |
 | --- | --- |
-| `ev-agent-preview` | Free web service, native Node runtime with Bun 1.3.14, HTTP health check at `/health` |
-| `ev-agent-preview-db` | Free PostgreSQL 18, database `ev_agent`, internal connection string, external IP allowlist empty |
+| `ev-agent` | Free web service, native Node runtime with Bun 1.3.14, HTTP health check at `/health` |
+| `ev-agent-db` | Free PostgreSQL 18, database `ev_agent`, internal connection string, external IP allowlist empty |
 
-The names identify the original resources. Keep them even after renaming the environment. The project has no separate preview stack. The Blueprint omits Pro-only environment network isolation. An empty database IP allowlist blocks external connections but does not isolate other services on the workspace private network.
+The project has no separate preview stack. The Blueprint omits Pro-only environment network isolation. An empty database IP allowlist blocks external connections but does not isolate other services on the workspace private network.
 
-## Before the first production sync
+## Renaming existing production resources
 
 1. Open the existing Blueprint in Render. Disable Blueprint auto-sync **before merging** and record its branch, deployed commit, resource IDs, public URL and database expiry date. Service auto-deploy and Blueprint auto-sync are independent.
-2. Confirm the resource names above match the live services. Export the database to secure storage and verify the export before making changes. Preserve the existing OAuth encryption key. Review test users and provider connections before switching Clerk instances. Reconcile any development identities with the intended production users before granting access.
-3. Rename the existing project environment from `preview` to `production` in place. Keep the same project, web service and database. Review the existing Blueprint's proposed sync. Stop if Render proposes duplicate resources, replacement, a paid plan, loss of an existing network restriction or a different database connection.
-4. Configure production credentials in Render. Keep sign-in restricted to testers during verification. The sync enables planning, which can incur provider charges. Verify provider quotas first.
+2. Confirm both resources belong to the production environment. Export the database to secure storage and verify the export before making changes. Preserve the existing OAuth encryption key. Review test users and provider connections before switching Clerk instances. Reconcile any development identities with the intended production users before granting access.
+3. In Render, rename the existing web service from `ev-agent-preview` to `ev-agent` and the Postgres resource from `ev-agent-preview-db` to `ev-agent-db`. Keep the SQL database name `ev_agent`, credentials and public origin unchanged. Merge the matching Blueprint changes with auto-sync paused. Review the existing Blueprint's proposed sync. Stop if Render proposes duplicate resources, replacement, a paid plan, loss of an existing network restriction or a different database connection.
+4. Verify that `DATABASE_URL` still references the same Postgres resource and that the public URL still matches `OAUTH_BASE_URL`.
 5. Sync the reviewed Blueprint once. Check whether the sync already deployed the release before manually deploying the same commit. Confirm the original resource IDs and URL remain in use.
 
 ## Configuration

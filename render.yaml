@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 #
-# Single free production stack. Preserve existing resource names and URL.
-# Rename the existing environment before syncing (docs/render-hosting-plan.md).
+# Single free production stack. Rename resources in place before Blueprint sync.
+# See docs/render-hosting-plan.md for the rollout order.
 # Free web services run migrations at startup.
 
 previews:
@@ -13,7 +13,7 @@ projects:
       - name: production
         services:
           - type: web
-            name: ev-agent-preview
+            name: ev-agent
             runtime: node
             region: virginia
             plan: free
@@ -30,7 +30,7 @@ projects:
                 value: production
               - key: DATABASE_URL
                 fromDatabase:
-                  name: ev-agent-preview-db
+                  name: ev-agent-db
                   property: connectionString
               - key: CLERK_PUBLISHABLE_KEY
                 sync: false
@@ -71,7 +71,7 @@ projects:
               - key: PLANNER_DAILY_START_LIMIT
                 value: '25'
         databases:
-          - name: ev-agent-preview-db
+          - name: ev-agent-db
             region: virginia
             plan: free
             postgresMajorVersion: '18'
