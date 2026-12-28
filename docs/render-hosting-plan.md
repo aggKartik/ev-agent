@@ -1,181 +1,39 @@
-# EV Agent on Render with a Blueprint
+# EV Agent on Render
 
-Implementation and launch checklist · Free preview deployment · No Render resources provisioned
+[render.yaml](../render.yaml) manages the only hosted environment, `ev-agent / production` in Virginia. Local development uses Docker Postgres and `bun dev`. Releases are manual. Pull-request environments are off.
 
-This plan hosts the existing app on Render for a free preview. [`render.yaml`](../render.yaml) is the infrastructure. Render builds from Git, issues TLS, and serves the Bun process. Local development stays on Docker Postgres and `bun dev`.
-
-**Recommendation** — One Render project, one preview environment, one free web service, one free Postgres database. Describe that stack in a Blueprint. Keep TanStack Start, tRPC, Clerk, Kysely, Gemini, TomTom, and Mapbox. Use a Gemini API key. Skip Terraform, Spacelift, Cloud SQL, VPCs, and a custom release workflow.
-
-**Why this shape** — A Render web service can hold the planner stream while it is awake. Render Postgres is PostgreSQL 18, so the current schema and migrations stay. Free plans avoid a payment method for the first proof. Production stays off this Blueprint until the preview works and paid compute is acceptable.
-
-## Architecture and boundaries
-
-```mermaid
-flowchart LR
-    Browser -->|HTTPS| Edge[Render TLS and proxy]
-    Edge --> App[Preview web service, Bun]
-    App -->|private network| DB[(Free Render Postgres 18)]
-    App --> Clerk
-    App --> Tesla
-    App --> Providers[Gemini, TomTom, Mapbox, OpenChargeMap]
-    Blueprint[render.yaml] -->|creates| App
-    Blueprint -->|creates| DB
-```
-
-Use one Render project, `ev-agent`, in `virginia`. The only hosted environment is preview. Use Clerk development, restricted keys, and synthetic fixtures. Local development keeps Docker Postgres.
-
-| Environment | Access and data | Release path |
-| --- | --- | --- |
-| Preview | `*.onrender.com` URL, Clerk development, restricted keys, synthetic fixtures | Manual deploy of one reviewed SHA; migrations run at process start |
-
-Keep browser calls same-origin. Cache fingerprinted assets only. Give authenticated HTML, OAuth, tRPC, and stream responses private, no-store semantics.
-
-Clerk, Gemini, TomTom, Mapbox, OpenChargeMap, and Tesla stay outside Render. Create those keys once, then paste them into the Render Dashboard. The Blueprint declares the keys with `sync: false` and never stores the values in git.
-
-Pull-request preview environments stay off. They need a Pro workspace.
-
-## Who owns what
-
-| Piece | What we use | Why |
-| --- | --- | --- |
-| Website | Free Render web service | No payment method for the first proof |
-| Sign-in | Clerk development | Email codes and Google stay as they are |
-| App database code | Kysely and `pg`, unchanged | Schema, migrations, and `plan_runs` stay |
-| Database machine | Free Render Postgres 18 | One free database per workspace |
-| Secrets | Render environment variables | Blueprint declares the keys; values stay in the dashboard |
-| Planner model | Gemini API key | Render cannot mint Google Application Default Credentials |
-| Local development | Bun, Docker Postgres | Unchanged |
-| Schema changes | Start command runs `bun run db:migrate` | Free web services cannot use `preDeployCommand` |
-| Infrastructure | [`render.yaml`](../render.yaml) | One Blueprint for the preview stack |
-
-Render owns Blueprint state. There is no OpenTofu state bucket and no Spacelift stack on this path.
-
-## Free-plan limits that matter here
-
-- A free web service sleeps after 15 minutes without inbound traffic and takes about a minute to wake.
-- A workspace can have only one free Postgres database.
-- Free Postgres expires 30 days after creation unless it is upgraded.
-- Free web services get 750 instance hours per month.
-- `preDeployCommand` is paid-only, so this Blueprint migrates in the start command.
-
-Keep the preview awake before a planner-stream proof. The first request after a sleep can miss the 90-second deadline.
-
-## 1. Prove the runtime and transport
-
-1. Run `bun run build` to generate styles and build the standalone Nitro Bun server.
-2. Pin `BUN_VERSION=1.3.14`. Render's current default Bun is `1.5.0`. This repo uses Bun 1.3.14 and `bun.lock`.
-3. Bind `HOST=0.0.0.0`. Render supplies `PORT`. Nitro reads both.
-4. `GET /health` pings Postgres and returns 200 or 503. The Blueprint sets `healthCheckPath: /health`.
-5. Keep [Clerk middleware](../src/start.ts), the [tRPC client](../src/lib/trpc.ts), the [protected subscription](../src/server/modules/plan/router.ts), and the [UI dispatcher](../src/features/plan/hooks/usePlanStreamSubscription.ts) real. Use a Clerk development `+clerk_test` identity and code `424242`.
-6. Deploy preview and measure the hosted stream while the free instance is awake. Render documents HTTP responses lasting up to 100 minutes, which covers the app's 90-second deadline.
-
-| Test | Pass condition |
+| Existing resource | Configuration |
 | --- | --- |
-| Stream | Early event before the first delayed step, visible progress around 30, 61, and 84 seconds, one final result, no buffering or second model start |
-| Timeout and failure | Stall beyond 90 seconds and simulate a provider error. UI leaves planning exactly once and shows a safe retry |
-| Cancel | Cancel during prefetch and mid-generation. Confirm the server stops issuing requests, releases the slot, and accepts another trip |
-| Authorization | Signed-out calls produce an unauthorized tRPC error even if SSE opens with HTTP 200. Another user cannot read or cancel the run |
-| Connectivity | Disconnect, reconnect, open two tabs, and retry after a cold start. No duplicate paid run or cross-user data |
-| Database wake | After the free database has been idle, the next request still reads and writes |
+| `ev-agent-preview` | Free web service, native Node runtime with Bun 1.3.14, HTTP health check at `/health` |
+| `ev-agent-preview-db` | Free PostgreSQL 18, database `ev_agent`, internal connection string, external IP allowlist empty |
 
-The app already uses [explicit cancellation](../src/server/modules/plan/runCancellation.ts). Recheck that cancel still stops Gemini on Render.
+The names identify the original resources. Keep them even after renaming the environment. The project has no separate preview stack. The Blueprint omits Pro-only environment network isolation. An empty database IP allowlist blocks external connections but does not isolate other services on the workspace private network.
 
-If Bun on the native runtime fails, fall back to a Dockerfile that pins Bun 1.3.14. Render treats Docker services as first-class Blueprint resources.
+## Before the first production sync
 
-## 2. Blueprint ownership
+1. Open the existing Blueprint in Render. Disable Blueprint auto-sync **before merging** and record its branch, deployed commit, resource IDs, public URL and database expiry date. Service auto-deploy and Blueprint auto-sync are independent.
+2. Confirm the resource names above match the live services. Export the database to secure storage and verify the export before making changes. Preserve the existing OAuth encryption key. Review test users and provider connections before switching Clerk instances. Reconcile any development identities with the intended production users before granting access.
+3. Rename the existing project environment from `preview` to `production` in place. Keep the same project, web service and database. Review the existing Blueprint's proposed sync. Stop if Render proposes duplicate resources, replacement, a paid plan, loss of an existing network restriction or a different database connection.
+4. Configure production credentials in Render. Keep sign-in restricted to testers during verification. The sync enables planning, which can incur provider charges. Verify provider quotas first.
+5. Sync the reviewed Blueprint once. Check whether the sync already deployed the release before manually deploying the same commit. Confirm the original resource IDs and URL remain in use.
 
-[`render.yaml`](../render.yaml) is the source of truth.
+## Configuration
 
-| Environment | Web service | Database |
-| --- | --- | --- |
-| `preview` | `ev-agent-preview` | `ev-agent-preview-db` |
+- Render supplies `PORT`. Listen on `0.0.0.0`. Resolve `DATABASE_URL` from the existing database via `fromDatabase`.
+- Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from the same production instance. Configure the production domain, Google SSO and email codes. Keep test sign-in hints local.
+- Set `GEMINI_API_KEY`, `MAPBOX_TOKEN` and `TOMTOM_API_KEY`. Configure `OPENCHARGEMAP_KEY` if used. Leave `GOOGLE_VERTEX_PROJECT` unset for the Gemini API key path.
+- Set `OAUTH_BASE_URL` to the canonical HTTPS origin. For Tesla, configure the client ID and secret and register `/api/oauth/tesla/callback` on that origin. Keep Tesla Send disabled until the command proxy is verified.
+- Values marked `sync: false` stay in the dashboard. Check existing values explicitly during promotion. Never commit them.
 
-The preview web service uses:
+## Release and recovery
 
-- native `node` runtime, which includes Bun when `bun.lock` is present
-- `virginia`
-- `plan: free`
-- `bun install --frozen-lockfile && bun run build`
-- `bun run db:migrate && bun run start:bun`
-- `autoDeployTrigger: off` until preview proofs pass
+1. Run `bun scripts/render/assertBlueprint.ts`, `bun run check` and `bun run build`. Verify the Render CI job on the reviewed commit. It tests migrations, starts the Bun server and checks the Postgres-backed health endpoint.
+2. Deploy the reviewed commit manually. Render builds with `bun install --frozen-lockfile && bun run build`. Every start runs `bun run db:migrate && bun run start:bun`. Keep migrations backward compatible with the previous release.
+3. Check that `/health` returns HTTP 200 and `{"ok":true}`. Verify sign-in, onboarding and persisted data after a reload. Verify signed-out requests cannot start a plan. Run one short trip, confirm streamed progress and completion, then cancel another run and check that it stops. Verify recovery after an idle cold start.
+4. If planning misbehaves, disable `PLANNER_ENABLED` in Render and pause Blueprint syncing until the fix lands. The Blueprint enables planning with a daily start limit of 25. For a failed release, redeploy the previous compatible commit. Application rollback does not undo database migrations.
 
-The preview database uses free Postgres 18 and `ipAllowList: []` so only the private network can connect.
+## Free-tier limits
 
-`DATABASE_URL` comes from `fromDatabase.connectionString`, which is the internal URL. That URL usually has no `sslmode`. The current pool treats a missing `sslmode` as unencrypted, which matches Render's internal-network default. Confirm that on the live preview database.
+[Free Render Postgres](https://render.com/docs/free) expires 30 days after **creation**. Renaming an environment does not reset that clock. Check the actual date in Render, export data regularly and arrange a retention decision before expiry. Free databases lack managed backups. The web service sleeps after 15 idle minutes. Allow for cold starts and shared workspace hours. Render advises against free instances for production. Treat this as a limited beta with no uptime guarantee.
 
-`OAUTH_TOKEN_ENCRYPTION_KEY` uses `generateValue: true`. Render generates a base64-encoded 256-bit value, which matches the app's 32-byte key requirement.
-
-## 3. First Blueprint sync
-
-These are the one-time account steps. After they exist, the Blueprint creates the rest.
-
-1. Create a Render account and connect GitHub.
-2. Push this branch, or merge `render.yaml` to the branch the Blueprint will track.
-3. In the Render Dashboard, choose **New > Blueprint**, pick the repo, and review the plan: one free web service, one free database, env keys to fill.
-4. Paste preview secrets: Clerk development keys, `GEMINI_API_KEY`, `MAPBOX_TOKEN`, `TOMTOM_API_KEY`, and optional `OPENCHARGEMAP_KEY`.
-5. Wait for `ev-agent-preview-db`, then the preview build. Render starts the Bun server, which migrates, then listens.
-6. Open the preview `onrender.com` URL. Set `OAUTH_BASE_URL` to that HTTPS origin. Add the Clerk and Tesla callback URLs for the same origin.
-7. Prove preview. Leave `PLANNER_ENABLED=false` until the stream tests pass, then turn it on for the proof.
-
-Keep auto-deploy off until the hosted proofs pass.
-
-## 4. Code changes before the first deploy
-
-These repo changes are in place:
-
-1. [`GET /health`](../src/routes/health.ts) pings Postgres and sets `Cache-Control: private, no-store`.
-2. [`render.yaml`](../render.yaml) sets `healthCheckPath: /health` and `HOST=0.0.0.0`.
-3. CI validates the Blueprint, checks that migrations can run twice, runs the PostgreSQL planner tests, and boots the Bun server to check `/health`.
-4. `GEMINI_API_KEY` stays required on this path. Do not set `GOOGLE_VERTEX_PROJECT`.
-5. `VITE_TEST_USER_EMAIL` stays local. It is not in the Blueprint.
-6. Tesla Send stays disabled until the command proxy is verified.
-
-The live Render internal `DATABASE_URL` still needs a hosted check.
-
-## Domain and TLS
-
-Preview uses the service's `onrender.com` hostname. Render issues that certificate. Free web services support custom domains if you want one later.
-
-## What a person still types in
-
-- Clerk development publishable and secret keys
-- Gemini, Mapbox, and TomTom keys
-- optional OpenChargeMap and Tesla credentials
-- `OAUTH_BASE_URL` after the public URL exists
-- the one-time Render GitHub connection
-
-The Blueprint creates the project, preview environment, web service, database, generated OAuth encryption key, and private database wiring.
-
-## Cost
-
-| Piece | Starting assumption | Revisit when |
-| --- | --- | --- |
-| Workspace | Hobby | You want pull-request preview environments, which need Pro |
-| Preview web service | Free | Sleep, 512 MB RAM, or 750 monthly hours get in the way |
-| Preview Postgres | Free, 1 GB, 30-day expiry | The database expires or you need a second environment |
-
-Price Clerk, Gemini, maps, and Tesla separately. Keep Tesla off until partner setup works.
-
-## Proofs before calling this real
-
-1. `bun install --frozen-lockfile` and `bun run build` succeed on Render with Bun 1.3.14.
-2. The process binds `0.0.0.0:$PORT` and `/health` returns 200 when Postgres answers.
-3. The start command applies Kysely migrations against the internal database URL.
-4. Clerk sign-in works on the preview `onrender.com` URL.
-5. A planner stream emits an early event and finishes inside 90 seconds while the instance is awake.
-6. Cancel still stops Gemini.
-7. After idle time, the next request still reads and writes Postgres.
-
-## Sources
-
-- [Render free instances](https://render.com/docs/free)
-- [Render Blueprints](https://render.com/docs/infrastructure-as-code)
-- [Blueprint YAML reference](https://render.com/docs/blueprint-spec)
-- [Blueprint JSON Schema](https://render.com/schema/render.yaml.json)
-- [Native runtimes](https://render.com/docs/native-runtimes)
-- [Bun version](https://render.com/docs/bun-version)
-- [Deploys and pre-deploy commands](https://render.com/docs/deploys)
-- [Health checks](https://render.com/docs/health-checks)
-- [Postgres connections](https://render.com/docs/postgresql-creating-connecting)
-- [Projects and environments](https://render.com/docs/projects)
-- [Nitro Bun runtime](https://nitro.build/deploy/runtimes/bun)
+See [Blueprint sync](https://render.com/docs/infrastructure-as-code), [workspace features](https://render.com/docs/platform-features-by-plan) and [deployment steps](https://render.com/docs/deploys).

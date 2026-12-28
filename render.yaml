@@ -1,11 +1,8 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 #
-# EV Agent preview on Render's free plans. One web service and one Postgres
-# database. Secret values stay in the Render Dashboard (`sync: false`).
-# Free web services cannot use preDeployCommand, so migrations run at start.
-#
-# First sync: fill the prompted secrets, then set OAUTH_BASE_URL to the live
-# HTTPS origin after Render assigns the onrender.com URL.
+# Single free production stack. Preserve existing resource names and URL.
+# Rename the existing environment before syncing (docs/render-hosting-plan.md).
+# Free web services run migrations at startup.
 
 previews:
   generation: off
@@ -13,9 +10,7 @@ previews:
 projects:
   - name: ev-agent
     environments:
-      - name: preview
-        networking:
-          isolation: enabled
+      - name: production
         services:
           - type: web
             name: ev-agent-preview
@@ -72,7 +67,7 @@ projects:
               - key: TESLA_SEND_ITINERARY_ENABLED
                 value: 'false'
               - key: PLANNER_ENABLED
-                value: 'false'
+                value: 'true'
               - key: PLANNER_DAILY_START_LIMIT
                 value: '25'
         databases:
