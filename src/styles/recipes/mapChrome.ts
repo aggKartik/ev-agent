@@ -24,13 +24,9 @@ export const mapChromeRecipe = defineSlotRecipe({
         background: 'night.900',
         fontFamily: 'inherit',
       },
-      '& .evagent-tiles': {
-        filter:
-          'hue-rotate(-12deg) saturate(1.1) contrast(1.05) brightness(0.82)',
-      },
-      '& .evagent-labels': {
-        filter: 'hue-rotate(-12deg) saturate(0.4) brightness(1.1)',
-        mixBlendMode: 'screen',
+      '& .leaflet-control-attribution img': {
+        display: 'inline-block',
+        verticalAlign: 'middle',
       },
       '& .evagent-pin, & .evagent-wp': {
         background: 'transparent',

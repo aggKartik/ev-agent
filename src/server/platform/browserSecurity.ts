@@ -23,7 +23,7 @@ export function contentSecurityPolicy(nonce: string) {
     `script-src 'self' 'nonce-${nonce}' ${clerk} ${turnstile} ${protect}`,
     // Clerk injects runtime styles and Leaflet positions map elements inline.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://img.clerk.com https://*.basemaps.cartocdn.com",
+    "img-src 'self' data: blob: https://img.clerk.com https://api.mapbox.com",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
     `frame-src 'self' ${turnstile} ${protect}`,

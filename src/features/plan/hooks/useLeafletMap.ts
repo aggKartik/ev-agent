@@ -42,7 +42,7 @@ export function useLeafletMap(
 
       leafletRef.current = leaflet;
       const map = createLeafletMap(leaflet, elRef.current);
-      addDarkTileLayers(leaflet, map, {
+      addDarkTileLayer(leaflet, map, {
         isDisposed: () => disposed,
         onBaseTilesLoaded: () => setTilesReady(true),
       });
@@ -79,36 +79,37 @@ function createLeafletMap(
   return map;
 }
 
-function addDarkTileLayers(
+function addDarkTileLayer(
   leaflet: LeafletModule,
   map: Leaflet.Map,
   readiness: { isDisposed: () => boolean; onBaseTilesLoaded: () => void },
 ) {
+  const token = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN?.trim();
+  if (!token) {
+    map.attributionControl.addAttribution('Basemap unavailable');
+    readiness.onBaseTilesLoaded();
+    return;
+  }
+
+  map.attributionControl.setPrefix(
+    '<a href="https://www.mapbox.com/"><img src="/mapbox-logo.svg" width="88" height="23" alt="Mapbox" /></a>',
+  );
   const baseTileLayer = leaflet.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',
+    `https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}{r}?access_token=${encodeURIComponent(token)}`,
     {
-      subdomains: 'abcd',
+      tileSize: 256,
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      className: 'evagent-tiles',
+      attribution: [
+        '<a href="https://www.mapbox.com/about/maps/">&copy; Mapbox</a>',
+        '<a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap</a>',
+        '<a href="https://www.mapbox.com/map-feedback/">Improve this map</a>',
+      ].join(' '),
     },
   );
   baseTileLayer.once('load', () => {
     if (!readiness.isDisposed()) readiness.onBaseTilesLoaded();
   });
   baseTileLayer.addTo(map);
-
-  leaflet
-    .tileLayer(
-      'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
-      {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        opacity: 0.65,
-        className: 'evagent-labels',
-      },
-    )
-    .addTo(map);
 }
 
 function observeMapSize(
