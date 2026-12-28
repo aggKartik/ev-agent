@@ -159,6 +159,7 @@ describe('sendItineraryToTesla', () => {
       {},
       expect.objectContaining({ slug: 'tesla' }),
       42,
+      'vehicle_cmds',
     );
     expect(mocks.sendWaypoints).toHaveBeenCalledWith({
       accessToken: 'fresh-token',
@@ -168,6 +169,16 @@ describe('sendItineraryToTesla', () => {
         { lat: 38.1, lon: -121.1, order: 2, name: 'End' },
       ],
     });
+  });
+
+  it('stops before dispatch if the refreshed token loses command permission', async () => {
+    mocks.getFreshAccessToken.mockRejectedValue(
+      new OAuthError('insufficient_scope', 'Reconnect your account.'),
+    );
+    await expect(
+      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    expect(mocks.sendWaypoints).not.toHaveBeenCalled();
   });
 
   it('maps command sender failures to BAD_GATEWAY', async () => {

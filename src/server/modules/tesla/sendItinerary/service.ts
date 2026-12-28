@@ -22,7 +22,7 @@ function vinSuffix(vin: string): string {
 }
 
 async function assertTeslaCommandScope(ctx: TeslaAuthedContext): Promise<void> {
-  const status = await getLinkedStatus(ctx.db, teslaProvider.slug, ctx.userId);
+  const status = await getLinkedStatus(ctx.db, teslaProvider, ctx.userId);
   if (!status.linked) {
     throw new TRPCError({
       code: 'PRECONDITION_FAILED',
@@ -85,13 +85,13 @@ export async function sendItineraryToTesla(
   await assertTeslaCommandScope(ctx);
   const target = await resolveCommandVehicle(ctx, input.vehicleId);
   const waypoints = itineraryStopsToTeslaWaypoints(input.result);
-  const accessToken = await getFreshAccessToken(
-    ctx.db,
-    teslaProvider,
-    ctx.userId,
-  );
-
   try {
+    const accessToken = await getFreshAccessToken(
+      ctx.db,
+      teslaProvider,
+      ctx.userId,
+      'vehicle_cmds',
+    );
     const command = await sendTeslaNavigationWaypoints({
       accessToken,
       vin: target.vin,

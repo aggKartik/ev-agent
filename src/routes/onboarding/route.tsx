@@ -14,7 +14,7 @@ const inputSchema = z.object({ force: z.boolean().optional() });
  * to add a separate `/settings/vehicle` page.
  */
 const requireUnonboardedFn = createServerFn({ method: 'GET' })
-  .inputValidator(inputSchema)
+  .validator(inputSchema)
   .handler(async ({ data }) => {
     const { isAuthenticated, userId } = await auth();
 

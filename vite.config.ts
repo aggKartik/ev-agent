@@ -4,7 +4,6 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 const pgNativeStub = fileURLToPath(
   new URL('./src/server/platform/db/pgNativeStub.ts', import.meta.url),
@@ -12,6 +11,7 @@ const pgNativeStub = fileURLToPath(
 
 const config = defineConfig(({ mode }) => ({
   resolve: {
+    tsconfigPaths: true,
     dedupe: ['react', 'react-dom'],
     alias: {
       'pg-native': pgNativeStub,
@@ -37,14 +37,8 @@ const config = defineConfig(({ mode }) => ({
   },
   plugins:
     mode === 'test'
-      ? [tsconfigPaths({ projects: ['./tsconfig.json'] }), viteReact()]
-      : [
-          devtools(),
-          tsconfigPaths({ projects: ['./tsconfig.json'] }),
-          tanstackStart(),
-          nitro({ preset: 'bun' }),
-          viteReact(),
-        ],
+      ? [viteReact()]
+      : [devtools(), tanstackStart(), nitro({ preset: 'bun' }), viteReact()],
 }));
 
 export default config;

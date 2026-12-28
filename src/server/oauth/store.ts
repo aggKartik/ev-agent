@@ -2,7 +2,7 @@ import type { Kysely, Selectable } from 'kysely';
 import { sql } from 'kysely';
 import type { Database, OAuthAccountTable } from '#/server/platform/db/types';
 import { decryptToken, encryptToken } from './crypto';
-import { NotLinkedError } from './errors';
+import { NotLinkedError, OAuthError } from './errors';
 import type { OAuthProvider, TokenSet } from './types';
 
 /**
@@ -46,17 +46,17 @@ async function getLinkedAccount(
 
 export async function getLinkedStatus(
   db: Kysely<Database>,
-  provider: string,
+  provider: OAuthProvider,
   userId: number,
 ): Promise<LinkedStatus> {
   const row = await db
     .selectFrom('oauthAccounts')
     .select(['scope', 'expiresAt'])
-    .where('provider', '=', provider)
+    .where('provider', '=', provider.slug)
     .where('userId', '=', userId)
     .executeTakeFirst();
 
-  if (!row) {
+  if (!row || provider.acceptsScope?.(row.scope) === false) {
     return { linked: false, scope: null, expiresAt: null };
   }
   return {
@@ -121,6 +121,15 @@ export async function deleteLinkedAccount(
     .execute();
 }
 
+function requireScope(granted: string, required?: string) {
+  if (required && !granted.split(/\s+/).includes(required)) {
+    throw new OAuthError(
+      'insufficient_scope',
+      'Reconnect your account to authorize this action.',
+    );
+  }
+}
+
 /**
  * Load the encrypted tokens for this user/provider, refresh if near expiry,
  * and return the plaintext access token. Never exposes the refresh token.
@@ -131,11 +140,13 @@ export async function getFreshAccessToken(
   db: Kysely<Database>,
   provider: OAuthProvider,
   userId: number,
+  requiredScope?: string,
 ): Promise<string> {
   const account = await getLinkedAccount(db, provider.slug, userId);
-  if (!account) {
+  if (!account || provider.acceptsScope?.(account.scope) === false) {
     throw new NotLinkedError(provider.slug);
   }
+  requireScope(account.scope, requiredScope);
 
   const accessToken = decryptToken({
     ciphertext: account.accessTokenCiphertext,
@@ -154,7 +165,10 @@ export async function getFreshAccessToken(
     tag: account.refreshTokenTag,
   });
 
-  const rotated = await provider.refreshTokens({ refreshToken });
+  const rotated = await provider.refreshTokens({
+    refreshToken,
+    previousScope: account.scope,
+  });
 
   const rotatedAccess = encryptToken(rotated.accessToken);
   const rotatedRefresh = encryptToken(rotated.refreshToken);
@@ -175,5 +189,7 @@ export async function getFreshAccessToken(
     .where('id', '=', account.id)
     .execute();
 
+  // Persist the rotated refresh token even if consent narrowed mid-request.
+  requireScope(rotated.scope, requiredScope);
   return rotated.accessToken;
 }

@@ -30,7 +30,7 @@ The Blueprint sets `ev-agent.com` and `OAUTH_BASE_URL=https://ev-agent.com` toge
 - Render supplies `PORT`. Listen on `0.0.0.0`. Resolve `DATABASE_URL` from the existing database via `fromDatabase`.
 - Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from the same production instance. Configure the production domain, Google SSO and email codes. Keep test sign-in hints local.
 - Set `GEMINI_API_KEY`, `MAPBOX_TOKEN` and `TOMTOM_API_KEY`. Configure `OPENCHARGEMAP_KEY` if used. Leave `GOOGLE_VERTEX_PROJECT` unset for the Gemini API key path.
-- For Tesla, configure the client ID and secret. Keep Tesla Send disabled until the command proxy is verified.
+- For Tesla, configure the client ID and secret. Keep Tesla Send disabled and allow only read access to vehicle data in the Tesla developer portal. After upgrading from a build that requested commands, follow the [existing grant instructions](tesla-fleet-api.md#2-scopes) to revoke and reconnect previously linked accounts.
 - Values marked `sync: false` stay in the dashboard. Check existing values explicitly during promotion. Never commit them.
 
 ## Release and recovery
