@@ -131,6 +131,6 @@ src/
 
 ### Render hosting
 
-The Render Blueprint defines one free production Bun web service and one free PostgreSQL database. The existing resource names retain their `-preview` suffixes for continuity. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server. [Render deployment runbook](docs/render-hosting-plan.md).
+The Render Blueprint defines one free production Bun web service and one free PostgreSQL database. The web service is `ev-agent` and the Postgres resource is `ev-agent-db`. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server. [Render deployment runbook](docs/render-hosting-plan.md).
 
 Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.
