@@ -1,13 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import { env } from '#/lib/env';
-import type { PlanStreamEvent } from '#/shared/plan/contracts';
-import { emitPlanToolProgress } from './toolProgress';
-
-type Deps = {
-  signal?: AbortSignal;
-  emit?: (event: PlanStreamEvent) => void;
-};
+import { tracePlanStage } from '#/server/platform/planLog';
+import { emitPlanToolProgress, type PlanToolDeps } from './toolProgress';
 
 type OcmConnection = {
   PowerKW?: number | null;
@@ -156,10 +151,10 @@ async function readOpenChargeMapStations(
   const { url, headers } = buildOpenChargeMapRequest(input);
   const response = await fetch(url, { headers, signal });
   if (!response.ok) {
-    const body = await response.text().catch(() => '');
-    throw new Error(
-      `OpenChargeMap request failed (${response.status}): ${body.slice(0, 200)}`,
-    );
+    await response.body?.cancel().catch(() => {});
+    throw Object.assign(new Error('OpenChargeMap request failed'), {
+      statusCode: response.status,
+    });
   }
   return parseStations(await response.json(), input.minPowerKw);
 }
@@ -181,7 +176,7 @@ function completedMessage(stations: Station[]): string {
   return `Found ${stations.length} charger candidate${plural} (${highPowerCount} DCFC-capable).`;
 }
 
-export function makeFindChargingStationsTool({ signal, emit }: Deps) {
+export function makeFindChargingStationsTool({ signal, emit }: PlanToolDeps) {
   return tool({
     description:
       'Find DC fast-charging stations near a coordinate. Use this to insert charging stops along the route. Returns up to 20 stations with power, stall count, network, and coordinate.',
@@ -207,7 +202,11 @@ export function makeFindChargingStationsTool({ signal, emit }: Deps) {
         startedMessage(input),
       );
       try {
-        const stations = await readOpenChargeMapStations(input, signal);
+        const stations = await tracePlanStage(
+          'openchargemap.stations',
+          () => readOpenChargeMapStations(input, signal),
+          signal,
+        );
         signal?.throwIfAborted();
         emitPlanToolProgress(
           emit,

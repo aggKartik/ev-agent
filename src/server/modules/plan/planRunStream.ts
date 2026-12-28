@@ -3,6 +3,7 @@ import { tracked } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
 import type { Database } from '#/server/platform/db/types';
+import { logPlan, withPlanRun } from '#/server/platform/planLog';
 import type {
   PlanRequest,
   PlanResult,
@@ -69,12 +70,15 @@ async function runWithDeadline(
       }),
     ]);
     return { status: 'completed', result };
-  } catch {
-    if (timeout.aborted) return { status: 'failed', message: TIMEOUT_MESSAGE };
+  } catch (error) {
+    if (timeout.aborted) {
+      logPlan('execution', 'timeout');
+      return { status: 'failed', message: TIMEOUT_MESSAGE };
+    }
     if (signal.aborted) {
       return { status: 'interrupted', message: INTERRUPTED_MESSAGE };
     }
-    console.error('[planner] Trip execution failed');
+    logPlan('execution', 'failed', { error });
     return { status: 'failed', message: FAILURE_MESSAGE };
   }
 }
@@ -92,6 +96,8 @@ async function executeClaimedRun({
   closing: AbortSignal;
   events: EventEmitter;
 }): Promise<void> {
+  const started = Date.now();
+  logPlan('run', 'started');
   const stop = new AbortController();
   const timeout = AbortSignal.timeout(PLAN_RUN_TIMEOUT_MS);
   const signal = AbortSignal.any([closing, stop.signal, timeout]);
@@ -104,10 +110,13 @@ async function executeClaimedRun({
   const outcome = await runWithDeadline(request, signal, timeout, progress);
   stop.abort();
 
-  const status = await finishPlanRun(db, identity, outcome.status).catch(() => {
-    console.error('[planner] Trip status update failed');
-    return undefined;
-  });
+  const status = await finishPlanRun(db, identity, outcome.status).catch(
+    (error) => {
+      logPlan('persist', 'failed', { error });
+      return undefined;
+    },
+  );
+  logPlan('run', status ?? 'interrupted', { durationMs: Date.now() - started });
   if (status === 'completed' && outcome.status === 'completed') {
     progress.emitAgentEvent({ type: 'result', result: outcome.result });
     return;
@@ -127,11 +136,13 @@ export async function* planRunStream(
   requestSignal?: AbortSignal,
 ) {
   if (requestSignal?.aborted) return;
-  const request = await claimPlanRun(db, identity).catch(() => {
-    console.error('[planner] Trip claim failed');
+  const { runId } = identity;
+  const request = await claimPlanRun(db, identity).catch((error) => {
+    logPlan('claim', 'failed', { runId, error });
     return null;
   });
   if (!request) {
+    logPlan('run', 'unclaimed', { runId });
     yield tracked('1', {
       type: 'error',
       message: INTERRUPTED_MESSAGE,
@@ -145,13 +156,15 @@ export async function* planRunStream(
     : closing.signal;
   const events = new EventEmitter();
   const iterator = on(events, 'event', { close: ['end'] });
-  const done = executeClaimedRun({
-    db,
-    identity,
-    request,
-    closing: signal,
-    events,
-  }).finally(() => events.emit('end'));
+  const done = withPlanRun(runId, () =>
+    executeClaimedRun({
+      db,
+      identity,
+      request,
+      closing: signal,
+      events,
+    }),
+  ).finally(() => events.emit('end'));
 
   let id = 0;
   try {

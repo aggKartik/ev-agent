@@ -1,5 +1,6 @@
 import { env } from '#/lib/env';
 import type { Coordinate } from '#/lib/geoTypes';
+import { logPlan } from '#/server/platform/planLog';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { EvChargeStopCandidate } from '../../domain/types';
 import {
@@ -343,6 +344,12 @@ export async function tryTomTomLongDistanceEvRoute(
   opts: LdevRequestOpts,
 ): Promise<TomTomLdevAttempt | null> {
   const r = await tryTomTomLongDistanceEvRouteDetailed(opts);
+  if (!r.ok)
+    logPlan('tomtom', 'fallback', {
+      reason: r.reason,
+      httpStatus: r.httpStatus,
+    });
+  else logPlan('tomtom', 'completed', { count: r.data.chargeAnchors.length });
   return r.ok ? r.data : null;
 }
 

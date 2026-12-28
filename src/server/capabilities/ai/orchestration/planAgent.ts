@@ -1,5 +1,6 @@
 import { NoObjectGeneratedError, Output, stepCountIs, streamText } from 'ai';
 import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
+import { logPlan, tracePlanStage } from '#/server/platform/planLog';
 import {
   mergePlanResultFromAgentOutput,
   type PlanAgentModelResult,
@@ -46,8 +47,12 @@ function startPlanAgentStream(request: PlanRequest, emit: Emit, opts: RunOpts) {
     stopWhen: stepCountIs(PLAN_AGENT_MAX_STEPS),
     maxOutputTokens: PLAN_AGENT_MAX_OUTPUT_TOKENS,
     abortSignal: signal,
-    // The planner reports a safe failure after the stream settles.
-    onError: () => {},
+    onError: ({ error }) => logPlan('gemini.provider', 'failed', { error }),
+    onStepFinish: ({ finishReason, toolCalls }) =>
+      logPlan('gemini.step', 'completed', {
+        reason: finishReason,
+        count: toolCalls.length,
+      }),
   });
 }
 
@@ -92,12 +97,17 @@ async function awaitStreamOutput(
   } catch (error) {
     signal?.throwIfAborted();
     if (!NoObjectGeneratedError.isInstance(error)) throw error;
+    logPlan('gemini.output', 'fallback', { error, reason: error.finishReason });
     const recovered = await recoverPlanResultAfterNoObjectError(
       error,
       request,
       signal,
     );
-    if (recovered) return recovered;
+    if (recovered) {
+      logPlan('recovery', 'completed');
+      return recovered;
+    }
+    logPlan('recovery', 'failed');
     throw error;
   }
 }
@@ -109,9 +119,17 @@ export async function runPlanAgent(
 ): Promise<PlanResult> {
   opts.signal?.throwIfAborted();
   const stream = startPlanAgentStream(request, emit, opts);
-  await emitNewStopsFromStream(stream, emit);
+  await tracePlanStage(
+    'gemini.stream',
+    () => emitNewStopsFromStream(stream, emit),
+    opts.signal,
+  );
   opts.signal?.throwIfAborted();
-  const output = await awaitStreamOutput(stream, request, opts.signal);
+  const output = await tracePlanStage(
+    'gemini.output',
+    () => awaitStreamOutput(stream, request, opts.signal),
+    opts.signal,
+  );
   opts.signal?.throwIfAborted();
   return 'request' in output
     ? output

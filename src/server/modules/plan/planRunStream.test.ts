@@ -186,7 +186,12 @@ describe('planRunStream', () => {
   it('emits a safe failure error when the agent throws', async () => {
     claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('failed');
-    runAgent.mockRejectedValue(new Error('provider exploded'));
+    const cause = Object.assign(new Error('private provider response'), {
+      name: 'AI_APICallError',
+      statusCode: 429,
+      url: 'https://example.com/?key=secret',
+    });
+    runAgent.mockRejectedValue(new Error('private trip details', { cause }));
 
     const events = await collect(planRunStream(db, identity));
 
@@ -194,6 +199,19 @@ describe('planRunStream', () => {
       type: 'error',
       message: 'Trip planning failed. Try again.',
     });
+    expect(console.error).toHaveBeenCalledWith(
+      JSON.stringify({
+        component: 'planner',
+        runId: identity.runId,
+        stage: 'execution',
+        outcome: 'failed',
+        errorTypes: ['Error', 'AI_APICallError'],
+        httpStatus: 429,
+      }),
+    );
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toMatch(
+      /private|secret/,
+    );
   });
 
   it('interrupts the stream when the request signal aborts', async () => {

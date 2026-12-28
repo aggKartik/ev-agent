@@ -1,4 +1,5 @@
 import { generateText, type NoObjectGeneratedError, Output } from 'ai';
+import { tracePlanStage } from '#/server/platform/planLog';
 import {
   type PlanRequest,
   type PlanResult,
@@ -61,7 +62,11 @@ export async function recoverPlanResultAfterNoObjectError(
   }
 
   try {
-    return await tryLlmRepair(raw, request, signal);
+    return await tracePlanStage(
+      'gemini.repair',
+      () => tryLlmRepair(raw, request, signal),
+      signal,
+    );
   } catch {
     signal?.throwIfAborted();
     return null;

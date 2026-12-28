@@ -1,6 +1,7 @@
 import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
 import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
 import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
+import { logPlan, tracePlanStage } from '#/server/platform/planLog';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { ProgressEmitter } from './streamProgressEvents';
 
@@ -16,11 +17,16 @@ export async function runPlanAgentWithProgress({
   signal.throwIfAborted();
   let evRoutePlan: EvRoutePlan | undefined;
   try {
-    evRoutePlan = await computeEvRoute(request, signal);
+    evRoutePlan = await tracePlanStage(
+      'prefetch',
+      () => computeEvRoute(request, signal),
+      signal,
+    );
     signal.throwIfAborted();
     emitProgress(28, 'EV route prefetch done', 'EV corridor anchors ready.');
   } catch {
     signal.throwIfAborted();
+    logPlan('prefetch', 'fallback');
     evRoutePlan = undefined;
     emitProgress(
       28,
@@ -31,5 +37,9 @@ export async function runPlanAgentWithProgress({
 
   signal.throwIfAborted();
   emitProgress(40, 'Agent started', 'Searching stops and chargers.');
-  return runPlanAgent(request, emitAgentEvent, { signal, evRoutePlan });
+  return tracePlanStage(
+    'agent',
+    () => runPlanAgent(request, emitAgentEvent, { signal, evRoutePlan }),
+    signal,
+  );
 }
