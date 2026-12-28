@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FileMigrationProvider, type MigrationResult, Migrator } from 'kysely';
 import { migrationDb } from './migrationDb';
 
@@ -19,9 +20,8 @@ function logResult(result: MigrationResult) {
 
 async function migrateToLatest() {
   const db = migrationDb();
-  const migrationFolder = path.resolve(
-    process.cwd(),
-    'src/server/platform/db/migrations',
+  const migrationFolder = fileURLToPath(
+    new URL('./migrations/', import.meta.url),
   );
 
   try {
