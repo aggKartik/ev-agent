@@ -2,7 +2,7 @@ import type { Selectable } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decryptToken, encryptToken } from '#/server/oauth/crypto';
 import { NotLinkedError } from '#/server/oauth/errors';
-import { getFreshAccessToken } from '#/server/oauth/store';
+import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
 import type { OAuthProvider, TokenSet } from '#/server/oauth/types';
 import type { OAuthAccountTable } from '#/server/platform/db/types';
 
@@ -63,15 +63,17 @@ function fakeDb(row: OAuthAccountRow | null) {
     where: undefined as [string, string, unknown] | undefined,
   };
 
+  const select = () => ({
+    where: () => ({
+      where: () => ({
+        executeTakeFirst: async () => row ?? undefined,
+      }),
+    }),
+  });
   const db = {
     selectFrom: () => ({
-      selectAll: () => ({
-        where: () => ({
-          where: () => ({
-            executeTakeFirst: async () => row ?? undefined,
-          }),
-        }),
-      }),
+      selectAll: select,
+      select,
     }),
     updateTable: () => ({
       set: (value: Record<string, unknown>) => {
@@ -121,6 +123,47 @@ describe('getFreshAccessToken', () => {
     expect(update.set).toBeUndefined();
   });
 
+  it.each([
+    1_000, 300_000,
+  ])('requires relinking an excessive grant with %i ms left, without using its tokens', async (ttl) => {
+    const refreshTokens = vi.fn<OAuthProvider['refreshTokens']>();
+    const readOnlyProvider = {
+      ...provider(refreshTokens),
+      acceptsScope: (scope: string) => !scope.includes('vehicle_cmds'),
+    };
+    const { db } = fakeDb(
+      accountRow({
+        scope: 'openid offline_access vehicle_device_data vehicle_cmds',
+        expiresAt: new Date(Date.now() + ttl),
+      }),
+    );
+    await expect(getLinkedStatus(db, readOnlyProvider, 7)).resolves.toEqual({
+      linked: false,
+      scope: null,
+      expiresAt: null,
+    });
+    await expect(
+      getFreshAccessToken(db, readOnlyProvider, 7),
+    ).rejects.toBeInstanceOf(NotLinkedError);
+    expect(refreshTokens).not.toHaveBeenCalled();
+  });
+
+  it('saves a narrower refresh grant but withholds the token from a command', async () => {
+    const refreshTokens = vi
+      .fn<OAuthProvider['refreshTokens']>()
+      .mockResolvedValue(tokenSet());
+    const { db, update } = fakeDb(
+      accountRow({
+        scope: 'openid vehicle_device_data vehicle_cmds',
+        expiresAt: new Date(Date.now() + 1_000),
+      }),
+    );
+    await expect(
+      getFreshAccessToken(db, provider(refreshTokens), 7, 'vehicle_cmds'),
+    ).rejects.toMatchObject({ code: 'insufficient_scope' });
+    expect(update.set?.scope).toBe('openid vehicle_device_data');
+  });
+
   it('refreshes, persists, and returns a rotated access token near expiry', async () => {
     const rotated = tokenSet({
       accessToken: 'new-access',
@@ -141,6 +184,7 @@ describe('getFreshAccessToken', () => {
 
     expect(refreshTokens).toHaveBeenCalledWith({
       refreshToken: 'stored-refresh',
+      previousScope: 'openid vehicle_device_data',
     });
     expect(update.where).toEqual(['id', '=', 42]);
     expect(update.set).toMatchObject({

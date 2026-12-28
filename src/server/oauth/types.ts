@@ -31,6 +31,7 @@ export type ExchangeCodeArgs = {
 
 export type RefreshTokensArgs = {
   refreshToken: string;
+  previousScope: string;
 };
 
 /**
@@ -45,6 +46,8 @@ export type OAuthProvider = {
   /** Short marketing copy rendered in the onboarding tile. */
   description: string;
 
+  /** Reject stored grants that exceed the deployment's current permissions. */
+  acceptsScope?(scope: string): boolean;
   buildAuthorizeUrl(args: BuildAuthorizeUrlArgs): string;
   exchangeCode(args: ExchangeCodeArgs): Promise<TokenSet>;
   refreshTokens(args: RefreshTokensArgs): Promise<TokenSet>;

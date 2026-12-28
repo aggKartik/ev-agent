@@ -205,6 +205,8 @@ function formatConnectError(reason: string): string {
   const map: Record<string, string> = {
     missing_params: 'The link flow returned without a code. Try again.',
     access_denied: 'Tesla did not authorize the link.',
+    unexpected_scope:
+      'Remove EV Agent access under Third Party Apps in your Tesla account, then reconnect.',
     state_mismatch: 'Your session expired during linking. Try again.',
     user_mismatch: 'Account mismatch during linking. Try again.',
     missing: 'Link session expired. Try again.',

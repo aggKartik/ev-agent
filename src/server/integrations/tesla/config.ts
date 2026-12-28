@@ -23,12 +23,17 @@ export const TESLA_TOKEN_URL =
  * receive a refresh token; `vehicle_device_data` grants read access to
  * vehicle_state / charge_state (odometer + SoC).
  */
-export const TESLA_DEFAULT_SCOPES = [
+const READ_SCOPES = [
   'openid',
   'offline_access',
   'vehicle_device_data',
-  'vehicle_cmds',
 ] as const;
+
+export function teslaOAuthScopes(): readonly string[] {
+  return teslaSendItineraryEnabled() && teslaCommandProxyUrl()
+    ? [...READ_SCOPES, 'vehicle_cmds']
+    : READ_SCOPES;
+}
 
 export type TeslaConfig = {
   clientId: string;

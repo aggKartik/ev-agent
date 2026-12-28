@@ -9,9 +9,9 @@ import type {
 import {
   readTeslaConfig,
   TESLA_AUTHORIZE_URL,
-  TESLA_DEFAULT_SCOPES,
   TESLA_TOKEN_URL,
   teslaAudience,
+  teslaOAuthScopes,
 } from '../config';
 
 /**
@@ -47,18 +47,43 @@ function requireConfig() {
   return config;
 }
 
+function acceptsScope(scope: string, allowed = teslaOAuthScopes()): boolean {
+  return scope
+    .trim()
+    .split(/\s+/)
+    .every((value) => allowed.includes(value));
+}
+
+function resolveGrantedScope(
+  raw: unknown,
+  requested: readonly string[],
+): string {
+  // Missing scope is never evidence of a new vehicle command grant.
+  if (raw === undefined) {
+    return requested.filter((value) => value !== 'vehicle_cmds').join(' ');
+  }
+  if (typeof raw !== 'string' || !acceptsScope(raw, requested)) {
+    throw new OAuthError(
+      'unexpected_scope',
+      'Review EV Agent permissions in Tesla and reconnect your account.',
+    );
+  }
+  return raw.trim();
+}
+
 /**
  * Validate Tesla's token response and project it into our {@link TokenSet}.
  *
  * Tesla's token endpoint is standard OAuth2 but a few fields are optional or
  * only present conditionally:
- *   - `scope` is often omitted from the response body; the user already
- *     consented at authorize time. We fall back to the scopes we requested.
  *   - `token_type` is always "Bearer" in practice but we default defensively.
  *   - `refresh_token` is only returned when `offline_access` was requested,
  *     which we always do — so it remains a hard requirement.
  */
-function parseTokenResponse(raw: RawTokenResponse): TokenSet {
+function parseTokenResponse(
+  raw: RawTokenResponse,
+  requested: readonly string[],
+): TokenSet {
   if (typeof raw.error === 'string') {
     const detail =
       typeof raw.error_description === 'string' ? raw.error_description : '';
@@ -86,16 +111,17 @@ function parseTokenResponse(raw: RawTokenResponse): TokenSet {
     accessToken: raw.access_token,
     refreshToken: raw.refresh_token,
     tokenType: typeof raw.token_type === 'string' ? raw.token_type : 'Bearer',
-    scope:
-      typeof raw.scope === 'string' && raw.scope.length > 0
-        ? raw.scope
-        : TESLA_DEFAULT_SCOPES.join(' '),
+    scope: resolveGrantedScope(raw.scope, requested),
     expiresAt: new Date(Date.now() + raw.expires_in * 1000),
     remoteAccountId: null,
   };
 }
 
-async function postToTokenEndpoint(body: URLSearchParams): Promise<TokenSet> {
+async function postToTokenEndpoint(
+  body: URLSearchParams,
+  requested: readonly string[],
+): Promise<TokenSet> {
+  body.set('scope', requested.join(' '));
   const response = await fetch(TESLA_TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -126,7 +152,7 @@ async function postToTokenEndpoint(body: URLSearchParams): Promise<TokenSet> {
     throw new OAuthError(code, detail);
   }
 
-  return parseTokenResponse(json);
+  return parseTokenResponse(json, requested);
 }
 
 function buildAuthorizeUrl(args: BuildAuthorizeUrlArgs): string {
@@ -135,7 +161,7 @@ function buildAuthorizeUrl(args: BuildAuthorizeUrlArgs): string {
     response_type: 'code',
     client_id: config.clientId,
     redirect_uri: args.redirectUri,
-    scope: TESLA_DEFAULT_SCOPES.join(' '),
+    scope: teslaOAuthScopes().join(' '),
     state: args.state,
     code_challenge: args.codeChallenge,
     code_challenge_method: 'S256',
@@ -154,7 +180,7 @@ async function exchangeCode(args: ExchangeCodeArgs): Promise<TokenSet> {
     audience: teslaAudience(config.region),
     redirect_uri: args.redirectUri,
   });
-  return postToTokenEndpoint(body);
+  return postToTokenEndpoint(body, teslaOAuthScopes());
 }
 
 /**
@@ -170,9 +196,12 @@ async function refreshTokens(args: RefreshTokensArgs): Promise<TokenSet> {
     client_secret: config.clientSecret,
     refresh_token: args.refreshToken,
     audience: teslaAudience(config.region),
-    scope: TESLA_DEFAULT_SCOPES.join(' '),
   });
-  return postToTokenEndpoint(body);
+  const granted = new Set(args.previousScope.split(/\s+/));
+  return postToTokenEndpoint(
+    body,
+    teslaOAuthScopes().filter((scope) => granted.has(scope)),
+  );
 }
 
 export const teslaProvider: OAuthProvider = {
@@ -180,6 +209,7 @@ export const teslaProvider: OAuthProvider = {
   label: 'Tesla',
   description:
     'Live battery %, odometer, and charge state via Tesla Fleet API.',
+  acceptsScope,
   buildAuthorizeUrl,
   exchangeCode,
   refreshTokens,

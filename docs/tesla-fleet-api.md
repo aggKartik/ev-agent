@@ -81,25 +81,27 @@ in, otherwise Fleet API calls return `403`.
 
 ## 2. Scopes
 
-The app reads vehicle state and sends finished Itinerary waypoints to the car.
-`vehicle_device_data` grants live vehicle reads, while `vehicle_cmds` grants
-navigation commands such as `navigation_waypoints_request`. `openid` +
-`offline_access` are required to receive an `id_token` and a `refresh_token`
-respectively. We still do **not** request `vehicle_charging_cmds` or
-`user_data`.
-
-Effective scope string:
+The production Blueprint requests read-only vehicle access. Tesla requires
+`openid` and `offline_access` for refresh tokens. The default request is
 
 ```
-openid offline_access vehicle_device_data vehicle_cmds
+openid offline_access vehicle_device_data
 ```
 
-Source: [Authentication overview — Scopes](https://developer.tesla.com/docs/fleet-api/authentication/overview#scopes) lists `vehicle_device_data` as
-_"Access vehicle information and state, such as vehicle_data / vehicle_state /
-charge_state"_.
+Only deployments with **both** `TESLA_SEND_ITINERARY_ENABLED=true` and a
+configured HTTPS command proxy request `vehicle_cmds` during linking.
+[Tesla's command permission](https://developer.tesla.com/docs/fleet-api/authentication/overview#scopes)
+covers more than navigation. Leave it disabled in the Tesla developer portal
+for read-only deployments. Refresh requests are limited to the existing grant
+and the deployment's allowed scopes. A missing scope in a token response
+never establishes command permission.
 
-Existing users linked before `vehicle_cmds` was added must reconnect Tesla; a
-refresh token cannot silently grant newly requested scopes.
+**Existing grants.** EV Agent treats stored grants with extra permissions as
+unlinked and refuses to use or refresh them. Deploying does not revoke them
+at Tesla or erase the old encrypted row. Remove EV Agent under
+[Tesla Account → Security → Third Party Apps](https://www.tesla.com/support/access-third-party-apps)
+and reconnect from onboarding to replace the old grant. Never rely on a
+refresh to remove a prior grant at Tesla.
 
 ### Virtual key pairing + command proxy
 
@@ -156,12 +158,12 @@ order:
    `POST /api/1/partner_accounts` with `{ "domain": "<hostname>" }`. Tesla
    fetches the PEM over HTTPS to validate; localhost and `.local` hosts are
    rejected by the script because Tesla cannot validate them.
-4. **Configure the command proxy.** Run a Vehicle Command Proxy or equivalent
+4. **Optional for commands only.** Run a Vehicle Command Proxy or equivalent
    SDK path with the private key matching the public key above, expose it behind
    HTTPS, and set `TESLA_COMMAND_PROXY_URL` to that HTTPS base URL. Enable
    `TESLA_SEND_ITINERARY_ENABLED=true` only after verifying support for
    `POST /api/1/vehicles/{vin}/command/navigation_waypoints_request`.
-5. **Pair the virtual key to each vehicle.** After the user has authorized the
+5. **For commands, pair the virtual key to each vehicle.** After the user has authorized the
    app with `vehicle_device_data` and `vehicle_cmds`, direct them to
    `https://tesla.com/_ak/<developer-domain>` in the Tesla mobile app. For a
    specific car, append `?vin=<VIN>` to the link. The app can render the link

@@ -37,10 +37,9 @@ export const oauthRouter = router({
 
   status: protectedProcedure
     .input(providerInput)
-    .query(async ({ ctx, input }) => {
-      requireProvider(input.provider);
-      return getLinkedStatus(ctx.db, input.provider, ctx.userId);
-    }),
+    .query(({ ctx, input }) =>
+      getLinkedStatus(ctx.db, requireProvider(input.provider), ctx.userId),
+    ),
 
   disconnect: protectedProcedure
     .input(providerInput)
