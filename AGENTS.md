@@ -7,6 +7,7 @@
 - Tests: `bun test` (runs Vitest; missing tests now surface as failures since `--passWithNoTests` was removed).
 - Manual smoke (plan tools + EV prefetch, no LLM): `bun run smoke:tools` (entry `scripts/smoke/plan-tools/main.ts`; use `--help` for flags).
 - Production build: `bun run build` generates Panda styles and builds the Nitro Bun server. Render runs migrations and starts the server. See the [Render runbook](docs/render-hosting-plan.md).
+- Render hosts one production environment on free plans. Preserve the existing resource names in `render.yaml` and run `bun scripts/render/assertBlueprint.ts` before syncing.
 
 ### Fallow baselines
 

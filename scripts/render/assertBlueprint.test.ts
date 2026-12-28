@@ -1,16 +1,42 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-describe('Render Blueprint', () => {
-  it('declares a free preview-only stack with a /health check', () => {
-    const source = readFileSync('render.yaml', 'utf8');
+const source = readFileSync('render.yaml', 'utf8');
 
-    expect(source).toContain('name: preview');
-    expect(source).not.toContain('name: production');
-    expect(source.match(/plan: free/g)).toHaveLength(2);
-    expect(source.match(/healthCheckPath: \/health/g)).toHaveLength(1);
-    expect(source).toContain(
-      'startCommand: bun run db:migrate && bun run start:bun',
-    );
+function validate(yaml: string) {
+  const cwd = mkdtempSync(join(tmpdir(), 'render-blueprint-'));
+  try {
+    writeFileSync(join(cwd, 'render.yaml'), yaml);
+    return spawnSync('bun', [resolve('scripts/render/assertBlueprint.ts')], {
+      cwd,
+      encoding: 'utf8',
+    });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+describe('Render Blueprint', () => {
+  it('accepts the single free production stack', () => {
+    const result = validate(source);
+    expect(result.status, result.stderr).toBe(0);
+  });
+
+  it.each([
+    ['name: production', 'name: preview'],
+    ['plan: free', 'plan: starter'],
+    ['plan: free\n            postgres', 'plan: basic\n            postgres'],
+    ['bun run db:migrate && ', ''],
+    ['ev-agent-preview-db', 'another-db'],
+    ['ipAllowList: []', 'ipAllowList: [{source: 0.0.0.0/0}]'],
+    ["value: '25'", "value: '250'"],
+    ['projects:', 'services: []\nprojects:'],
+  ])('rejects changing %s to %s', (from, to) => {
+    const result = validate(source.replace(from, to));
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('ZodError');
   });
 });

@@ -1,42 +1,57 @@
 import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+
+// CI runs this entry point with Bun, while the app uses Vite's global types.
+declare const Bun: { YAML: { parse(source: string): unknown } };
+
+const databaseName = 'ev-agent-preview-db';
+const web = z.object({
+  type: z.literal('web'),
+  name: z.literal('ev-agent-preview'),
+  plan: z.literal('free'),
+  healthCheckPath: z.literal('/health'),
+  autoDeployTrigger: z.literal('off'),
+  preDeployCommand: z.undefined(),
+  startCommand: z.literal('bun run db:migrate && bun run start:bun'),
+  envVars: z.array(z.object({ key: z.string() }).passthrough()),
+});
+const database = z.object({
+  name: z.literal(databaseName),
+  plan: z.literal('free'),
+  postgresMajorVersion: z.literal('18'),
+  ipAllowList: z.tuple([]),
+});
+const production = z.strictObject({
+  name: z.literal('production'),
+  services: z.tuple([web]),
+  databases: z.tuple([database]),
+});
+const project = z.strictObject({
+  name: z.literal('ev-agent'),
+  environments: z.tuple([production]),
+});
+const blueprint = z.strictObject({
+  previews: z.object({ generation: z.literal('off') }),
+  projects: z.tuple([project]),
+});
 
 const source = readFileSync('render.yaml', 'utf8');
+const config = blueprint.parse(Bun.YAML.parse(source));
+const [service] = config.projects[0].environments[0].services;
+const variables = Object.fromEntries(
+  service.envVars.map(({ key, ...settings }) => [key, settings]),
+);
+z.object({
+  DATABASE_URL: z.strictObject({
+    fromDatabase: z.object({
+      name: z.literal(databaseName),
+      property: z.literal('connectionString'),
+    }),
+  }),
+  NODE_ENV: z.object({ value: z.literal('production') }),
+  PLANNER_ENABLED: z.object({ value: z.literal('true') }),
+  PLANNER_DAILY_START_LIMIT: z.object({ value: z.literal('25') }),
+  TESLA_SEND_ITINERARY_ENABLED: z.object({ value: z.literal('false') }),
+}).parse(variables);
 
-function fail(message: string): never {
-  console.error(message);
-  process.exit(1);
-}
-
-function count(pattern: RegExp): number {
-  return source.match(pattern)?.length ?? 0;
-}
-
-if (!source.includes('generation: off')) {
-  fail('Preview environments must stay off.');
-}
-if (!source.includes('name: ev-agent')) {
-  fail('Blueprint must declare the ev-agent project.');
-}
-if (source.includes('name: production')) {
-  fail('This Blueprint is preview-only.');
-}
-if (count(/plan: free/g) !== 2) {
-  fail('Preview web service and Postgres must use free plans.');
-}
-if (count(/healthCheckPath: \/health/g) !== 1) {
-  fail('Preview must health-check /health.');
-}
-if (!source.includes('startCommand: bun run db:migrate && bun run start:bun')) {
-  fail('Preview must migrate, then start with bun run start:bun.');
-}
-if (source.includes('preDeployCommand:')) {
-  fail('Free web services cannot use preDeployCommand.');
-}
-if (count(/autoDeployTrigger: 'off'/g) !== 1) {
-  fail('Preview must keep auto-deploy off until hosted proofs pass.');
-}
-if (count(/ipAllowList: \[\]/g) !== 1) {
-  fail('Preview database must allow private connections only.');
-}
-
-console.log('Render Blueprint looks complete.');
+console.log('Verified one free Render production stack.');
