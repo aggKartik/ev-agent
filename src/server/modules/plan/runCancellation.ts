@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TRPCError } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
+import { logPlan } from '#/server/platform/planLog';
 import { getPlanRunStatus, requestPlanCancellation } from './runStore';
 
 const CANCEL_CHECK_MS = 2_000;
@@ -24,9 +25,12 @@ export async function stopWhenRunCanceled(
         return;
       }
     }
-  } catch {
+  } catch (error) {
     // Losing the ability to check cancellation must stop upstream work.
-    if (!signal.aborted) stop.abort();
+    if (!signal.aborted) {
+      logPlan('cancellation_check', 'failed', { error, runId: identity.runId });
+      stop.abort();
+    }
   }
 }
 

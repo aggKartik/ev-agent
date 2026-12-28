@@ -9,6 +9,7 @@ import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapt
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
 import { liveBatteryPercentForPlanContext } from '#/server/modules/plan/liveBatteryForContext';
+import { logPlan } from '#/server/platform/planLog';
 import { protectedProcedure, router } from '#/server/platform/trpc/procedures';
 import {
   addressRetrieveSchema,
@@ -35,9 +36,17 @@ function requirePlannerEnabled() {
   }
 }
 
-function handlePlannerError(error: unknown): never {
+function handlePlannerError(
+  error: unknown,
+  stage: 'reserve' | 'cancel',
+  runId?: string,
+): never {
+  logPlan(stage, 'failed', {
+    runId,
+    error,
+    reason: error instanceof TRPCError ? error.code : 'database',
+  });
   if (error instanceof TRPCError) throw error;
-  console.error('[planner] Trip database request failed');
   throw new TRPCError({
     code: 'INTERNAL_SERVER_ERROR',
     message: 'Trip planning is temporarily unavailable. Try again.',
@@ -115,7 +124,12 @@ export const planRouter = router({
         ctx.userId,
         input,
         env.PLANNER_DAILY_START_LIMIT,
-      ).catch(handlePlannerError);
+      )
+        .then((reservation) => {
+          logPlan('reserve', 'completed', { runId: reservation.runId });
+          return reservation;
+        })
+        .catch((error) => handlePlannerError(error, 'reserve'));
     }),
 
   stream: protectedProcedure
@@ -128,10 +142,8 @@ export const planRouter = router({
   cancel: protectedProcedure
     .input(planRunInput)
     .mutation(({ ctx, input, signal }) => {
-      return cancelPlanRun(
-        ctx.db,
-        { ...input, userId: ctx.userId },
-        signal,
-      ).catch(handlePlannerError);
+      return cancelPlanRun(ctx.db, { ...input, userId: ctx.userId }, signal)
+        .then(() => logPlan('cancel', 'completed', { runId: input.runId }))
+        .catch((error) => handlePlannerError(error, 'cancel', input.runId));
     }),
 });
