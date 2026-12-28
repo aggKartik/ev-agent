@@ -1,7 +1,6 @@
 import { STATUS_CODES } from 'node:http';
 import {
   type ArgumentsHost,
-  Catch,
   type ExceptionFilter,
   HttpException,
 } from '@nestjs/common';
@@ -18,8 +17,7 @@ export class ApiError extends HttpException {
   }
 }
 
-@Catch()
-export class ProblemFilter implements ExceptionFilter {
+export const problemFilter: ExceptionFilter = {
   catch(error: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
     if (response.headersSent) {
@@ -45,5 +43,5 @@ export class ProblemFilter implements ExceptionFilter {
         detail: error instanceof ApiError ? error.message : title,
         runId: error instanceof ApiError ? error.runId : undefined,
       });
-  }
-}
+  },
+};

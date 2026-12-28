@@ -56,3 +56,17 @@ it('validates request bodies without leaking inputs', async () => {
   expect(response.status).toBe(422);
   expect(await response.text()).not.toContain('sensitive');
 });
+it('advertises controller methods on an unsupported request', async () => {
+  const response = await fetch(url, { method: 'DELETE' });
+  expect(response.status).toBe(405);
+  expect(response.headers.get('allow')?.split(', ').sort()).toEqual([
+    'GET',
+    'HEAD',
+    'OPTIONS',
+    'POST',
+  ]);
+});
+it('rejects an unsupported media type', async () => {
+  const response = await fetch(url, { method: 'POST', body: 'text' });
+  expect(response.status).toBe(415);
+});
