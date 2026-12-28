@@ -1,8 +1,6 @@
 /**
  * One-shot Tesla Fleet partner registration for the current deployment domain.
  *
- * @see docs/tesla-fleet-api.md
- *
  * Usage:
  *   bun run tesla:register-partner
  *   bun run tesla:register-partner -- app.example.com

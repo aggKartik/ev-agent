@@ -3,9 +3,8 @@ import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
 
 /**
- * User directory — **intentional barrel** (see AGENTS.md: prefer direct imports
- * unless a façade reduces churn). Re-exported helpers for Clerk linking and
- * profile fields; route guards may import `#/server/users/requireVehicle` alone.
+ * The user directory re-exports helpers for Clerk linking and profile fields.
+ * Route guards may import `#/server/users/requireVehicle` alone.
  *
  * The `users` table is our internal source of truth; everything else (OAuth
  * accounts, vehicles, etc.) joins into `users.id`. External identity providers
