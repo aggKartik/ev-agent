@@ -17,6 +17,8 @@ projects:
             runtime: node
             region: virginia
             plan: free
+            domains:
+              - ev-agent.com
             buildCommand: bun install --frozen-lockfile && bun run build
             startCommand: bun run db:migrate && bun run start:bun
             healthCheckPath: /health
@@ -57,7 +59,7 @@ projects:
               - key: OAUTH_TOKEN_ENCRYPTION_KEY
                 generateValue: true
               - key: OAUTH_BASE_URL
-                sync: false
+                value: https://ev-agent.com
               - key: TESLA_CLIENT_ID
                 sync: false
               - key: TESLA_CLIENT_SECRET
