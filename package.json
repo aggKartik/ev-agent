@@ -13,9 +13,8 @@
   "scripts": {
     "dev": "bun --bun vite dev --port 3000",
     "prepare": "panda codegen",
-    "build": "NODE_ENV=production EV_AGENT_ENV_MODE=build npm run prepare && NODE_ENV=production EV_AGENT_ENV_MODE=build vite build",
+    "build": "NODE_ENV=production EV_AGENT_ENV_MODE=build bun run prepare && NODE_ENV=production EV_AGENT_ENV_MODE=build vite build",
     "preview": "vite preview",
-    "start": "node .output/server/index.mjs",
     "start:bun": "bun --bun .output/server/index.mjs",
     "db:start": "docker compose -f docker-compose.dev.yml up -d",
     "db:stop": "docker compose -f docker-compose.dev.yml down",
@@ -83,7 +82,6 @@
     "jsdom": "^28.1.0",
     "nitro": "^3.0.260311-beta",
     "postcss": "^8.5.8",
-    "tsx": "^4.23.16",
     "typescript": "^5.7.2",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",

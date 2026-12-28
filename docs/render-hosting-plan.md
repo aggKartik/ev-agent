@@ -62,7 +62,7 @@ Keep the preview awake before a planner-stream proof. The first request after a 
 
 ## 1. Prove the runtime and transport
 
-1. Keep the standalone Bun build. [`vite.config.ts`](../vite.config.ts) already emits the Bun Nitro preset unless `VERCEL` or Firebase App Hosting is set.
+1. Run `bun run build` to generate styles and build the standalone Nitro Bun server.
 2. Pin `BUN_VERSION=1.3.14`. Render's current default Bun is `1.5.0`. This repo uses Bun 1.3.14 and `bun.lock`.
 3. Bind `HOST=0.0.0.0`. Render supplies `PORT`. Nitro reads both.
 4. `GET /health` pings Postgres and returns 200 or 503. The Blueprint sets `healthCheckPath: /health`.
@@ -125,7 +125,7 @@ These repo changes are in place:
 
 1. [`GET /health`](../src/routes/health.ts) pings Postgres and sets `Cache-Control: private, no-store`.
 2. [`render.yaml`](../render.yaml) sets `healthCheckPath: /health` and `HOST=0.0.0.0`.
-3. CI builds the Bun server, migrates Postgres, and checks `/health`.
+3. CI validates the Blueprint, checks that migrations can run twice, runs the PostgreSQL planner tests, and boots the Bun server to check `/health`.
 4. `GEMINI_API_KEY` stays required on this path. Do not set `GOOGLE_VERTEX_PROJECT`.
 5. `VITE_TEST_USER_EMAIL` stays local. It is not in the Blueprint.
 6. Tesla Send stays disabled until the command proxy is verified.
@@ -165,20 +165,6 @@ Price Clerk, Gemini, maps, and Tesla separately. Keep Tesla off until partner se
 5. A planner stream emits an early event and finishes inside 90 seconds while the instance is awake.
 6. Cancel still stops Gemini.
 7. After idle time, the next request still reads and writes Postgres.
-
-## Compared with the Firebase path
-
-| | Firebase + OpenTofu | Render + Blueprint |
-| --- | --- | --- |
-| App host | App Hosting | Free preview web service |
-| Database | Cloud SQL, created by OpenTofu | Free Render Postgres, declared in `render.yaml` |
-| Secrets | Secret Manager | Render env vars |
-| Network | VPC and private Cloud SQL | Render private network, `ipAllowList: []` |
-| Migrations | Cloud Run job | Start command |
-| State | GCS bucket and Spacelift | Render |
-| Release | Manual workflow after CI | Manual deploy |
-| Gemini | Vertex ADC | API key |
-| Runtime | Node on App Hosting | Bun, matching local production |
 
 ## Sources
 
