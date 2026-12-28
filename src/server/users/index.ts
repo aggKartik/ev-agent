@@ -1,4 +1,4 @@
-import { clerkClient } from '@clerk/tanstack-react-start/server';
+import { clerkClient } from '@clerk/express';
 import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
 
@@ -132,54 +132,45 @@ function isUniqueEmailViolation(err: unknown): boolean {
   return false;
 }
 
-/** Primary email from Clerk (for linking pre-existing users by email). */
+async function readClerkUser(clerkUserId: string) {
+  try {
+    return await clerkClient.users.getUser(clerkUserId);
+  } catch {
+    throw new ClerkProfileError();
+  }
+}
+
+export class ClerkProfileError extends Error {}
+
+/** Only a verified primary address can establish ownership of a legacy row. */
 export async function resolveClerkPrimaryEmail(
   clerkUserId: string,
 ): Promise<string | null> {
-  try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(clerkUserId);
-    const primaryId = user.primaryEmailAddressId;
-    if (primaryId) {
-      const match = user.emailAddresses.find((e) => e.id === primaryId);
-      if (match) return match.emailAddress;
-    }
-    return user.emailAddresses[0]?.emailAddress ?? null;
-  } catch {
-    return null;
-  }
+  const user = await readClerkUser(clerkUserId);
+  const primary = user.emailAddresses.find(
+    (email) => email.id === user.primaryEmailAddressId,
+  );
+  return primary?.verification?.status === 'verified'
+    ? primary.emailAddress
+    : null;
 }
 
-/**
- * Clerk-sourced display name. Present for OAuth sign-ins (Google populates
- * first/last name); typically absent for email-code users. Used to prefill
- * the onboarding NAME step so the user doesn't have to retype what we already
- * know.
- */
 export async function resolveClerkFirstName(
   clerkUserId: string,
 ): Promise<string | null> {
-  try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(clerkUserId);
-    const first = user.firstName?.trim();
-    if (first) return first;
-    const full = user.fullName?.trim();
-    if (full) return full.split(/\s+/)[0] ?? null;
-    return null;
-  } catch {
-    return null;
-  }
+  const user = await readClerkUser(clerkUserId);
+  return (
+    user.firstName?.trim() || user.fullName?.trim().split(/\s+/)[0] || null
+  );
 }
 
-/**
- * Persists the **Driver**'s chosen first name to Clerk profile (email-code
- * sign-ups arrive without OAuth-populated {@link resolveClerkFirstName}).
- */
 export async function setClerkUserFirstName(
   clerkUserId: string,
   firstName: string,
 ): Promise<void> {
-  const client = await clerkClient();
-  await client.users.updateUser(clerkUserId, { firstName });
+  try {
+    await clerkClient.users.updateUser(clerkUserId, { firstName });
+  } catch {
+    throw new ClerkProfileError();
+  }
 }
