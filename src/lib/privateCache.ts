@@ -13,6 +13,7 @@ export function shouldSendPrivateNoStore(request: Request, response: Response) {
   const pathname = new URL(request.url).pathname;
   if (isFingerprintedOrPublicAsset(pathname)) return false;
   if (pathname.startsWith('/api/')) return true;
+  if (pathname === '/health') return true;
   const contentType = response.headers.get('content-type') ?? '';
   return contentType.includes('text/html');
 }

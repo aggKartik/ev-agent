@@ -1,0 +1,44 @@
+import { sql } from 'kysely';
+import { PRIVATE_NO_STORE } from '#/lib/privateCache';
+import { db } from '#/server/platform/db';
+
+/** Render HTTP health checks fail if the handler takes longer than 5 seconds. */
+const HEALTH_TIMEOUT_MS = 4_000;
+
+async function pingDatabase(): Promise<void> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      sql`select 1`.execute(db),
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error('database health check timed out'));
+        }, HEALTH_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
+export async function healthResponse(
+  ping: () => Promise<void> = pingDatabase,
+): Promise<Response> {
+  try {
+    await ping();
+    return Response.json(
+      { ok: true },
+      { headers: { 'Cache-Control': PRIVATE_NO_STORE } },
+    );
+  } catch {
+    return Response.json(
+      { ok: false },
+      {
+        status: 503,
+        headers: { 'Cache-Control': PRIVATE_NO_STORE },
+      },
+    );
+  }
+}

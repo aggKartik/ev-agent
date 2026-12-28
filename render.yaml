@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# EV Agent preview on Render's free plans. One web service and one Postgres
+# database. Secret values stay in the Render Dashboard (`sync: false`).
+# Free web services cannot use preDeployCommand, so migrations run at start.
+#
+# First sync: fill the prompted secrets, then set OAUTH_BASE_URL to the live
+# HTTPS origin after Render assigns the onrender.com URL.
+
+previews:
+  generation: off
+
+projects:
+  - name: ev-agent
+    environments:
+      - name: preview
+        networking:
+          isolation: enabled
+        services:
+          - type: web
+            name: ev-agent-preview
+            runtime: node
+            region: virginia
+            plan: free
+            buildCommand: bun install --frozen-lockfile && bun run build
+            startCommand: bun run db:migrate && bun run start:bun
+            healthCheckPath: /health
+            autoDeployTrigger: 'off'
+            envVars:
+              - key: BUN_VERSION
+                value: 1.3.14
+              - key: HOST
+                value: 0.0.0.0
+              - key: NODE_ENV
+                value: production
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: ev-agent-preview-db
+                  property: connectionString
+              - key: CLERK_PUBLISHABLE_KEY
+                sync: false
+              - key: CLERK_SECRET_KEY
+                sync: false
+              - key: CLERK_SIGN_IN_URL
+                value: /sign-in
+              - key: CLERK_SIGN_UP_URL
+                value: /sign-up
+              - key: CLERK_SIGN_IN_FORCE_REDIRECT_URL
+                value: /onboarding
+              - key: CLERK_SIGN_UP_FORCE_REDIRECT_URL
+                value: /onboarding
+              - key: GEMINI_API_KEY
+                sync: false
+              - key: GEMINI_MODEL
+                value: gemini-2.5-pro
+              - key: MAPBOX_TOKEN
+                sync: false
+              - key: TOMTOM_API_KEY
+                sync: false
+              - key: OPENCHARGEMAP_KEY
+                sync: false
+              - key: OAUTH_TOKEN_ENCRYPTION_KEY
+                generateValue: true
+              - key: OAUTH_BASE_URL
+                sync: false
+              - key: TESLA_CLIENT_ID
+                sync: false
+              - key: TESLA_CLIENT_SECRET
+                sync: false
+              - key: TESLA_REGION
+                value: na
+              - key: TESLA_SEND_ITINERARY_ENABLED
+                value: 'false'
+              - key: PLANNER_ENABLED
+                value: 'false'
+              - key: PLANNER_DAILY_START_LIMIT
+                value: '25'
+        databases:
+          - name: ev-agent-preview-db
+            region: virginia
+            plan: free
+            postgresMajorVersion: '18'
+            databaseName: ev_agent
+            ipAllowList: []

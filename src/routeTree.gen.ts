@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as HealthRouteImport } from './routes/health'
 import { Route as PlanRouteRouteImport } from './routes/plan/route'
 import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
@@ -24,6 +25,11 @@ import { Route as DotwellKnownAppspecificComDotteslaDot3pDotpublicKeyDotpemRoute
 import { Route as ApiOauthProviderConnectRouteImport } from './routes/api.oauth.$provider.connect'
 import { Route as ApiOauthProviderCallbackRouteImport } from './routes/api.oauth.$provider.callback'
 
+const HealthRoute = HealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanRouteRoute = PlanRouteRouteImport.update({
   id: '/plan',
   path: '/plan',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/plan': typeof PlanRouteRouteWithChildren
+  '/health': typeof HealthRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
   '/plan/': typeof PlanIndexRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/health': typeof HealthRoute
   '/dashboard': typeof DashboardIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
   '/plan': typeof PlanIndexRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/plan': typeof PlanRouteRouteWithChildren
+  '/health': typeof HealthRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
   '/plan/': typeof PlanIndexRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/plan'
+    | '/health'
     | '/dashboard/'
     | '/onboarding/'
     | '/plan/'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/health'
     | '/dashboard'
     | '/onboarding'
     | '/plan'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/plan'
+    | '/health'
     | '/dashboard/'
     | '/onboarding/'
     | '/plan/'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
   PlanRouteRoute: typeof PlanRouteRouteWithChildren
+  HealthRoute: typeof HealthRoute
   SignInIndexRoute: typeof SignInIndexRoute
   SignUpIndexRoute: typeof SignUpIndexRoute
   SsoCallbackIndexRoute: typeof SsoCallbackIndexRoute
@@ -207,6 +220,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/health': {
+      id: '/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plan': {
       id: '/plan'
       path: '/plan'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
   PlanRouteRoute: PlanRouteRouteWithChildren,
+  HealthRoute: HealthRoute,
   SignInIndexRoute: SignInIndexRoute,
   SignUpIndexRoute: SignUpIndexRoute,
   SsoCallbackIndexRoute: SsoCallbackIndexRoute,
