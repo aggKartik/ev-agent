@@ -5,9 +5,11 @@ import { z } from 'zod';
 declare const Bun: { YAML: { parse(source: string): unknown } };
 
 const databaseName = 'ev-agent-db';
+const domain = 'ev-agent.com';
 const web = z.object({
   type: z.literal('web'),
   name: z.literal('ev-agent'),
+  domains: z.tuple([z.literal(domain)]),
   plan: z.literal('free'),
   healthCheckPath: z.literal('/health'),
   autoDeployTrigger: z.literal('off'),
@@ -49,6 +51,7 @@ z.object({
     }),
   }),
   NODE_ENV: z.object({ value: z.literal('production') }),
+  OAUTH_BASE_URL: z.strictObject({ value: z.literal(`https://${domain}`) }),
   PLANNER_ENABLED: z.object({ value: z.literal('true') }),
   PLANNER_DAILY_START_LIMIT: z.object({ value: z.literal('25') }),
   TESLA_SEND_ITINERARY_ENABLED: z.object({ value: z.literal('false') }),

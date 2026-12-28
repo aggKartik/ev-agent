@@ -27,6 +27,8 @@ describe('Render Blueprint', () => {
 
   it.each([
     ['name: production', 'name: preview'],
+    ['- ev-agent.com', '- evagent.com'],
+    ['https://ev-agent.com', 'https://www.ev-agent.com'],
     ['plan: free', 'plan: starter'],
     ['plan: free\n            postgres', 'plan: basic\n            postgres'],
     ['bun run db:migrate && ', ''],

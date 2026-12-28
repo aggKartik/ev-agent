@@ -17,12 +17,20 @@ The project has no separate preview stack. The Blueprint omits Pro-only environm
 4. Verify that `DATABASE_URL` still references the same Postgres resource and that the public URL still matches `OAUTH_BASE_URL`.
 5. Sync the reviewed Blueprint once. Check whether the sync already deployed the release before manually deploying the same commit. Confirm the original resource IDs and URL remain in use.
 
+## Custom domain
+
+The Blueprint sets `ev-agent.com` and `OAUTH_BASE_URL=https://ev-agent.com` together. If the resource rename is still pending, finish it before switching origins.
+
+1. Before syncing, configure Clerk for `ev-agent.com` and register `https://ev-agent.com/api/oauth/tesla/callback` with Tesla if account linking is enabled.
+2. Sync the Blueprint, confirm DNS for both `ev-agent.com` and `www.ev-agent.com`, and check [domain verification and TLS](https://render.com/docs/custom-domains) in Render.
+3. Confirm `https://ev-agent.com/health` returns HTTP 200 and `www.ev-agent.com` redirects to the apex. Start sign-in and Tesla linking from the apex so callback cookies stay on the same host.
+
 ## Configuration
 
 - Render supplies `PORT`. Listen on `0.0.0.0`. Resolve `DATABASE_URL` from the existing database via `fromDatabase`.
 - Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from the same production instance. Configure the production domain, Google SSO and email codes. Keep test sign-in hints local.
 - Set `GEMINI_API_KEY`, `MAPBOX_TOKEN` and `TOMTOM_API_KEY`. Configure `OPENCHARGEMAP_KEY` if used. Leave `GOOGLE_VERTEX_PROJECT` unset for the Gemini API key path.
-- Set `OAUTH_BASE_URL` to the canonical HTTPS origin. For Tesla, configure the client ID and secret and register `/api/oauth/tesla/callback` on that origin. Keep Tesla Send disabled until the command proxy is verified.
+- For Tesla, configure the client ID and secret. Keep Tesla Send disabled until the command proxy is verified.
 - Values marked `sync: false` stay in the dashboard. Check existing values explicitly during promotion. Never commit them.
 
 ## Release and recovery
