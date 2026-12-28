@@ -42,8 +42,6 @@ flowchart TD
 - **State has clear ownership.** TanStack Form owns form values, TanStack Query owns fetched data, and Zustand owns the planning workflow. Hooks handle subscriptions and other side effects.
 - **Identity and integrations stay separate.** Clerk handles sign-in. Internal database IDs own vehicle and provider records; provider access and refresh tokens are encrypted with AES-256-GCM.
 
-Read the [technical design](docs/technical-design.md) for the request lifecycle, failure handling, and code entry points.
-
 ### Stack
 
 | Area | Tools |
@@ -62,7 +60,7 @@ The current scope is day-trip planning with one saved vehicle per Driver. The ve
 
 Some dashboard elements are still in progress: the free-text prompt opens the planning form but doesn't yet populate it; saved places, trip history, and the activity feed aren't persisted. Preconditioning and unlock controls are placeholders.
 
-Send to Tesla has an implementation, but is disabled by default until the deployment has verified command-proxy support for navigation waypoints. See the [command proxy setup](docs/tesla-command-proxy.md).
+Send to Tesla has an implementation, but is disabled by default until the deployment has verified command-proxy support for navigation waypoints.
 
 ## Run locally
 
@@ -84,7 +82,7 @@ Fill in `.env` before starting:
 | `MAPBOX_TOKEN` | Address search, places, and driving directions |
 | `TOMTOM_API_KEY` | EV route prefetch; required by environment validation |
 | `OPENCHARGEMAP_KEY` | Optional authentication for charging station searches |
-| `OAUTH_TOKEN_ENCRYPTION_KEY`, `OAUTH_BASE_URL`, `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET` | Tesla account linking; see [Tesla Fleet setup](docs/tesla-fleet-api.md) |
+| `OAUTH_TOKEN_ENCRYPTION_KEY`, `OAUTH_BASE_URL`, `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET` | Tesla account linking |
 
 ```bash
 bun run db:start
@@ -127,10 +125,8 @@ src/
 └── shared/                 Request/result schemas and pure helpers
 ```
 
-[Domain model](CONTEXT.md) · [Vehicle energy profile decision](docs/adr/0001-vehicle-as-derived-profile.md) · [Technical design](docs/technical-design.md)
-
 ### Render hosting
 
-The Render Blueprint defines one free production Bun web service and one free PostgreSQL database. The web service is `ev-agent` and the Postgres resource is `ev-agent-db`. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server. [Render deployment runbook](docs/render-hosting-plan.md).
+The Render Blueprint defines one free production Bun web service and one free PostgreSQL database. The web service is `ev-agent` and the Postgres resource is `ev-agent-db`. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server.
 
 Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.

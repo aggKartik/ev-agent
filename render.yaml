@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 #
 # Single free production stack. Rename resources in place before Blueprint sync.
-# See docs/render-hosting-plan.md for the rollout order.
 # Free web services run migrations at startup.
 
 previews:
