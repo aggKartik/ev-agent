@@ -218,16 +218,24 @@ export type PlanContextResponse<TProfile> = {
 
 export type PlanToolProgressStatus = 'started' | 'completed' | 'failed';
 
-export type PlanStreamEvent =
-  | { type: 'phase'; label: string; detail: string }
-  | { type: 'progress'; percent: number; label?: string; detail?: string }
-  | { type: 'narration'; message: string }
-  | {
-      type: 'toolProgress';
-      tool: string;
-      status: PlanToolProgressStatus;
-      message: string;
-    }
-  | { type: 'stop'; stop: PlanStop }
-  | { type: 'result'; result: PlanResult }
-  | { type: 'error'; message: string };
+export const planStreamEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('phase'), label: z.string(), detail: z.string() }),
+  z.object({
+    type: z.literal('progress'),
+    percent: z.number().min(0).max(100),
+    label: z.string().optional(),
+    detail: z.string().optional(),
+  }),
+  z.object({ type: z.literal('narration'), message: z.string() }),
+  z.object({
+    type: z.literal('toolProgress'),
+    tool: z.string(),
+    status: z.enum(['started', 'completed', 'failed']),
+    message: z.string(),
+  }),
+  z.object({ type: z.literal('stop'), stop: planStopSchema }),
+  z.object({ type: z.literal('result'), result: planResultSchema }),
+  z.object({ type: z.literal('error'), message: z.string() }),
+]);
+
+export type PlanStreamEvent = z.infer<typeof planStreamEventSchema>;
