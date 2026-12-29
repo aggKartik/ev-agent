@@ -1,4 +1,4 @@
-// Applied by Nitro, including responses that bypass the TanStack router.
+// Applied by Nest on every HTTP response.
 export const browserSecurityHeaders = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',

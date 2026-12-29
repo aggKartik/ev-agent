@@ -1,11 +1,8 @@
-import { clerkClient } from '@clerk/tanstack-react-start/server';
 import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
-import { clerkFirstName } from '#/server/users/clerkFirstName';
 
 /**
- * The user directory re-exports helpers for Clerk linking and profile fields.
- * Route guards may import `#/server/users/requireVehicle` alone.
+ * The user directory owns Clerk linking for internal user rows.
  *
  * The `users` table is our internal source of truth; everything else (OAuth
  * accounts, vehicles, etc.) joins into `users.id`. External identity providers
@@ -131,52 +128,4 @@ function isUniqueEmailViolation(err: unknown): boolean {
     return true;
   }
   return false;
-}
-
-/** Primary email from Clerk (for linking pre-existing users by email). */
-export async function resolveClerkPrimaryEmail(
-  clerkUserId: string,
-): Promise<string | null> {
-  try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(clerkUserId);
-    const primaryId = user.primaryEmailAddressId;
-    if (primaryId) {
-      const match = user.emailAddresses.find((e) => e.id === primaryId);
-      if (match) return match.emailAddress;
-    }
-    return user.emailAddresses[0]?.emailAddress ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Clerk-sourced display name. Present for OAuth sign-ins (Google populates
- * first/last name); typically absent for email-code users. Used to prefill
- * the onboarding NAME step so the user doesn't have to retype what we already
- * know.
- */
-export async function resolveClerkFirstName(
-  clerkUserId: string,
-): Promise<string | null> {
-  try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(clerkUserId);
-    return clerkFirstName(user);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Persists the **Driver**'s chosen first name to Clerk profile (email-code
- * sign-ups arrive without OAuth-populated {@link resolveClerkFirstName}).
- */
-export async function setClerkUserFirstName(
-  clerkUserId: string,
-  firstName: string,
-): Promise<void> {
-  const client = await clerkClient();
-  await client.users.updateUser(clerkUserId, { firstName });
 }

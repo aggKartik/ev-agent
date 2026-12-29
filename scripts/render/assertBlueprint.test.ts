@@ -10,10 +10,14 @@ function validate(yaml: string) {
   const cwd = mkdtempSync(join(tmpdir(), 'render-blueprint-'));
   try {
     writeFileSync(join(cwd, 'render.yaml'), yaml);
-    return spawnSync('bun', [resolve('scripts/render/assertBlueprint.ts')], {
-      cwd,
-      encoding: 'utf8',
-    });
+    return spawnSync(
+      resolve('node_modules/.bin/tsx'),
+      [resolve('scripts/render/assertBlueprint.ts')],
+      {
+        cwd,
+        encoding: 'utf8',
+      },
+    );
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
@@ -31,10 +35,10 @@ describe('Render Blueprint', () => {
     ['https://ev-agent.com', 'https://www.ev-agent.com'],
     ['plan: free', 'plan: starter'],
     ['plan: free\n            postgres', 'plan: basic\n            postgres'],
-    ['bun run db:migrate && ', ''],
+    ['npm run db:migrate:node && ', ''],
     [
       'startCommand:',
-      'preDeployCommand: bun run db:migrate\n            startCommand:',
+      'preDeployCommand: npm run db:migrate:node\n            startCommand:',
     ],
     ['ev-agent-db', 'another-db'],
     [

@@ -9,7 +9,7 @@ export type TeslaAccessCode = (typeof TESLA_ACCESS_CODES)[number];
 
 /**
  * Protocol-agnostic Tesla/Fleet failure. tRPC and REST adapters map this at
- * their own boundaries so helpers stay free of {@link import('@trpc/server').TRPCError}.
+ * their own boundaries so helpers stay free of HTTP mapping.
  */
 export class TeslaAccessError extends Error {
   readonly code: TeslaAccessCode;

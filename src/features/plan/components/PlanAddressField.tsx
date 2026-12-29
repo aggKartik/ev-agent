@@ -465,21 +465,7 @@ export function PlanAddressField(props: PlanAddressFieldProps) {
   );
 }
 
-export function PlanAddressFieldView({
-  label,
-  value,
-  kind,
-  proximity,
-  action,
-  onChange,
-  onUseCar,
-  useCarLoading = false,
-  useCarDisabled = false,
-  useCarLabel = 'Use car location',
-  retrieveAndSelect,
-  sessionToken,
-  useSuggest,
-}: PlanAddressFieldProps & {
+type PlanAddressFieldViewProps = PlanAddressFieldProps & {
   retrieveAndSelect: (providerId: string) => Promise<void>;
   sessionToken: string;
   useSuggest: (args: {
@@ -491,7 +477,24 @@ export function PlanAddressFieldView({
     data: AddressSuggestion[] | undefined;
     isFetching: boolean;
   };
-}) {
+};
+
+function usePlanAddressFieldView({
+  value,
+  proximity,
+  onChange,
+  retrieveAndSelect,
+  sessionToken,
+  useSuggest,
+}: Pick<
+  PlanAddressFieldViewProps,
+  | 'value'
+  | 'proximity'
+  | 'onChange'
+  | 'retrieveAndSelect'
+  | 'sessionToken'
+  | 'useSuggest'
+>) {
   const inputId = useId();
   const listboxId = `${inputId}-suggestions`;
   const [focused, setFocused] = useState(false);
@@ -522,36 +525,87 @@ export function PlanAddressFieldView({
     suggestions: suggestionState.suggestions,
   });
 
+  return {
+    focused,
+    handlers,
+    listboxId,
+    setActiveProviderId,
+    setFocused,
+    suggestionState,
+  };
+}
+
+function AddressSuggestions({
+  expanded,
+  kind,
+  listboxId,
+  retrieveAndSelect,
+  setFocused,
+  setActiveProviderId,
+  resolvedActiveIndex,
+  showLoadingRow,
+  suggestions,
+}: {
+  expanded: boolean;
+  kind: AddressFieldKind;
+  listboxId: string;
+  retrieveAndSelect: (providerId: string) => Promise<void>;
+  setFocused: (focused: boolean) => void;
+  setActiveProviderId: (providerId: string) => void;
+  resolvedActiveIndex: number;
+  showLoadingRow: boolean;
+  suggestions: AddressSuggestion[];
+}) {
+  if (!expanded) return null;
   return (
-    <Box className={planAddressFieldRootClass} onBlur={handlers.onBlur}>
-      <FieldLabel action={action} kind={kind} label={label} />
+    <SuggestionsDropdown
+      kind={kind}
+      listboxId={listboxId}
+      onActivate={(providerId) => {
+        void retrieveAndSelect(providerId);
+        setFocused(false);
+      }}
+      onHighlight={setActiveProviderId}
+      resolvedActiveIndex={resolvedActiveIndex}
+      showLoadingRow={showLoadingRow}
+      suggestions={suggestions}
+    />
+  );
+}
+
+function PlanAddressFieldView(props: PlanAddressFieldViewProps) {
+  const view = usePlanAddressFieldView(props);
+  const useCarLoading = props.useCarLoading ?? false;
+  const useCarDisabled = props.useCarDisabled ?? false;
+  const useCarLabel = props.useCarLabel ?? 'Use car location';
+
+  return (
+    <Box className={planAddressFieldRootClass} onBlur={view.handlers.onBlur}>
+      <FieldLabel action={props.action} kind={props.kind} label={props.label} />
       <AddressInputRow
-        activeSuggestionId={suggestionState.activeSuggestionId}
-        expanded={suggestionState.expanded}
-        focused={focused}
-        handlers={handlers}
-        kind={kind}
-        listboxId={listboxId}
-        onUseCar={onUseCar}
+        activeSuggestionId={view.suggestionState.activeSuggestionId}
+        expanded={view.suggestionState.expanded}
+        focused={view.focused}
+        handlers={view.handlers}
+        kind={props.kind}
+        listboxId={view.listboxId}
+        onUseCar={props.onUseCar}
         useCarDisabled={useCarDisabled}
         useCarLabel={useCarLabel}
         useCarLoading={useCarLoading}
-        value={value}
+        value={props.value}
       />
-      {suggestionState.expanded ? (
-        <SuggestionsDropdown
-          kind={kind}
-          listboxId={listboxId}
-          onActivate={(providerId) => {
-            void retrieveAndSelect(providerId);
-            setFocused(false);
-          }}
-          onHighlight={setActiveProviderId}
-          resolvedActiveIndex={suggestionState.resolvedActiveIndex}
-          showLoadingRow={suggestionState.showLoadingRow}
-          suggestions={suggestionState.suggestions}
-        />
-      ) : null}
+      <AddressSuggestions
+        expanded={view.suggestionState.expanded}
+        kind={props.kind}
+        listboxId={view.listboxId}
+        retrieveAndSelect={props.retrieveAndSelect}
+        setFocused={view.setFocused}
+        setActiveProviderId={view.setActiveProviderId}
+        resolvedActiveIndex={view.suggestionState.resolvedActiveIndex}
+        showLoadingRow={view.suggestionState.showLoadingRow}
+        suggestions={view.suggestionState.suggestions}
+      />
     </Box>
   );
 }

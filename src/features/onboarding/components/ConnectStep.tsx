@@ -65,7 +65,7 @@ function useReflectLinkedProvider(args: {
   }, [enabled, linked, label, currentValue, onChange]);
 }
 
-export type ProviderOptionProps = {
+type ProviderOptionProps = {
   tile: ProviderTile;
   selected: boolean;
   connectFieldValue: string;
@@ -76,7 +76,7 @@ export type ProviderOptionProps = {
 
 type ProviderState = 'connected' | 'loading' | 'idle';
 
-export type ProviderStatusQuery = {
+type ProviderStatusQuery = {
   data: { linked: boolean } | undefined;
   isLoading: boolean;
 };
@@ -147,7 +147,7 @@ function ProviderStatusChip({
   );
 }
 
-export function ProviderOptionView({
+function ProviderOptionView({
   tile,
   selected,
   connectFieldValue,
@@ -261,7 +261,219 @@ export default function ConnectStep(props: ConnectStepProps) {
   );
 }
 
-export function ConnectStepView({
+function ConnectErrorAlert({ errorReason }: { errorReason?: string }) {
+  if (!errorReason) return null;
+  return (
+    <Box
+      role="alert"
+      marginBottom="4"
+      padding="3"
+      borderRadius="md"
+      borderWidth="1px"
+      borderColor="magenta.400"
+      background="alpha.cream-06"
+      maxWidth="520px"
+    >
+      <Text textStyle="caption" color="magenta.300">
+        Could not complete linking: {formatConnectError(errorReason)}
+      </Text>
+    </Box>
+  );
+}
+
+function oauthTilesFromProviders(
+  providers: Array<{ slug: string; label: string; description: string }>,
+): ProviderTile[] {
+  return providers.map((provider) => ({
+    slug: provider.slug,
+    label: provider.label,
+    description: provider.description,
+    oauth: true,
+    icon:
+      providerIcons[provider.slug] ?? provider.label.charAt(0).toUpperCase(),
+  }));
+}
+
+function ProviderTileList({
+  tiles,
+  value,
+  onChange,
+  connectedDetails,
+  Option,
+  onSelect,
+}: {
+  tiles: ProviderTile[];
+  value: string;
+  onChange: (value: string) => void;
+  connectedDetails?: Partial<Record<string, string | null>>;
+  Option: (props: ProviderOptionProps) => ReactNode;
+  onSelect: (tile: ProviderTile) => void;
+}) {
+  const stepClasses = step();
+  return (
+    <Box className={stepClasses.field} maxWidth="520px">
+      <Stack gap="4">
+        {tiles.map((tile) => (
+          <Option
+            key={tile.slug}
+            tile={tile}
+            selected={value === tile.label}
+            connectFieldValue={value}
+            onChange={onChange}
+            onSelect={() => onSelect(tile)}
+            connectedDetail={connectedDetails?.[tile.slug] ?? null}
+          />
+        ))}
+        {tiles.length === 0 ? (
+          <Text textStyle="caption" color="cream.600">
+            No vehicle integrations are wired up yet — check Tesla OAuth config.
+          </Text>
+        ) : null}
+      </Stack>
+    </Box>
+  );
+}
+
+function TeslaFleetLoading() {
+  return (
+    <Box
+      marginTop="6"
+      maxWidth="520px"
+      display="flex"
+      alignItems="center"
+      gap="3"
+    >
+      <Spinner size="1em" label="Loading Tesla vehicles" />
+      <Text textStyle="caption" color="cream.600">
+        Loading your vehicles…
+      </Text>
+    </Box>
+  );
+}
+
+function TeslaVehicleOption({
+  vehicle,
+  checked,
+  onSelect,
+}: {
+  vehicle: TeslaFleetRow;
+  checked: boolean;
+  onSelect: (teslaVehicleId: string) => void;
+}) {
+  const detail = teslaVehicleOptionDetail(vehicle);
+  return (
+    <label
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '12px',
+        padding: '14px 16px',
+        borderRadius: '14px',
+        border: `1px solid ${
+          checked ? 'rgba(255, 149, 102, 0.65)' : 'rgba(245, 234, 208, 0.18)'
+        }`,
+        background: checked
+          ? 'linear-gradient(160deg, rgba(255,149,102,0.12), rgba(123,75,209,0.1))'
+          : 'linear-gradient(160deg, rgba(245, 234, 208, 0.06), rgba(123, 75, 209, 0.08))',
+        cursor: 'pointer',
+      }}
+    >
+      <input
+        type="radio"
+        name="onboarding-tesla-vehicle"
+        value={vehicle.id}
+        checked={checked}
+        onChange={() => onSelect(vehicle.id)}
+        style={{ marginTop: '3px', accentColor: '#ff9566' }}
+      />
+      <Box flex="1" minWidth="0">
+        <Text
+          as="span"
+          display="block"
+          fontSize="14px"
+          fontWeight="semibold"
+          color="cream.200"
+        >
+          {teslaVehicleOptionLabel(vehicle)}
+        </Text>
+        {detail ? (
+          <Text
+            as="span"
+            display="block"
+            marginTop="1"
+            textStyle="caption"
+            color="cream.600"
+          >
+            {detail}
+          </Text>
+        ) : null}
+      </Box>
+    </label>
+  );
+}
+
+function TeslaVehicleChooser({
+  vehicles,
+  selectedTeslaVehicleId,
+  onTeslaVehicleIdChange,
+}: {
+  vehicles: TeslaFleetRow[];
+  selectedTeslaVehicleId: string;
+  onTeslaVehicleIdChange: (teslaVehicleId: string) => void;
+}) {
+  const stepClasses = step();
+  return (
+    <Box className={stepClasses.field} maxWidth="520px" marginTop="6">
+      <Text
+        as="p"
+        fontSize="13px"
+        fontWeight="semibold"
+        color="cream.300"
+        marginBottom="3"
+      >
+        Which vehicle should we plan for?
+      </Text>
+      <Stack gap="2.5" role="radiogroup" aria-label="Tesla vehicles">
+        {vehicles.map((vehicle) => (
+          <TeslaVehicleOption
+            key={vehicle.id}
+            vehicle={vehicle}
+            checked={selectedTeslaVehicleId === vehicle.id}
+            onSelect={onTeslaVehicleIdChange}
+          />
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
+function TeslaFleetSection({
+  isTeslaLinked,
+  teslaFleetLoading,
+  teslaFleetVehicles,
+  selectedTeslaVehicleId,
+  onTeslaVehicleIdChange,
+}: Pick<
+  ConnectStepProps,
+  | 'isTeslaLinked'
+  | 'teslaFleetLoading'
+  | 'teslaFleetVehicles'
+  | 'selectedTeslaVehicleId'
+  | 'onTeslaVehicleIdChange'
+>) {
+  if (!isTeslaLinked) return null;
+  if (teslaFleetLoading) return <TeslaFleetLoading />;
+  if (!teslaFleetVehicles || teslaFleetVehicles.length === 0) return null;
+  return (
+    <TeslaVehicleChooser
+      vehicles={teslaFleetVehicles}
+      selectedTeslaVehicleId={selectedTeslaVehicleId}
+      onTeslaVehicleIdChange={onTeslaVehicleIdChange}
+    />
+  );
+}
+
+function ConnectStepView({
   value,
   onChange,
   errorReason,
@@ -278,15 +490,7 @@ export function ConnectStepView({
   Option: (props: ProviderOptionProps) => ReactNode;
 }) {
   const stepClasses = step();
-
-  const oauthTiles: ProviderTile[] = providers.map((p) => ({
-    slug: p.slug,
-    label: p.label,
-    description: p.description,
-    oauth: true,
-    icon: providerIcons[p.slug] ?? p.label.charAt(0).toUpperCase(),
-  }));
-
+  const oauthTiles = oauthTilesFromProviders(providers);
   const handleOAuthTileSelect = useCallback(
     (tile: ProviderTile) => {
       onChange(tile.label);
@@ -321,135 +525,22 @@ export function ConnectStepView({
             </>
           }
         />
-
-        {errorReason ? (
-          <Box
-            role="alert"
-            marginBottom="4"
-            padding="3"
-            borderRadius="md"
-            borderWidth="1px"
-            borderColor="magenta.400"
-            background="alpha.cream-06"
-            maxWidth="520px"
-          >
-            <Text textStyle="caption" color="magenta.300">
-              Could not complete linking: {formatConnectError(errorReason)}
-            </Text>
-          </Box>
-        ) : null}
-
-        <Box className={stepClasses.field} maxWidth="520px">
-          <Stack gap="4">
-            {oauthTiles.map((tile) => (
-              <Option
-                key={tile.slug}
-                tile={tile}
-                selected={value === tile.label}
-                connectFieldValue={value}
-                onChange={onChange}
-                onSelect={() => handleOAuthTileSelect(tile)}
-                connectedDetail={connectedDetails?.[tile.slug] ?? null}
-              />
-            ))}
-            {oauthTiles.length === 0 ? (
-              <Text textStyle="caption" color="cream.600">
-                No vehicle integrations are wired up yet — check Tesla OAuth
-                config.
-              </Text>
-            ) : null}
-          </Stack>
-        </Box>
-
-        {isTeslaLinked && teslaFleetLoading ? (
-          <Box
-            marginTop="6"
-            maxWidth="520px"
-            display="flex"
-            alignItems="center"
-            gap="3"
-          >
-            <Spinner size="1em" label="Loading Tesla vehicles" />
-            <Text textStyle="caption" color="cream.600">
-              Loading your vehicles…
-            </Text>
-          </Box>
-        ) : null}
-
-        {isTeslaLinked &&
-        !teslaFleetLoading &&
-        teslaFleetVehicles &&
-        teslaFleetVehicles.length > 0 ? (
-          <Box className={stepClasses.field} maxWidth="520px" marginTop="6">
-            <Text
-              as="p"
-              fontSize="13px"
-              fontWeight="semibold"
-              color="cream.300"
-              marginBottom="3"
-            >
-              Which vehicle should we plan for?
-            </Text>
-            <Stack gap="2.5" role="radiogroup" aria-label="Tesla vehicles">
-              {teslaFleetVehicles.map((v) => {
-                const checked = selectedTeslaVehicleId === v.id;
-                const detail = teslaVehicleOptionDetail(v);
-                return (
-                  <label
-                    key={v.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '12px',
-                      padding: '14px 16px',
-                      borderRadius: '14px',
-                      border: `1px solid ${
-                        checked
-                          ? 'rgba(255, 149, 102, 0.65)'
-                          : 'rgba(245, 234, 208, 0.18)'
-                      }`,
-                      background: checked
-                        ? 'linear-gradient(160deg, rgba(255,149,102,0.12), rgba(123,75,209,0.1))'
-                        : 'linear-gradient(160deg, rgba(245, 234, 208, 0.06), rgba(123, 75, 209, 0.08))',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="onboarding-tesla-vehicle"
-                      value={v.id}
-                      checked={checked}
-                      onChange={() => onTeslaVehicleIdChange(v.id)}
-                      style={{ marginTop: '3px', accentColor: '#ff9566' }}
-                    />
-                    <Box flex="1" minWidth="0">
-                      <Text
-                        as="span"
-                        display="block"
-                        fontSize="14px"
-                        fontWeight="semibold"
-                        color="cream.200"
-                      >
-                        {teslaVehicleOptionLabel(v)}
-                      </Text>
-                      {detail ? (
-                        <Text
-                          as="span"
-                          display="block"
-                          marginTop="1"
-                          textStyle="caption"
-                          color="cream.600"
-                        >
-                          {detail}
-                        </Text>
-                      ) : null}
-                    </Box>
-                  </label>
-                );
-              })}
-            </Stack>
-          </Box>
-        ) : null}
+        <ConnectErrorAlert errorReason={errorReason} />
+        <ProviderTileList
+          tiles={oauthTiles}
+          value={value}
+          onChange={onChange}
+          connectedDetails={connectedDetails}
+          Option={Option}
+          onSelect={handleOAuthTileSelect}
+        />
+        <TeslaFleetSection
+          isTeslaLinked={isTeslaLinked}
+          teslaFleetLoading={teslaFleetLoading}
+          teslaFleetVehicles={teslaFleetVehicles}
+          selectedTeslaVehicleId={selectedTeslaVehicleId}
+          onTeslaVehicleIdChange={onTeslaVehicleIdChange}
+        />
       </Stack>
       <VisualPanel kind="connect" />
     </Box>

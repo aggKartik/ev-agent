@@ -70,7 +70,7 @@ export async function hasVehicle(
  * **Re-run setup** keeps the row so the user is still "onboarded"). SOC targets
  * and overrides are not reset on conflict.
  */
-export async function completeOnboarding(
+async function completeOnboarding(
   db: VehicleStoreDb,
   userId: number,
   input: CompleteOnboardingInput,

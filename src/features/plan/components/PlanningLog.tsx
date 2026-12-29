@@ -120,7 +120,7 @@ export default function PlanningLog(props: PlanningLogProps) {
   return <PlanningLogView {...props} {...cancelState} />;
 }
 
-export function PlanningLogView({
+function PlanningLogView({
   request,
   cancel,
   isCancelling,

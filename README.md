@@ -22,7 +22,7 @@ TomTom supplies an initial EV route and suggested charging areas. Gemini uses th
 
 ```mermaid
 flowchart TD
-    Driver[Destination, activities, and vehicle settings] --> API[Authenticated tRPC subscription]
+    Driver[Destination, activities, and vehicle settings] --> API[Authenticated REST plan-run stream]
     API --> EV[TomTom EV routing]
     EV --> Agent[Gemini plan agent]
     Agent --> Places[Mapbox place search]
@@ -37,7 +37,7 @@ flowchart TD
 
 - **External data gives the agent something concrete to work with.** The EV preplan contains a route corridor, charging guidance, and vehicle energy inputs. The agent's tools look up real places, stations, and driving geometry.
 - **Model output has a defined contract.** Zod schemas validate the structured itinerary and individual streamed stops. If structured generation fails, the server attempts JSON repair and then a model repair pass before returning an error.
-- **Long-running work has limits.** Plan subscriptions support cancellation and a 90-second timeout. Per-process guards allow one active stream per Driver and five starts per minute.
+- **Long-running work has limits.** Plan streams support cancellation and a 90-second timeout. Per-process guards allow one active stream per Driver and five starts per minute.
 - **Vehicle defaults stay current.** Energy settings are resolved from saved overrides, the vehicle catalog, and platform defaults. Only overrides are stored, so catalog updates can flow through.
 - **State has clear ownership.** TanStack Form owns form values, TanStack Query owns fetched data, and Zustand owns the planning workflow. Hooks handle subscriptions and other side effects.
 - **Identity and integrations stay separate.** Clerk handles sign-in. Internal database IDs own vehicle and provider records; provider access and refresh tokens are encrypted with AES-256-GCM.
@@ -46,13 +46,13 @@ flowchart TD
 
 | Area | Tools |
 | --- | --- |
-| App | React, TypeScript, TanStack Start and Router |
+| App | React, TypeScript, Vite SPA, TanStack Router |
 | UI | Panda CSS, Ark UI, Leaflet |
 | State | TanStack Form, TanStack Query, Zustand |
-| API and data | tRPC, Zod, Kysely, PostgreSQL |
+| API and data | NestJS REST, Zod, Kysely, PostgreSQL |
 | Planning | Gemini through the Vercel AI SDK, TomTom, Mapbox, OpenChargeMap |
 | Identity and vehicle data | Clerk, Tesla Fleet API |
-| Development | Bun, Vite, Biome, Vitest, Testing Library, fallow |
+| Development | Node 24, npm, Vite, Biome, Vitest, Testing Library, fallow |
 
 ## Project status
 
@@ -64,10 +64,10 @@ Send to Tesla has an implementation, but is disabled by default until the deploy
 
 ## Run locally
 
-You'll need Bun, Docker with the daemon running, and credentials for Clerk and the planning APIs.
+You'll need Node 24, npm, Docker with the daemon running, and credentials for Clerk and the planning APIs.
 
 ```bash
-bun install
+npm install
 cp .env.example .env
 ```
 
@@ -76,6 +76,7 @@ Fill in `.env` before starting:
 | Variables | Purpose |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection; the template matches local Docker Compose |
+| `PORT` | Nest listen port; local default `3001` so Vite can keep `3000` |
 | `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk development instance |
 | `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION` | Local planner through Agent Platform ADC; no Gemini API key required when the project is set |
 | `GEMINI_API_KEY` | Plan generation on Render and local runs without Vertex. Override the default model with `GEMINI_MODEL` |
@@ -85,26 +86,32 @@ Fill in `.env` before starting:
 | `OAUTH_TOKEN_ENCRYPTION_KEY`, `OAUTH_BASE_URL`, `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET` | Tesla account linking |
 
 ```bash
-bun run db:start
-bun run db:migrate
-bun run prepare
-bun dev
+npm run db:start
+npm run db:migrate
+npm run prepare
+npm run dev:api
 ```
 
-Open [localhost:3000](http://localhost:3000).
+In a second terminal:
+
+```bash
+npm run dev
+```
+
+Open [localhost:3000]([REDACTED]). Vite proxies `/api`, `/health`, and `/.well-known` to Nest on `127.0.0.1:3001`.
 
 For local email-code authentication, use a Clerk development test address such as `devin+clerk_test@example.com` and code `424242`. Create the account through `/sign-up` first if it doesn't exist in your Clerk instance. Set `VITE_TEST_USER_EMAIL` to that address to prefill the form in development. Email verification code authentication must be enabled in Clerk.
 
-Stop the dev process with Ctrl+C and the database with `bun run db:stop`.
+Stop the Node processes with Ctrl+C and the database with `npm run db:stop`.
 
 ### Checks and builds
 
 ```bash
-bun run check         # TypeScript, Biome, coverage tests, and fallow audit
-bun test              # Vitest
-bun run smoke:tools   # Planning API smoke checks without an LLM call
-bun run build         # Generate styles and build the Nitro Bun server
-bun run start:bun     # Run the production build locally
+npm run check         # TypeScript, Biome, coverage tests, and fallow audit
+npm test              # Vitest
+npm run smoke:tools   # Planning API smoke checks without an LLM call
+npm run build         # Generate styles, build the Vite client, and compile Nest
+npm start             # Run the compiled Nest server, which also serves dist-client
 ```
 
 CI runs the checks and tests on every pull request and pushes to `main`. Fallow compares findings against saved baselines to flag newly introduced issues.
@@ -113,20 +120,20 @@ CI runs the checks and tests on every pull request and pushes to `main`. Fallow 
 
 ```text
 src/
-├── routes/                 Route composition and auth gates
+├── client/                 Vite SPA pages, router, and Clerk session sync
 ├── features/               Product UI, forms, workflow state, and hooks
 ├── components/             Shared UI, layout, and branding
 ├── server/
-│   ├── modules/            Domain tRPC routers
+│   ├── modules/            Nest REST controllers
 │   ├── capabilities/       Planning, EV routing, addresses, and vehicles
 │   ├── integrations/       Vendor clients, including Tesla Fleet
 │   ├── oauth/              Shared OAuth and token storage
-│   └── platform/           Database, request context, and tRPC wiring
+│   └── platform/           Database, HTTP wiring, and Nest host
 └── shared/                 Request/result schemas and pure helpers
 ```
 
 ### Render hosting
 
-The Render Blueprint defines one free production Bun web service and one free PostgreSQL database. The web service is `ev-agent` and the Postgres resource is `ev-agent-db`. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the server.
+The Render Blueprint defines one free production Node web service and one free PostgreSQL database. The web service is `ev-agent` and the Postgres resource is `ev-agent-db`. Check the database expiry date before deploying. Deploy a reviewed commit from the Render dashboard. The start command applies database migrations before starting the Node server.
 
-Run `bun run db:migrate` before using the planner. The new `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.
+Run `npm run db:migrate` before using the planner. The `plan_runs` table coordinates one active run per driver across instances. `PLANNER_ENABLED=false` disables new plans and `PLANNER_DAILY_START_LIMIT` sets the shared UTC daily limit (default 25). Use a dedicated test PostgreSQL URL for `PLANNER_TEST_DATABASE_URL` to exercise the cross-connection integration suite.

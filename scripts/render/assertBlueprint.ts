@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { z } from 'zod';
-
-// CI runs this entry point with Bun, while the app uses Vite's global types.
-declare const Bun: { YAML: { parse(source: string): unknown } };
 
 const databaseName = 'ev-agent-db';
 const domain = 'ev-agent.com';
@@ -14,7 +12,7 @@ const web = z.object({
   healthCheckPath: z.literal('/health'),
   autoDeployTrigger: z.literal('off'),
   preDeployCommand: z.never().optional(),
-  startCommand: z.literal('bun run db:migrate && bun run start:bun'),
+  startCommand: z.literal('npm run db:migrate:node && npm start'),
   envVars: z.array(z.object({ key: z.string() }).passthrough()),
 });
 const database = z.object({
@@ -38,7 +36,7 @@ const blueprint = z.strictObject({
 });
 
 const source = readFileSync('render.yaml', 'utf8');
-const config = blueprint.parse(Bun.YAML.parse(source));
+const config = blueprint.parse(parse(source));
 const [service] = config.projects[0].environments[0].services;
 const variables = Object.fromEntries(
   service.envVars.map(({ key, ...settings }) => [key, settings]),

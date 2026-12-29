@@ -1,17 +1,17 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * Manual smoke test: call each plan agent tool's execute() outside the LLM loop.
  *
  * Usage:
- *   bun run smoke:tools
- *   bun --env-file=.env run scripts/smoke/plan-tools/main.ts
- *   bun run scripts/smoke/plan-tools/main.ts --tools=narrate,ocm
+ *   npm run smoke:tools
+ *   node --import tsx --env-file-if-exists=.env scripts/smoke/plan-tools/main.ts
+ *   node --import tsx scripts/smoke/plan-tools/main.ts --tools=narrate,ocm
  *
  * Simulate plan-stream EV prefetch (`computeEvRoute` → TomTom LDEV):
- *   bun run scripts/smoke/plan-tools/main.ts --tools=tomtom
+ *   node --import tsx scripts/smoke/plan-tools/main.ts --tools=tomtom
  * Verbose LDEV diagnostics (second billed LDEV round-trip when key is set; respects --timeout):
- *   bun --env-file=.env run scripts/smoke/plan-tools/main.ts --tools=tomtom --verbose
- *   SMOKE_VERBOSE_TOMTOM=1 bun run scripts/smoke/plan-tools/main.ts --tools=tomtom
+ *   node --import tsx --env-file-if-exists=.env scripts/smoke/plan-tools/main.ts --tools=tomtom --verbose
+ *   SMOKE_VERBOSE_TOMTOM=1 npm run smoke:tools -- --tools=tomtom
  */
 
 import { parseArgs } from './args';

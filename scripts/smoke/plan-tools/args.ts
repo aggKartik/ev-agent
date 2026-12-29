@@ -11,8 +11,8 @@ export type ParsedArgs = {
 const HELP_MESSAGE = `smoke-plan-tools — exercise plan-agent tool execute() handlers
 
 Usage:
-  bun run smoke:tools
-  bun run scripts/smoke/plan-tools/main.ts [options]
+  npm run smoke:tools
+  node --import tsx scripts/smoke/plan-tools/main.ts [options]
 
 Options:
   --tools=a,b,c   Comma list: narrate | ocm | mapbox | tomtom (default: all four)

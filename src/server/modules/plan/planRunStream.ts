@@ -1,5 +1,4 @@
 import EventEmitter, { on } from 'node:events';
-import { type TrackedEnvelope, tracked } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
 import type { Database } from '#/server/platform/db/types';
@@ -11,7 +10,11 @@ import type {
 } from '#/shared/plan/contracts';
 import { PLAN_START_PROGRESS_PERCENT } from '#/shared/plan/progress';
 import { stopWhenRunCanceled } from './runCancellation';
-import { claimPlanRun, finishPlanRun, PLAN_RUN_TIMEOUT_MS } from './runStore';
+import {
+  type claimPlanRun,
+  finishPlanRun,
+  PLAN_RUN_TIMEOUT_MS,
+} from './runStore';
 import {
   createProgressEmitter,
   PREFLIGHT_EVENTS,
@@ -170,37 +173,5 @@ export async function* claimedPlanRunEvents(
   } finally {
     closing.abort();
     await done;
-  }
-}
-
-export async function* planRunStream(
-  db: Kysely<Database>,
-  identity: RunIdentity,
-  requestSignal?: AbortSignal,
-): AsyncGenerator<TrackedEnvelope<PlanStreamEvent>> {
-  if (requestSignal?.aborted) return;
-  const { runId } = identity;
-  const request = await claimPlanRun(db, identity).catch((error) => {
-    logPlan('claim', 'failed', { runId, error });
-    return null;
-  });
-  if (!request) {
-    logPlan('run', 'unclaimed', { runId });
-    yield tracked('1', {
-      type: 'error',
-      message: INTERRUPTED_MESSAGE,
-    } satisfies PlanStreamEvent);
-    return;
-  }
-
-  let id = 0;
-  for await (const event of claimedPlanRunEvents(
-    db,
-    identity,
-    request,
-    requestSignal,
-  )) {
-    id += 1;
-    yield tracked(String(id), event);
   }
 }

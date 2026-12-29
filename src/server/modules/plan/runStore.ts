@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { TRPCError } from '@trpc/server';
 import { type Kysely, sql } from 'kysely';
 import type { Database, PlanRunTable } from '#/server/platform/db/types';
+import { DomainError } from '#/server/platform/http/domainError';
 import type { PlanRequest } from '#/shared/plan/contracts';
 
 const PENDING_LEASE_MS = 30_000;
@@ -94,10 +94,10 @@ export async function reservePlanRun(
 ) {
   const payload = JSON.stringify(request);
   if (Buffer.byteLength(payload) > MAX_PAYLOAD_BYTES) {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: 'Your trip plan request is too large.',
-    });
+    throw new DomainError(
+      'BAD_REQUEST',
+      'Your trip plan request is too large.',
+    );
   }
 
   const reservation = await db.transaction().execute(async (trx) => {
@@ -130,7 +130,12 @@ export async function reservePlanRun(
     return { runId };
   });
 
-  if (reservation.rejection) throw new TRPCError(reservation.rejection);
+  if (reservation.rejection) {
+    throw new DomainError(
+      reservation.rejection.code,
+      reservation.rejection.message,
+    );
+  }
   return { runId: reservation.runId };
 }
 

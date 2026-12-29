@@ -1,4 +1,8 @@
-import type { SendItineraryToTeslaState } from '#/features/plan/hooks/useSendItineraryToTesla';
+export type SendItineraryToTeslaState =
+  | 'idle'
+  | 'pending'
+  | 'success'
+  | 'error';
 
 function itinerarySendState(args: {
   pending: boolean;

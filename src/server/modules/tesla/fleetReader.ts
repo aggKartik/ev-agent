@@ -23,7 +23,7 @@ export type TeslaFleetSnapshot = {
 };
 
 const PARTNER_PRECONDITION_MESSAGE =
-  'Tesla Fleet partner is not registered for this domain, or the public key URL is not reachable. Set TESLA_FLEET_PUBLIC_KEY_PEM, verify it is served at /.well-known/appspecific/com.tesla.3p.public-key.pem on the same host as OAUTH_BASE_URL, then run bun run tesla:register-partner.';
+  'Tesla Fleet partner is not registered for this domain, or the public key URL is not reachable. Set TESLA_FLEET_PUBLIC_KEY_PEM, verify it is served at /.well-known/appspecific/com.tesla.3p.public-key.pem on the same host as OAUTH_BASE_URL, then run npm run tesla:register-partner.';
 
 function mapFleetLoadError(error: unknown): never {
   if (error instanceof NotLinkedError) {

@@ -50,7 +50,7 @@ export default function ItineraryStage() {
   return <ItineraryStageView result={result} sendToTesla={sendToTesla} />;
 }
 
-export function ItineraryStageView({
+function ItineraryStageView({
   result,
   sendToTesla,
 }: {

@@ -1,5 +1,3 @@
-import { useStore } from '@tanstack/react-form';
-import { useCallback } from 'react';
 import AppShell from '#/components/layout/AppShell';
 import OnboardingPinnedNav from '#/features/onboarding/components/OnboardingPinnedNav';
 import OnboardingProgressStrip from '#/features/onboarding/components/OnboardingProgressStrip';
@@ -9,123 +7,66 @@ import {
   SuccessStepSlot,
 } from '#/features/onboarding/components/OnboardingStepSlots';
 import OnboardingStepStage from '#/features/onboarding/components/OnboardingStepStage';
-import { useKeyboardStepNavigation } from '#/features/onboarding/hooks/useKeyboardStepNavigation';
-import { useOAuthCallbackResult } from '#/features/onboarding/hooks/useOAuthCallbackResult';
-import { useOnboardingAutofillSingleTeslaVehicle } from '#/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle';
-import { useOnboardingForm } from '#/features/onboarding/hooks/useOnboardingForm';
-import { useOnboardingPersist } from '#/features/onboarding/hooks/useOnboardingPersist';
-import { useOnboardingStepChrome } from '#/features/onboarding/hooks/useOnboardingStepChrome';
-import { useOnboardingStepper } from '#/features/onboarding/hooks/useOnboardingStepper';
+import {
+  onboardingSessionLabel,
+  useOnboardingWizardModel,
+} from '#/features/onboarding/hooks/useOnboardingWizardModel';
 import type { OnboardingWizardProps } from '#/features/onboarding/types/fleet';
-import { steps } from '#/features/onboarding/types/steps';
 
-export default function OnboardingWizard({
-  search,
-  initialStep,
-  defaultValues,
-  header,
-  useFleet,
-  useSubmit,
-  ConnectStepComponent,
-}: OnboardingWizardProps) {
-  const form = useOnboardingForm(defaultValues);
-  const { currentStep, direction, transitionKey, goNext, goPrev, goTo } =
-    useOnboardingStepper(initialStep);
-
-  useOnboardingPersist(form, currentStep);
-
-  const formValues = useStore(form.store, (state) => state.values);
-  const fleet = useFleet(formValues.teslaVehicleId);
-  const { resolveProviderLabel } = fleet;
-
-  useOnboardingAutofillSingleTeslaVehicle({
-    teslaLinked: fleet.teslaLinked,
-    fleetLoading: fleet.fleetLoading,
-    fleetVehicles: fleet.fleetVehicles,
-    teslaVehicleId: formValues.teslaVehicleId,
-    form,
-  });
-
-  const { errorReason: connectErrorReason } = useOAuthCallbackResult({
-    search,
-    currentStep,
-    goToConnect: useCallback(() => goTo('CONNECT'), [goTo]),
-    onConnected: useCallback(
-      (slug) => {
-        form.setFieldValue('connect', resolveProviderLabel(slug));
-      },
-      [form, resolveProviderLabel],
-    ),
-  });
-
-  const chrome = useOnboardingStepChrome({
-    currentStep,
-    formValues,
-    identityReady: fleet.identityReady,
-  });
-
-  const {
-    submit: submitOnboarding,
-    isSubmitting,
-    error: submitError,
-  } = useSubmit();
-
-  useKeyboardStepNavigation({
-    enabled: chrome.showPinnedFormNav,
-    canAdvance: chrome.canAdvance,
-    onPrev: goPrev,
-    onNext: goNext,
-  });
-
-  const progressNode = chrome.showProgress ? (
-    <OnboardingProgressStrip
-      label={chrome.progressLabel}
-      percent={chrome.progressValue}
-    />
-  ) : null;
-
-  const footerNode = chrome.showPinnedFormNav ? (
-    <OnboardingPinnedNav
-      canAdvance={chrome.canAdvance}
-      primaryLabel={chrome.primaryActionLabel}
-      onPrev={goPrev}
-      onNext={goNext}
-    />
-  ) : null;
+export default function OnboardingWizard(props: OnboardingWizardProps) {
+  const model = useOnboardingWizardModel(props);
+  const { chrome } = model;
 
   return (
     <AppShell
-      header={header(
-        `SESSION · ${String(chrome.stepIndex + 1).padStart(2, '0')}/${String(steps.length).padStart(2, '0')}`,
-      )}
-      progress={progressNode}
-      footer={footerNode}
+      header={props.header(onboardingSessionLabel(chrome.stepIndex))}
+      progress={
+        chrome.showProgress ? (
+          <OnboardingProgressStrip
+            label={chrome.progressLabel}
+            percent={chrome.progressValue}
+          />
+        ) : null
+      }
+      footer={
+        chrome.showPinnedFormNav ? (
+          <OnboardingPinnedNav
+            canAdvance={chrome.canAdvance}
+            primaryLabel={chrome.primaryActionLabel}
+            onPrev={model.goPrev}
+            onNext={model.goNext}
+          />
+        ) : null
+      }
       background="horizon-only"
       stage="onboarding"
       stageTopAlign={false}
     >
-      <OnboardingStepStage transitionKey={transitionKey} direction={direction}>
+      <OnboardingStepStage
+        transitionKey={model.transitionKey}
+        direction={model.direction}
+      >
         <NameStepSlot
-          visible={currentStep === 'NAME'}
-          form={form}
-          onNext={goNext}
+          visible={model.currentStep === 'NAME'}
+          form={model.form}
+          onNext={model.goNext}
         />
         <ConnectStepSlot
-          visible={currentStep === 'CONNECT'}
-          form={form}
-          formValues={formValues}
-          fleet={fleet}
-          connectErrorReason={connectErrorReason ?? null}
-          ConnectStepComponent={ConnectStepComponent}
+          visible={model.currentStep === 'CONNECT'}
+          form={model.form}
+          formValues={model.formValues}
+          fleet={model.fleet}
+          connectErrorReason={model.connectErrorReason}
+          ConnectStepComponent={props.ConnectStepComponent}
         />
         <SuccessStepSlot
-          visible={currentStep === 'SUCCESS'}
-          fleet={fleet}
-          submitError={submitError}
-          isSubmitting={isSubmitting}
+          visible={model.currentStep === 'SUCCESS'}
+          fleet={model.fleet}
+          submitError={model.submitError}
+          isSubmitting={model.isSubmitting}
           onSubmit={() => {
-            void submitOnboarding(formValues.name.trim(), {
-              teslaVehicleId: formValues.teslaVehicleId,
+            void model.submitOnboarding(model.formValues.name.trim(), {
+              teslaVehicleId: model.formValues.teslaVehicleId,
             });
           }}
         />

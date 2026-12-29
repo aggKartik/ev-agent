@@ -2,9 +2,9 @@
  * One-shot Tesla Fleet partner registration for the current deployment domain.
  *
  * Usage:
- *   bun run tesla:register-partner
- *   bun run tesla:register-partner -- app.example.com
- *   bun run tesla:register-partner -- --domain=app.example.com
+ *   npm run tesla:register-partner
+ *   npm run tesla:register-partner -- app.example.com
+ *   npm run tesla:register-partner -- --domain=app.example.com
  */
 
 import { env } from '#/lib/env';
@@ -19,7 +19,7 @@ function printHelp(): void {
   console.log(`Tesla Fleet — register partner domain
 
 Reads TESLA_CLIENT_ID, TESLA_CLIENT_SECRET, TESLA_REGION from the environment
-(typically via --env-file=.env).
+(typically via --env-file-if-exists=.env).
 
 Domain resolution:
   1) --domain=HOST or first positional argument
@@ -75,7 +75,7 @@ function resolveDomain(explicit?: string): string {
   const base = env.OAUTH_BASE_URL;
   if (!base) {
     throw new Error(
-      'Set OAUTH_BASE_URL or pass a hostname: bun run tesla:register-partner -- app.example.com',
+      'Set OAUTH_BASE_URL or pass a hostname: npm run tesla:register-partner -- app.example.com',
     );
   }
   return new URL(base).hostname;

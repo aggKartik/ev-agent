@@ -92,7 +92,7 @@ export async function runSearch(signal: AbortSignal): Promise<void> {
   const token = process.env.MAPBOX_TOKEN?.trim();
   if (!token) {
     console.log(
-      '⊙ searchPlaces SKIP — set MAPBOX_TOKEN or use bun --env-file=.env',
+      '⊙ searchPlaces SKIP — set MAPBOX_TOKEN or use node --env-file-if-exists=.env',
     );
     return;
   }
@@ -193,7 +193,7 @@ export async function runDirections(signal: AbortSignal): Promise<void> {
   const token = process.env.MAPBOX_TOKEN?.trim();
   if (!token) {
     console.log(
-      '⊙ getDirections SKIP — set MAPBOX_TOKEN or use bun --env-file=.env',
+      '⊙ getDirections SKIP — set MAPBOX_TOKEN or use node --env-file-if-exists=.env',
     );
     return;
   }
