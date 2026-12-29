@@ -172,6 +172,15 @@ export async function getPlanRunStatus(
   return run?.status;
 }
 
+/** Owner-scoped status after expiring stale leases. Missing and foreign IDs are indistinguishable. */
+export async function getOwnedPlanRunStatus(
+  db: Kysely<Database>,
+  identity: RunIdentity,
+) {
+  await purgeExpiredPlanRuns(db);
+  return getPlanRunStatus(db, identity);
+}
+
 export async function requestPlanCancellation(
   db: Kysely<Database>,
   { userId, runId }: RunIdentity,
