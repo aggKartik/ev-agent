@@ -1,9 +1,10 @@
 import { Box } from 'styled-system/jsx';
+import { useBrowserApi } from '#/features/api/browserApi';
 import ItineraryDrawer from '#/features/plan/components/ItineraryDrawer';
 import ItineraryTopBar from '#/features/plan/components/ItineraryTopBar';
 import RouteMap from '#/features/plan/components/RouteMap';
 import SendToTeslaCta from '#/features/plan/components/SendToTeslaCta';
-import { useSendItineraryToTesla } from '#/features/plan/hooks/useSendItineraryToTesla';
+import { useSendItineraryToTeslaRest } from '#/features/plan/hooks/useSendItineraryToTeslaRest';
 import {
   useActiveRequest,
   useMapMode,
@@ -41,12 +42,26 @@ const itineraryDrawerClass = css({
 
 export default function ItineraryStage() {
   const result = useResult();
+  const { userId } = useBrowserApi();
+  const sendToTesla = useSendItineraryToTeslaRest(
+    userId ?? 'anonymous',
+    result,
+  );
+  return <ItineraryStageView result={result} sendToTesla={sendToTesla} />;
+}
+
+export function ItineraryStageView({
+  result,
+  sendToTesla,
+}: {
+  result: ReturnType<typeof useResult>;
+  sendToTesla: ReturnType<typeof useSendItineraryToTeslaRest>;
+}) {
   const activeRequest = useActiveRequest();
   const selectedStopId = useSelectedStopId();
   const mapMode = useMapMode();
   const selectStop = usePlanFlowStore((s) => s.selectStop);
   const editPlan = usePlanFlowStore((s) => s.editPlan);
-  const sendToTesla = useSendItineraryToTesla(result);
 
   if (!result) return null;
 

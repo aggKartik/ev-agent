@@ -10,7 +10,8 @@ import {
 } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CurrentLocation } from '#/features/plan/hooks/useCurrentLocation';
+import { BrowserApiProvider } from '#/features/api/browserApi';
+import type { CurrentLocation } from '#/features/plan/hooks/currentLocation';
 import { usePlanForm } from '#/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { PLAN_ACTIVITY_CATALOG } from '#/shared/plan/data';
@@ -25,25 +26,16 @@ const currentLocationMock = vi.hoisted(() => ({
   } as CurrentLocation,
 }));
 
-vi.mock('#/features/plan/hooks/useCurrentLocation', () => ({
-  useCurrentLocation: () => currentLocationMock.value,
+vi.mock('#/features/plan/hooks/useCurrentLocationRest', () => ({
+  useCurrentLocationRest: () => currentLocationMock.value,
 }));
 
-vi.mock('#/lib/trpc', () => ({
-  trpc: {
-    plan: {
-      suggestAddresses: {
-        useQuery: () => ({ data: [] }),
-      },
-    },
-    useUtils: () => ({
-      plan: {
-        retrieveAddress: {
-          fetch: vi.fn(),
-        },
-      },
-    }),
-  },
+vi.mock('#/features/plan/hooks/useAddressTransportRest', () => ({
+  useAddressSuggestionsRest: () => ({ data: [], isFetching: false }),
+  useRetrieveAddressRest: () => ({
+    retrieveAndSelect: vi.fn(),
+    sessionTokenRef: { current: 'session' },
+  }),
 }));
 
 const context = {
@@ -58,12 +50,12 @@ function FormProbe({ children }: { children?: ReactNode }) {
   const fromLocked = useStore(form.store, (state) => state.values.fromLocked);
 
   return (
-    <>
+    <BrowserApiProvider value={{ mode: 'rest', userId: 'user_a' }}>
       <PlanForm context={context} form={form} />
       <output data-testid="from-json">{JSON.stringify(from)}</output>
       <output data-testid="from-locked">{String(fromLocked)}</output>
       {children}
-    </>
+    </BrowserApiProvider>
   );
 }
 

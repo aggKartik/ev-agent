@@ -1,6 +1,7 @@
 import { clerkClient } from '@clerk/tanstack-react-start/server';
 import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
+import { clerkFirstName } from '#/server/users/clerkFirstName';
 
 /**
  * The user directory re-exports helpers for Clerk linking and profile fields.
@@ -162,11 +163,7 @@ export async function resolveClerkFirstName(
   try {
     const client = await clerkClient();
     const user = await client.users.getUser(clerkUserId);
-    const first = user.firstName?.trim();
-    if (first) return first;
-    const full = user.fullName?.trim();
-    if (full) return full.split(/\s+/)[0] ?? null;
-    return null;
+    return clerkFirstName(user);
   } catch {
     return null;
   }

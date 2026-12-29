@@ -1,14 +1,16 @@
 import 'reflect-metadata';
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import {
   retrieveAddressViaMapbox,
   reverseGeocodeViaMapbox,
 } from '#/server/capabilities/addresses/adapters/mapbox/retrieve';
 import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapters/mapbox/suggest';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
+import type { Driver } from '#/server/platform/http/driver';
+import {
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#/server/platform/http/nestTestApp';
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
 import {
   PLANNING_FLEET_READER,
@@ -43,35 +45,20 @@ const address = {
 };
 const loadFleet = vi.fn<PlanningFleetReader>();
 
-async function createServer() {
-  // biome-ignore lint/correctness/useHookAtTopLevel: Nest testing module builder
-  const module = await Test.createTestingModule({
-    imports: [PlanningInputsModule],
-  })
-    .overrideProvider(PLANNING_FLEET_READER)
-    .useValue(loadFleet)
-    .compile();
-  const app = module.createNestApplication({ bodyParser: false });
-  configureHttp(app);
-  // biome-ignore lint/correctness/useHookAtTopLevel: Nest application configuration
-  app.useGlobalGuards({
-    canActivate(context) {
-      context.switchToHttp().getRequest<DriverRequest>().driver = driver;
-      return true;
-    },
-  });
-  await app.listen(0, '127.0.0.1');
-  return app;
-}
-let app: Awaited<ReturnType<typeof createServer>>;
-let url: string;
-beforeAll(async () => {
-  app = await createServer();
-  url = `${await app.getUrl()}/api`;
-});
-afterAll(async () => {
-  await app?.close();
-});
+let url = '';
+registerNestHttpServer(
+  () =>
+    listenGuardedNestApp({
+      module: PlanningInputsModule,
+      driver,
+      configureBuilder: (builder) =>
+        builder.overrideProvider(PLANNING_FLEET_READER).useValue(loadFleet),
+    }),
+  '/api',
+  (server) => {
+    url = server.url;
+  },
+);
 beforeEach(() => vi.resetAllMocks());
 
 function post(path: string, body: unknown, signal?: AbortSignal) {

@@ -1,6 +1,9 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
+import type { ComponentType } from 'react';
 import { Grid, Stack } from 'styled-system/jsx';
-import PlanForm from '#/features/plan/components/PlanForm';
+import PlanForm, {
+  type PlanFormProps,
+} from '#/features/plan/components/PlanForm';
 import PlanningLog from '#/features/plan/components/PlanningLog';
 import RouteMap from '#/features/plan/components/RouteMap';
 import { useDraftRequest } from '#/features/plan/hooks/useDraftRequest';
@@ -18,7 +21,7 @@ import {
   navigateBackToDashboard,
   parsePlanSearch,
 } from '#/features/plan/utils/navigation';
-import type { PlanContextResponse } from '#/shared/plan/contracts';
+import type { PlanContextResponse, PlanRequest } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import { css } from '#/styled-system/css';
 
@@ -26,6 +29,8 @@ type PlanStageProps = {
   context: PlanContextResponse<VehicleEnergyProfile | null>;
   form: PlanFormApi;
   isSubmitting: boolean;
+  Form?: ComponentType<PlanFormProps>;
+  Log?: ComponentType<{ request: PlanRequest }>;
 };
 
 const plannerGridClass = css({
@@ -56,6 +61,8 @@ export default function PlanStage({
   context,
   form,
   isSubmitting,
+  Form = PlanForm,
+  Log = PlanningLog,
 }: PlanStageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -76,9 +83,9 @@ export default function PlanStage({
   return (
     <Grid className={plannerGridClass}>
       {isPlanning && activeRequest ? (
-        <PlanningLog request={activeRequest} />
+        <Log request={activeRequest} />
       ) : (
-        <PlanForm
+        <Form
           context={context}
           form={form}
           disabled={isSubmitting}

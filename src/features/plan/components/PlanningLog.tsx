@@ -1,6 +1,6 @@
 import { Box, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
-import { usePlanCancel } from '#/features/plan/hooks/usePlanCancel';
+import { usePlanCancelRest } from '#/features/plan/hooks/usePlanRunRest';
 import {
   type NarrationEntryKind,
   useCurrentPhase,
@@ -115,11 +115,22 @@ function tokenForEntry(kind: NarrationEntryKind, status?: string): string {
     : ENTRY_TOKENS[kind];
 }
 
-export default function PlanningLog({ request }: PlanningLogProps) {
+export default function PlanningLog(props: PlanningLogProps) {
+  const cancelState = usePlanCancelRest();
+  return <PlanningLogView {...props} {...cancelState} />;
+}
+
+export function PlanningLogView({
+  request,
+  cancel,
+  isCancelling,
+}: PlanningLogProps & {
+  cancel: () => void;
+  isCancelling: boolean;
+}) {
   const narration = useNarration();
   const currentPhase = useCurrentPhase();
   const pct = useProgressPercent();
-  const { cancel, isCancelling } = usePlanCancel();
   const progressClasses = progress({ size: 'terminal' });
   const headerLines = [
     { token: '→', message: 'boot :: ev-agent/0.4.2 · session 9f2c' },

@@ -4,6 +4,8 @@
     "src/router.tsx",
     "src/server.ts",
     "src/start.ts",
+    "src/client/main.tsx",
+    "vite.client.config.ts",
     "src/routes/**/*.{ts,tsx}",
     "src/server/platform/db/migrations/**/*.ts",
     "src/test/setup.ts",
@@ -17,6 +19,7 @@
   "duplicates": {
     "enabled": true
   },
+  "ignoreDependencies": ["yaml"],
   "health": {
     "maxCognitive": 10
   },

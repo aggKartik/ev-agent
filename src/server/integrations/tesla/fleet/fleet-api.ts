@@ -1,5 +1,8 @@
 import { OAuthError } from '#/server/oauth/errors';
+import type { TeslaVehicleSummary } from '#/shared/tesla/client';
 import { type TeslaRegion, teslaFleetBaseUrl } from '../config';
+
+export type { TeslaVehicleSummary };
 
 /**
  * Tesla Fleet API typed client. Pure function: takes an access token +
@@ -39,23 +42,6 @@ type FleetApiResponse<T> = {
   response?: T;
   error?: string;
   error_description?: string;
-};
-
-export type TeslaVehicleSummary = {
-  id: string;
-  vin: string | null;
-  displayName: string | null;
-  state: string | null;
-  odometerMi: number | null;
-  batteryLevel: number | null;
-  usableBatteryLevel: number | null;
-  chargeLimitSoc: number | null;
-  batteryRangeMi: number | null;
-  /** Last known GPS coordinate; null when the vehicle is asleep or has not reported. */
-  latitude: number | null;
-  longitude: number | null;
-  /** ISO timestamp the GPS fix was reported. */
-  gpsAsOf: string | null;
 };
 
 async function fleetFetch<T>(

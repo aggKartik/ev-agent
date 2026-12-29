@@ -1,20 +1,22 @@
-import type { inferRouterOutputs } from '@trpc/server';
-import { useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { type ReactNode, useCallback, useEffect } from 'react';
 import { Box, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
 import Spinner from '#/components/ui/Spinner';
 import { Text } from '#/components/ui/Text';
+import { useBrowserApi } from '#/features/api/browserApi';
 import { OnboardingStepHeader } from '#/features/onboarding/components/StepHeader';
 import { VisualPanel } from '#/features/onboarding/components/VisualPanel';
-import { trpc } from '#/lib/trpc';
-import type { AppRouter } from '#/server/platform/trpc/router';
+import { getConnection, listOAuthProviders } from '#/lib/api';
+import { queryKeys } from '#/lib/queryKeys';
+import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 import { chip } from '#/styled-system/recipes/chip';
 import { connect } from '#/styled-system/recipes/connect';
 import { step } from '#/styled-system/recipes/step';
 
-type TeslaFleetRow = inferRouterOutputs<AppRouter>['tesla']['vehicles'][number];
+type TeslaFleetRow = TeslaVehicleClientRow;
 
-type ConnectStepProps = {
+export type ConnectStepProps = {
   value: string;
   onChange: (value: string) => void;
   /** Set when the OAuth callback redirected with `?connect=error&reason=…` */
@@ -31,7 +33,7 @@ type ConnectStepProps = {
   onTeslaVehicleIdChange: (teslaVehicleId: string) => void;
 };
 
-type ProviderTile = {
+export type ProviderTile = {
   slug: string;
   label: string;
   description: string;
@@ -63,7 +65,7 @@ function useReflectLinkedProvider(args: {
   }, [enabled, linked, label, currentValue, onChange]);
 }
 
-type ProviderOptionProps = {
+export type ProviderOptionProps = {
   tile: ProviderTile;
   selected: boolean;
   connectFieldValue: string;
@@ -74,7 +76,7 @@ type ProviderOptionProps = {
 
 type ProviderState = 'connected' | 'loading' | 'idle';
 
-type ProviderStatusQuery = {
+export type ProviderStatusQuery = {
   data: { linked: boolean } | undefined;
   isLoading: boolean;
 };
@@ -145,25 +147,16 @@ function ProviderStatusChip({
   );
 }
 
-function ProviderOption({
+export function ProviderOptionView({
   tile,
   selected,
   connectFieldValue,
   onChange,
   onSelect,
   connectedDetail,
-}: ProviderOptionProps) {
+  status,
+}: ProviderOptionProps & { status: ProviderStatusQuery }) {
   const cardClasses = connect();
-
-  const status = trpc.oauth.status.useQuery(
-    { provider: tile.slug },
-    {
-      enabled: tile.oauth,
-      staleTime: 0,
-      refetchOnWindowFocus: true,
-    },
-  );
-
   const state = deriveProviderState(tile, status);
   const isConnected = state === 'connected';
 
@@ -236,7 +229,39 @@ function teslaVehicleOptionDetail(v: TeslaFleetRow): string | null {
   return parts.join(' ');
 }
 
-export default function ConnectStep({
+function ProviderOptionRest(props: ProviderOptionProps) {
+  const { userId } = useBrowserApi();
+  const status = useQuery({
+    queryKey: queryKeys.connections(userId ?? 'anonymous', props.tile.slug),
+    queryFn: ({ signal }) => getConnection(props.tile.slug, signal),
+    enabled: props.tile.oauth && Boolean(userId),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+  return (
+    <ProviderOptionView
+      {...props}
+      status={{ data: status.data, isLoading: status.isLoading }}
+    />
+  );
+}
+
+export default function ConnectStep(props: ConnectStepProps) {
+  const providers = useQuery({
+    queryKey: queryKeys.providers(),
+    queryFn: ({ signal }) => listOAuthProviders(signal),
+    staleTime: 60_000,
+  });
+  return (
+    <ConnectStepView
+      {...props}
+      providers={providers.data ?? []}
+      Option={ProviderOptionRest}
+    />
+  );
+}
+
+export function ConnectStepView({
   value,
   onChange,
   errorReason,
@@ -246,12 +271,15 @@ export default function ConnectStep({
   teslaFleetLoading,
   selectedTeslaVehicleId,
   onTeslaVehicleIdChange,
-}: ConnectStepProps) {
+  providers,
+  Option,
+}: ConnectStepProps & {
+  providers: Array<{ slug: string; label: string; description: string }>;
+  Option: (props: ProviderOptionProps) => ReactNode;
+}) {
   const stepClasses = step();
 
-  const providers = trpc.oauth.list.useQuery(undefined, { staleTime: 60_000 });
-
-  const oauthTiles: ProviderTile[] = (providers.data ?? []).map((p) => ({
+  const oauthTiles: ProviderTile[] = providers.map((p) => ({
     slug: p.slug,
     label: p.label,
     description: p.description,
@@ -314,7 +342,7 @@ export default function ConnectStep({
         <Box className={stepClasses.field} maxWidth="520px">
           <Stack gap="4">
             {oauthTiles.map((tile) => (
-              <ProviderOption
+              <Option
                 key={tile.slug}
                 tile={tile}
                 selected={value === tile.label}

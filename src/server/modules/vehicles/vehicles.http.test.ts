@@ -1,9 +1,11 @@
 import 'reflect-metadata';
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
+import {
+  createNestHttpTestDriver,
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#/server/platform/http/nestTestApp';
 import { VehiclesModule } from './vehicles.module';
 
 const mocks = vi.hoisted(() => ({
@@ -25,11 +27,7 @@ vi.mock('#/server/modules/tesla/fleetReader', () => ({
   readTeslaFleetForDriver: mocks.readFleet,
 }));
 
-const driver: Driver = {
-  userId: 42,
-  clerkUserId: 'driver-a',
-  db: {} as Driver['db'],
-};
+const driver = createNestHttpTestDriver();
 
 const savedVehicle = {
   id: 1,
@@ -62,34 +60,14 @@ const fleetCar = {
   gpsAsOf: null,
 };
 
-async function createServer() {
-  const module = await Test.createTestingModule({
-    imports: [VehiclesModule],
-  }).compile();
-  const app = module.createNestApplication({ bodyParser: false });
-  configureHttp(app);
-  // biome-ignore lint/correctness/useHookAtTopLevel: Nest application configuration
-  app.useGlobalGuards({
-    canActivate(context) {
-      context.switchToHttp().getRequest<DriverRequest>().driver = driver;
-      return true;
-    },
-  });
-  await app.listen(0, '127.0.0.1');
-  return app;
-}
-
-let app: Awaited<ReturnType<typeof createServer>>;
-let url: string;
-
-beforeAll(async () => {
-  app = await createServer();
-  url = `${await app.getUrl()}/api/me`;
-});
-
-afterAll(async () => {
-  await app?.close();
-});
+let url = '';
+registerNestHttpServer(
+  () => listenGuardedNestApp({ driver, module: VehiclesModule }),
+  '/api/me',
+  (server) => {
+    url = server.url;
+  },
+);
 
 beforeEach(() => {
   driver.userId = 42;

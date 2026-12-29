@@ -1,12 +1,14 @@
 import { useStore } from '@tanstack/react-form';
 import { Crosshair } from 'lucide-react';
-import { useMemo } from 'react';
+import { type ComponentType, useMemo } from 'react';
 import { Box, Flex, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
 import Icon from '#/components/ui/Icon';
 import { Text } from '#/components/ui/Text';
+import { useBrowserApi } from '#/features/api/browserApi';
+import type { CurrentLocation } from '#/features/plan/hooks/currentLocation';
 import { useAutoFillCurrentLocation } from '#/features/plan/hooks/useAutoFillCurrentLocation';
-import { useCurrentLocation } from '#/features/plan/hooks/useCurrentLocation';
+import { useCurrentLocationRest } from '#/features/plan/hooks/useCurrentLocationRest';
 import type { PlanForm as PlanFormApi } from '#/features/plan/hooks/usePlanForm';
 import { useSyncPlanVehicleFieldsFromContext } from '#/features/plan/hooks/useSyncPlanVehicleFieldsFromContext';
 import { useLastPlanningError } from '#/features/plan/store';
@@ -17,9 +19,12 @@ import { css, cx } from '#/styled-system/css';
 import { chip } from '#/styled-system/recipes/chip';
 import { sectionHeader } from '#/styled-system/recipes/section-header';
 import ActivitySelector from './ActivitySelector';
-import { PlanAddressField } from './PlanAddressField';
+import {
+  PlanAddressField,
+  type PlanAddressFieldProps,
+} from './PlanAddressField';
 
-type PlanFormProps = {
+export type PlanFormProps = {
   context: PlanContextResponse<VehicleEnergyProfile | null>;
   form: PlanFormApi;
   disabled?: boolean;
@@ -84,7 +89,7 @@ type CurrentLocationActionState = {
 };
 
 function getCurrentLocationActionState(
-  currentLocation: ReturnType<typeof useCurrentLocation>,
+  currentLocation: CurrentLocation,
 ): CurrentLocationActionState {
   const canUseCurrentLocation = Boolean(currentLocation.address?.coordinate);
   const sourceLabel =
@@ -108,15 +113,25 @@ function getCurrentLocationActionState(
   };
 }
 
-export default function PlanForm({
+export default function PlanForm(props: PlanFormProps) {
+  const { userId } = useBrowserApi();
+  const currentLocation = useCurrentLocationRest(userId ?? 'anonymous');
+  return <PlanFormView {...props} currentLocation={currentLocation} />;
+}
+
+export function PlanFormView({
   context,
   form,
   disabled = false,
   onBack,
-}: PlanFormProps) {
+  currentLocation,
+  AddressField = PlanAddressField,
+}: PlanFormProps & {
+  currentLocation: CurrentLocation;
+  AddressField?: ComponentType<PlanAddressFieldProps>;
+}) {
   const lastPlanningError = useLastPlanningError();
   const values = useStore(form.store, (state) => state.values);
-  const currentLocation = useCurrentLocation();
 
   useSyncPlanVehicleFieldsFromContext(context, form);
   useAutoFillCurrentLocation(form, currentLocation);
@@ -179,7 +194,7 @@ export default function PlanForm({
                   useCurrentLocationLabel,
                 } = getCurrentLocationActionState(currentLocation);
                 return (
-                  <PlanAddressField
+                  <AddressField
                     label="START"
                     value={fromField.state.value.full}
                     kind="start"
@@ -230,7 +245,7 @@ export default function PlanForm({
 
         <form.Field name="to">
           {(field) => (
-            <PlanAddressField
+            <AddressField
               label="DESTINATION"
               value={field.state.value.full}
               kind="end"

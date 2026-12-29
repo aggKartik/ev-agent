@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f0a24" />
+    <meta
+      name="description"
+      content="ev/agent — route, charge, and wander with your electric vehicle."
+    />
+    <title>ev/agent</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          root.classList.remove('light');
+          root.classList.add('dark');
+          root.setAttribute('data-theme', 'dark');
+          root.style.colorScheme = 'dark';
+          window.localStorage.setItem('theme', 'dark');
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html,
+      body,
+      #root {
+        min-height: 100%;
+        background: #0f0a24;
+      }
+      .boot-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        min-height: 100vh;
+        background: #0f0a24;
+        color: #f5ead0;
+        font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      .boot-shell header {
+        padding: 24px 40px 14px;
+        letter-spacing: 0.02em;
+      }
+      .boot-shell p {
+        margin: 30vh 0 0;
+        text-align: center;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 12px;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-shell" class="boot-shell">
+      <header>ev/agent</header>
+      <p>Loading…</p>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/client/main.tsx"></script>
+  </body>
+</html>

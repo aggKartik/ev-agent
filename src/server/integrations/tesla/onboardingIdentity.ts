@@ -1,5 +1,6 @@
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import { decodeTeslaVin } from '#/server/integrations/tesla/vehicle/vin';
+import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 import type { CompleteOnboardingInput } from '#/shared/vehicles/contracts';
 
 /**
@@ -28,14 +29,7 @@ export function teslaPrefillVehicleFromFleetSummary(
   };
 }
 
-export type TeslaPrefillFromFleet = ReturnType<
-  typeof teslaPrefillVehicleFromFleetSummary
->;
-
-/** Fleet row plus VIN-decoded identity for onboarding / dashboard list UIs. */
-export type TeslaVehicleClientRow = TeslaVehicleSummary & {
-  onboardingIdentity: TeslaPrefillFromFleet;
-};
+export type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 export function fleetVehicleWithOnboardingIdentity(
   v: TeslaVehicleSummary,

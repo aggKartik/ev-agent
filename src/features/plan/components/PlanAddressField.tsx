@@ -2,19 +2,20 @@ import { Crosshair, Flag, MapPin } from 'lucide-react';
 import {
   type FocusEvent,
   type KeyboardEvent,
-  useCallback,
   useEffect,
   useId,
-  useRef,
   useState,
 } from 'react';
 import { Box } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
 import Icon from '#/components/ui/Icon';
 import Input from '#/components/ui/Input';
+import {
+  useAddressSuggestionsRest,
+  useRetrieveAddressRest,
+} from '#/features/plan/hooks/useAddressTransportRest';
 import type { Coordinate } from '#/lib/geoTypes';
-import { trpc } from '#/lib/trpc';
-import type { AddressSuggestion } from '#/server/capabilities/addresses/domain/types';
+import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';
 import { css, cx } from '#/styled-system/css';
 import { panel } from '#/styled-system/recipes/panel';
@@ -78,16 +79,6 @@ const dropdownPositionClass = css({
 
 const SUGGEST_DEBOUNCE_MS = 150;
 
-function generateSessionToken(): string {
-  if (
-    typeof globalThis !== 'undefined' &&
-    typeof globalThis.crypto?.randomUUID === 'function'
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-  return `s_${Math.random().toString(36).slice(2)}_${Date.now()}`;
-}
-
 export type PlanAddressFieldProps = {
   label: string;
   value: string;
@@ -136,32 +127,6 @@ function useDebouncedQuery(value: string): string {
   return debouncedQuery;
 }
 
-function useRetrieveAddress(onSelect: (address: PlanAddress) => void) {
-  const utils = trpc.useUtils();
-  const sessionTokenRef = useRef<string>(generateSessionToken());
-
-  const retrieveAndSelect = useCallback(
-    async (providerId: string) => {
-      const sessionToken = sessionTokenRef.current;
-      try {
-        const address = await utils.plan.retrieveAddress.fetch({
-          providerId,
-          sessionToken,
-        });
-        // Mapbox bills `retrieve` per session — rotate the token after the
-        // session closes so the next focus opens a new (free) suggest run.
-        sessionTokenRef.current = generateSessionToken();
-        if (address) onSelect(address);
-      } catch (err) {
-        console.error('plan.retrieveAddress failed', err);
-      }
-    },
-    [onSelect, utils.plan.retrieveAddress],
-  );
-
-  return { retrieveAndSelect, sessionTokenRef };
-}
-
 function resolveActiveIndex(
   suggestions: AddressSuggestion[],
   activeProviderId: string | undefined,
@@ -175,35 +140,27 @@ function resolveActiveIndex(
   return activeProviderIndex >= 0 ? activeProviderIndex : 0;
 }
 
-function useAddressSuggestions(args: {
+function suggestionStateFromQuery(args: {
   activeProviderId: string | undefined;
   debouncedQuery: string;
   focused: boolean;
   listboxId: string;
-  proximity: Coordinate | undefined;
-  sessionToken: string;
   value: string;
+  suggestQuery: {
+    data: AddressSuggestion[] | undefined;
+    isFetching: boolean;
+  };
 }): SuggestionState {
   const {
     activeProviderId,
     debouncedQuery,
     focused,
     listboxId,
-    proximity,
-    sessionToken,
     value,
+    suggestQuery,
   } = args;
   const rawQueryReady = value.trim().length >= 2;
-  const debouncedQueryReady = debouncedQuery.trim().length >= 2;
   const expanded = focused && rawQueryReady;
-  const suggestQuery = trpc.plan.suggestAddresses.useQuery(
-    { query: debouncedQuery, sessionToken, proximity },
-    {
-      enabled: expanded && debouncedQueryReady,
-      staleTime: 60_000,
-      placeholderData: (previousData) => previousData,
-    },
-  );
   const suggestions = expanded ? (suggestQuery.data ?? []) : [];
   const resolvedActiveIndex = resolveActiveIndex(suggestions, activeProviderId);
   const activeSuggestionId =
@@ -496,33 +453,64 @@ function SuggestionOption(props: {
   );
 }
 
-export function PlanAddressField({
+export function PlanAddressField(props: PlanAddressFieldProps) {
+  const retrieve = useRetrieveAddressRest(props.onSelect);
+  return (
+    <PlanAddressFieldView
+      {...props}
+      retrieveAndSelect={retrieve.retrieveAndSelect}
+      sessionToken={retrieve.sessionTokenRef.current}
+      useSuggest={useAddressSuggestionsRest}
+    />
+  );
+}
+
+export function PlanAddressFieldView({
   label,
   value,
   kind,
   proximity,
   action,
   onChange,
-  onSelect,
   onUseCar,
   useCarLoading = false,
   useCarDisabled = false,
   useCarLabel = 'Use car location',
-}: PlanAddressFieldProps) {
+  retrieveAndSelect,
+  sessionToken,
+  useSuggest,
+}: PlanAddressFieldProps & {
+  retrieveAndSelect: (providerId: string) => Promise<void>;
+  sessionToken: string;
+  useSuggest: (args: {
+    debouncedQuery: string;
+    enabled: boolean;
+    proximity: Coordinate | undefined;
+    sessionToken: string;
+  }) => {
+    data: AddressSuggestion[] | undefined;
+    isFetching: boolean;
+  };
+}) {
   const inputId = useId();
   const listboxId = `${inputId}-suggestions`;
   const [focused, setFocused] = useState(false);
   const [activeProviderId, setActiveProviderId] = useState<string>();
   const debouncedQuery = useDebouncedQuery(value);
-  const { retrieveAndSelect, sessionTokenRef } = useRetrieveAddress(onSelect);
-  const suggestionState = useAddressSuggestions({
+  const expanded = focused && value.trim().length >= 2;
+  const suggestQuery = useSuggest({
+    debouncedQuery,
+    enabled: expanded && debouncedQuery.trim().length >= 2,
+    proximity,
+    sessionToken,
+  });
+  const suggestionState = suggestionStateFromQuery({
     activeProviderId,
     debouncedQuery,
     focused,
     listboxId,
-    proximity,
-    sessionToken: sessionTokenRef.current,
     value,
+    suggestQuery,
   });
   const handlers = useFieldEventHandlers({
     expanded: suggestionState.expanded,
