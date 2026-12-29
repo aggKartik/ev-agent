@@ -3,7 +3,7 @@
  * selector and the agent prompt.
  *
  * Lives under `src/shared/plan/` so server modules don't have to import from
- * `src/features/`. CSS-token color strings are inert outside the browser, so
+ * `src/client/features/`. CSS-token color strings are inert outside the browser, so
  * keeping them on the catalog items is fine on the server too.
  *
  * The historical address fixtures (`MOCK_ADDRESSES`, `CAR_LOCATION`) were

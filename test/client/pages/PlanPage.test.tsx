@@ -2,8 +2,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { usePlanFlowStore } from '#/client/features/plan/store';
 import { PlanPage } from '#/client/pages/PlanPage';
-import { usePlanFlowStore } from '#/features/plan/store';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 import { makePlanResult } from '#test/support/testFactories';
@@ -23,15 +23,15 @@ vi.mock('@tanstack/react-router', () => ({
   },
 }));
 
-vi.mock('#/features/plan/components/PlanStage', () => ({
+vi.mock('#/client/features/plan/components/PlanStage', () => ({
   default: () => createElement('div', null, 'Plan stage'),
 }));
 
-vi.mock('#/features/plan/components/ItineraryStage', () => ({
+vi.mock('#/client/features/plan/components/ItineraryStage', () => ({
   default: () => createElement('div', null, 'Itinerary stage'),
 }));
 
-vi.mock('#/features/plan/components/ReadyPlanForm', () => ({
+vi.mock('#/client/features/plan/components/ReadyPlanForm', () => ({
   default: () => createElement('div', null, 'Plan stage'),
 }));
 

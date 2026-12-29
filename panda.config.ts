@@ -24,7 +24,7 @@ import {
   zIndex,
   blurs,
   breakpoints,
-} from "./src/styles/tokens";
+} from "./src/client/styles/tokens";
 import { 
   buttonRecipe, 
   iconRecipe, 
@@ -43,7 +43,7 @@ import {
   connectRecipe, 
   welcomeRecipe,
   dashboardRecipe
-} from "./src/styles/recipes";
+} from "./src/client/styles/recipes";
 
 export default defineConfig({
   preflight: true,

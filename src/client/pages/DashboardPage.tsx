@@ -1,6 +1,6 @@
 import { useAuth } from '@clerk/react';
-import DashboardScreen from '#/features/dashboard/components/DashboardScreen';
-import { useDashboardSummaryRest } from '#/features/dashboard/hooks/useDashboardSummaryRest';
+import DashboardScreen from '#/client/features/dashboard/components/DashboardScreen';
+import { useDashboardSummaryRest } from '#/client/features/dashboard/hooks/useDashboardSummaryRest';
 import CandidateHeader from '../CandidateHeader';
 
 export function DashboardPage() {

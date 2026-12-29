@@ -40,7 +40,7 @@
 - Formatting/linting is Biome (`biome.json`): 2-space indent, single quotes, import organization via Biome.
 - Path alias `#/` points to `src/*` (defined in `package.json` imports + `tsconfig.json` paths); `#/styled-system/*` maps to repo-root `styled-system/*` for Panda output.
 - Keep claims in docs aligned with executable config: CI runs on every PR via `.github/workflows/ci.yml` (npm ci + `npm run check` + `npm test`).
-- **Frontend features** — Product UI and logic for a vertical slice live under `src/features/<name>/` with `components/` (and optional colocated areas such as `map/` for plan), `hooks/` (effects and subscriptions), `types/` (schemas and shared TS types), and `utils/` (pure helpers and static data). Cross-cutting workflow state for a feature may stay at `src/features/<name>/store.ts` (Zustand). The Vite pages in `src/client/pages/` compose from `features/` and `src/components/` (`ui/`, `layout/`, `branding/`).
+- **Frontend features** — Product UI and logic for a vertical slice live under `src/client/features/<name>/` with `components/` (and optional colocated areas such as `map/` for plan), `hooks/` (effects and subscriptions), `types/` (schemas and shared TS types), and `utils/` (pure helpers and static data). Cross-cutting workflow state for a feature may stay at `src/client/features/<name>/store.ts` (Zustand). The Vite pages in `src/client/pages/` compose from `src/client/features/` and `src/client/components/` (`ui/`, `layout/`, `branding/`). Shared UI lives under `src/client/components/`.
 - **Backend** — Server code under `src/server/`: `common/` holds shared infrastructure (`config/`, `database/`, `http/`, `errors/`, `pipes/`, `logging/`); `modules/<domain>/` exposes Nest REST controllers; `capabilities/<area>/` holds capability code with **domain** logic (`domain/`, pure types) separated from **adapters** (`adapters/<vendor>/`) and orchestration (`orchestration/`, `tools/`, `prompts/`); `integrations/<vendor>/` is for third-party SDK-style clients; top-level `oauth/` is shared OAuth PKCE/state/cookie plumbing used by Nest handlers.
 
 ## Code quality & structure
@@ -54,14 +54,14 @@
 ## State Management & Hooks
 
 - Form values live in TanStack Form. Don't mirror them into another store; project from the form via `useStore(form.store, selector)` when other parts of the UI need to react.
-- Workflow / cross-component UI state lives in Zustand (e.g. `src/features/plan/store.ts`). Stores hold data + synchronous transitions only — no timers, no async, no derived `useEffect`.
-- Side effects (timers, mutations, subscriptions) live in single-purpose hooks under `src/features/<name>/hooks/` named for what they do (e.g. `usePlanSubmitRest`, `useOnboardingSubmitRest`). One hook = one effect.
+- Workflow / cross-component UI state lives in Zustand (e.g. `src/client/features/plan/store.ts`). Stores hold data + synchronous transitions only — no timers, no async, no derived `useEffect`.
+- Side effects (timers, mutations, subscriptions) live in single-purpose hooks under `src/client/features/<name>/hooks/` named for what they do (e.g. `usePlanSubmitRest`, `useOnboardingSubmitRest`). One hook = one effect.
 - Components read state via colocated Zustand selectors (e.g. `useStatus`, `useResult`) and dispatch actions. They don't receive a "flow blob" prop and don't own workflow state.
 - Every piece of state has exactly one writer. Don't sync two stores; project from one into the other.
 - See `.agents/skills/linear-state-management/SKILL.md` for the full pattern.
 
 ## Auth / Local Testing
-- Auth is handled by Clerk (`@clerk/react` in the Vite client, `@clerk/express` on Nest). Sign-in and sign-up pages live at `/sign-in` and `/sign-up` and offer Google SSO plus an email-code (OTP) fallback rendered by `src/features/auth/components/EmailCodeForm.tsx`.
+- Auth is handled by Clerk (`@clerk/react` in the Vite client, `@clerk/express` on Nest). Sign-in and sign-up pages live at `/sign-in` and `/sign-up` and offer Google SSO plus an email-code (OTP) fallback rendered by `src/client/features/auth/components/EmailCodeForm.tsx`.
 - For local development, running agents, and anything that shouldn't touch Google OAuth: use a Clerk **test email** (any address containing the `+clerk_test` subaddress, e.g. `devin+clerk_test@ev-agent.test`). On development Clerk instances, no email is sent and the verification code is always `424242`. See [Clerk's test emails docs](https://clerk.com/docs/guides/development/testing/test-emails-and-phones).
 - Set `VITE_TEST_USER_EMAIL` in `.env` (template in `.env.example`) to prefill the sign-in / sign-up form with the test address in dev. The prefill + hint only render when `import.meta.env.DEV` is true.
 - Email OTP must be enabled on the Clerk instance: Dashboard → User & authentication → Email → **Sign-in with email: Email verification code**. Dev instances have this pre-enabled by default; prod instances don't (and shouldn't use test emails anyway).

@@ -2,15 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const ROOTS = [
-  'src/features',
-  'src/client',
-  'src/shared',
-  'src/lib/http.ts',
-  'src/lib/api.ts',
-  'src/lib/ndjson.ts',
-  'src/lib/queryKeys.ts',
-];
+const ROOTS = ['src/client', 'src/shared'];
 
 const FORBIDDEN_SPECIFIERS = [
   '@clerk/tanstack-react-start',
@@ -92,7 +84,7 @@ function candidateGraph(entry: string): string[] {
 }
 
 describe('candidate browser boundary', () => {
-  it('keeps features, client, and shared modules off server internals', () => {
+  it('keeps client and shared modules off server internals', () => {
     const files: string[] = [];
     for (const root of ROOTS) walk(root, files);
     const offenders = files.filter((file) => {

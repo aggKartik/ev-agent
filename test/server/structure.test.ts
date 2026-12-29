@@ -4,19 +4,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const SERVER_ROOT = 'src/server';
-const BROWSER_ROOTS = [
-  'src/client',
-  'src/features',
-  'src/components',
-  'src/styles',
-];
-const BROWSER_LIB_FILES = [
-  'src/lib/api.ts',
-  'src/lib/http.ts',
-  'src/lib/ndjson.ts',
-  'src/lib/queryKeys.ts',
-  'src/lib/sessionToken.ts',
-];
+const BROWSER_ROOTS = ['src/client'];
 const WRITE_METHODS = [
   'insertInto',
   'updateTable',
@@ -109,7 +97,6 @@ function resolveLocalImport(
 
 function isBrowserFile(file: string): boolean {
   const normalized = posix(file);
-  if (BROWSER_LIB_FILES.includes(normalized)) return true;
   return BROWSER_ROOTS.some(
     (root) => normalized === root || normalized.startsWith(`${root}/`),
   );
@@ -208,10 +195,7 @@ function importsMatching(
 }
 
 function browserFiles(): string[] {
-  return [
-    ...BROWSER_ROOTS.flatMap((root) => sourceFiles(root)),
-    ...BROWSER_LIB_FILES,
-  ];
+  return BROWSER_ROOTS.flatMap((root) => sourceFiles(root));
 }
 
 function crossBoundaryOffenders(): string[] {

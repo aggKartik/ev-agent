@@ -1,9 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import { emptyOnboardingSearch } from '#/features/onboarding/utils/search';
-import { getMe, type Profile } from '#/lib/api';
-import { HttpError } from '#/lib/http';
-import { queryKeys } from '#/lib/queryKeys';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { getMe, type Profile } from '#/client/lib/api';
+import { HttpError } from '#/client/lib/http';
+import { queryKeys } from '#/client/lib/queryKeys';
 import { type ClerkSessionSnapshot, waitForClerkReady } from './clerkSession';
 
 export function isForceOnboarding(force: unknown): boolean {

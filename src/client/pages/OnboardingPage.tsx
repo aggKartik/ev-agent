@@ -1,13 +1,13 @@
 import { useAuth } from '@clerk/react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import OnboardingProfileGate from '#/features/onboarding/components/OnboardingProfileGate';
-import { useOnboardingFleetContextRest } from '#/features/onboarding/hooks/useOnboardingFleetContextRest';
-import { useOnboardingInitialState } from '#/features/onboarding/hooks/useOnboardingInitialState';
-import { useOnboardingSubmitRest } from '#/features/onboarding/hooks/useOnboardingSubmitRest';
-import { parseOnboardingSearch } from '#/features/onboarding/utils/search';
-import { getMe } from '#/lib/api';
-import { queryKeys } from '#/lib/queryKeys';
+import OnboardingProfileGate from '#/client/features/onboarding/components/OnboardingProfileGate';
+import { useOnboardingFleetContextRest } from '#/client/features/onboarding/hooks/useOnboardingFleetContextRest';
+import { useOnboardingInitialState } from '#/client/features/onboarding/hooks/useOnboardingInitialState';
+import { useOnboardingSubmitRest } from '#/client/features/onboarding/hooks/useOnboardingSubmitRest';
+import { parseOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { getMe } from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
 import CandidateHeader from '../CandidateHeader';
 
 function useCandidateFleet(selectedTeslaVehicleId: string) {
