@@ -10,6 +10,7 @@
     "paths": {
       "#/styled-system/*": ["./styled-system/*"],
       "#/*": ["./src/*"],
+      "#test/*": ["./test/*"],
       "@/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

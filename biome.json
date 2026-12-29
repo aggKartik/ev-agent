@@ -9,6 +9,7 @@
     "ignoreUnknown": false,
     "includes": [
       "**/src/**/*",
+      "**/test/**/*",
       "**/scripts/**/*.ts",
       "**/.vscode/**/*",
       "**/index.html",

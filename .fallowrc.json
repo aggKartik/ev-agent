@@ -5,7 +5,7 @@
     "src/client/main.tsx",
     "vite.config.ts",
     "src/server/platform/db/migrations/**/*.ts",
-    "src/test/setup.ts",
+    "test/support/setup.ts",
     "scripts/**/main.ts",
     "scripts/**/*.ts"
   ],
