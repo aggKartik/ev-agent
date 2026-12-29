@@ -1,5 +1,5 @@
 import EventEmitter, { on } from 'node:events';
-import { tracked } from '@trpc/server';
+import { type TrackedEnvelope, tracked } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
 import type { Database } from '#/server/platform/db/types';
@@ -130,26 +130,23 @@ async function executeClaimedRun({
   emit({ type: 'error', message });
 }
 
-export async function* planRunStream(
+export async function* claimedPlanRunEvents(
   db: Kysely<Database>,
   identity: RunIdentity,
+  request: PlanRequest,
   requestSignal?: AbortSignal,
-) {
-  if (requestSignal?.aborted) return;
+): AsyncGenerator<PlanStreamEvent> {
   const { runId } = identity;
-  const request = await claimPlanRun(db, identity).catch((error) => {
-    logPlan('claim', 'failed', { runId, error });
-    return null;
-  });
-  if (!request) {
-    logPlan('run', 'unclaimed', { runId });
-    yield tracked('1', {
+  if (requestSignal?.aborted) {
+    await finishPlanRun(db, identity, 'interrupted').catch((error) => {
+      logPlan('persist', 'failed', { error, runId });
+    });
+    yield {
       type: 'error',
       message: INTERRUPTED_MESSAGE,
-    } satisfies PlanStreamEvent);
+    } satisfies PlanStreamEvent;
     return;
   }
-
   const closing = new AbortController();
   const signal = requestSignal
     ? AbortSignal.any([requestSignal, closing.signal])
@@ -166,14 +163,44 @@ export async function* planRunStream(
     }),
   ).finally(() => events.emit('end'));
 
-  let id = 0;
   try {
     for await (const [event] of iterator) {
-      id += 1;
-      yield tracked(String(id), event as PlanStreamEvent);
+      yield event as PlanStreamEvent;
     }
   } finally {
     closing.abort();
     await done;
+  }
+}
+
+export async function* planRunStream(
+  db: Kysely<Database>,
+  identity: RunIdentity,
+  requestSignal?: AbortSignal,
+): AsyncGenerator<TrackedEnvelope<PlanStreamEvent>> {
+  if (requestSignal?.aborted) return;
+  const { runId } = identity;
+  const request = await claimPlanRun(db, identity).catch((error) => {
+    logPlan('claim', 'failed', { runId, error });
+    return null;
+  });
+  if (!request) {
+    logPlan('run', 'unclaimed', { runId });
+    yield tracked('1', {
+      type: 'error',
+      message: INTERRUPTED_MESSAGE,
+    } satisfies PlanStreamEvent);
+    return;
+  }
+
+  let id = 0;
+  for await (const event of claimedPlanRunEvents(
+    db,
+    identity,
+    request,
+    requestSignal,
+  )) {
+    id += 1;
+    yield tracked(String(id), event);
   }
 }

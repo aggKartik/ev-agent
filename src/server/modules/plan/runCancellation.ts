@@ -34,22 +34,36 @@ export async function stopWhenRunCanceled(
   }
 }
 
-export async function cancelPlanRun(
+export async function waitForPlanCancellation(
   db: Kysely<Database>,
   identity: RunIdentity,
   requestSignal?: AbortSignal,
+  current?: Awaited<ReturnType<typeof getPlanRunStatus>>,
 ) {
   const timeout = AbortSignal.timeout(CANCEL_RESPONSE_TIMEOUT_MS);
   const signal = requestSignal
     ? AbortSignal.any([timeout, requestSignal])
     : timeout;
-  let status = await requestPlanCancellation(db, identity);
+  let status = current ?? (await getPlanRunStatus(db, identity));
   while (status === 'canceling' && !signal.aborted) {
     await delay(CANCEL_RESPONSE_CHECK_MS, undefined, { signal }).catch(
       () => {},
     );
     if (!signal.aborted) status = await getPlanRunStatus(db, identity);
   }
+  return status;
+}
+
+export async function cancelPlanRun(
+  db: Kysely<Database>,
+  identity: RunIdentity,
+  requestSignal?: AbortSignal,
+) {
+  const requested = await requestPlanCancellation(db, identity);
+  const status =
+    requested === 'canceling'
+      ? await waitForPlanCancellation(db, identity, requestSignal, requested)
+      : requested;
   if (status === 'canceling') {
     throw new TRPCError({
       code: 'TIMEOUT',
