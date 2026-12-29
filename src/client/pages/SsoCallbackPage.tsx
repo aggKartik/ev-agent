@@ -1,5 +1,5 @@
 import { AuthenticateWithRedirectCallback } from '@clerk/react';
-import SsoCallbackView from '#/features/auth/components/SsoCallbackView';
+import SsoCallbackView from '#/client/features/auth/components/SsoCallbackView';
 import CandidateHeader from '../CandidateHeader';
 
 export function SsoCallbackPage() {

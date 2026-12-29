@@ -120,9 +120,7 @@ CI runs the checks and tests on every pull request and pushes to `main`. Fallow 
 
 ```text
 src/
-├── client/                 Vite SPA pages, router, and Clerk session sync
-├── features/               Product UI, forms, workflow state, and hooks
-├── components/             Shared UI, layout, and branding
+├── client/                 Vite SPA, features, shared UI, styles, and API client
 ├── server/
 │   ├── modules/            Nest REST controllers
 │   ├── capabilities/       Planning, EV routing, addresses, and vehicles

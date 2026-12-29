@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box, Grid, Stack } from 'styled-system/jsx';
-import { formatPlanMinutes } from '#/features/plan/utils/helpers';
+import { formatPlanMinutes } from '#/client/features/plan/utils/helpers';
 import type { PlanResult } from '#/shared/plan/contracts';
 import { css, cx } from '#/styled-system/css';
 import { panel } from '#/styled-system/recipes/panel';

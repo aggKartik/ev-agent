@@ -8,7 +8,7 @@ import {
   type OnboardingFormValues,
   type Step,
   steps,
-} from '#/features/onboarding/types/steps';
+} from '#/client/features/onboarding/types/steps';
 
 type Args = {
   currentStep: Step;

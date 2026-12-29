@@ -1,5 +1,5 @@
 import { Box } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
+import Button from '#/client/components/ui/Button';
 import { onboarding } from '#/styled-system/recipes';
 
 type Props = {

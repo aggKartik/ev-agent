@@ -1,6 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { type RefObject, useEffect } from 'react';
-import type { PlanMapMode } from '#/features/plan/store';
+import type { PlanMapMode } from '#/client/features/plan/store';
 
 const INVALIDATE_DELAY_MS = 240;
 

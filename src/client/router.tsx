@@ -4,8 +4,8 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { parseOnboardingSearch } from '#/features/onboarding/utils/search';
-import { parsePlanSearch } from '#/features/plan/utils/navigation';
+import { parseOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { parsePlanSearch } from '#/client/features/plan/utils/navigation';
 import { CandidatePending } from './CandidatePending';
 import { CandidateRoot } from './CandidateRoot';
 import { waitForClerkReady } from './clerkSession';

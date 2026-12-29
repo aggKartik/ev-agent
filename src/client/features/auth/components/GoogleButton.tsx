@@ -1,4 +1,4 @@
-import Button, { type ButtonProps } from '#/components/ui/Button';
+import Button, { type ButtonProps } from '#/client/components/ui/Button';
 
 function GoogleMark() {
   return (

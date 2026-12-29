@@ -1,5 +1,5 @@
 import { useStore } from '@tanstack/react-form';
-import type { PlanForm } from '#/features/plan/hooks/usePlanForm';
+import type { PlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import { planRequestSchema } from '#/shared/plan/contracts';
 

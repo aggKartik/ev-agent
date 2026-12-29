@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSendItineraryToTeslaRest } from '#/features/plan/hooks/useSendItineraryToTeslaRest';
+import { useSendItineraryToTeslaRest } from '#/client/features/plan/hooks/useSendItineraryToTeslaRest';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 

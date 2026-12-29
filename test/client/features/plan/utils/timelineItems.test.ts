@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStopTimelineItems } from '#/features/plan/utils/timelineItems';
+import { buildStopTimelineItems } from '#/client/features/plan/utils/timelineItems';
 import type { PlanStop } from '#/shared/plan/contracts';
 
 function makeStop(id: string, kind: PlanStop['kind']): PlanStop {

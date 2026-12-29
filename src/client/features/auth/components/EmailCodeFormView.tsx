@@ -1,10 +1,10 @@
 import { useForm, useStore } from '@tanstack/react-form';
 import { type RefObject, useEffect, useRef } from 'react';
 import { Box, Stack } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import Input from '#/components/ui/Input';
-import { Text } from '#/components/ui/Text';
-import type { UseEmailCodeAuthResult } from '#/features/auth/types/auth-flows';
+import Button from '#/client/components/ui/Button';
+import Input from '#/client/components/ui/Input';
+import { Text } from '#/client/components/ui/Text';
+import type { UseEmailCodeAuthResult } from '#/client/features/auth/types/auth-flows';
 import { css } from '#/styled-system/css';
 
 export type EmailCodeFormMode = 'sign-in' | 'sign-up';

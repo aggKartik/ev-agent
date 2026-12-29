@@ -1,6 +1,6 @@
 import { ark } from '@ark-ui/react/factory';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
-import Spinner from '#/components/ui/Spinner';
+import Spinner from '#/client/components/ui/Spinner';
 import { css, cx } from '#/styled-system/css';
 import { button } from '#/styled-system/recipes';
 

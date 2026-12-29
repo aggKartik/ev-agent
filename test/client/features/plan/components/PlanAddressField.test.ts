@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
 import { createElement, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BrowserApiProvider } from '#/features/api/browserApi';
-import { PlanAddressField } from '#/features/plan/components/PlanAddressField';
+import { BrowserApiProvider } from '#/client/features/api/browserApi';
+import { PlanAddressField } from '#/client/features/plan/components/PlanAddressField';
 import { assertListboxSurvivesDebouncedEdit } from '#test/support/planAddressFieldHarness';
 import {
   suggestionsForQuery,
@@ -14,7 +14,7 @@ const restMock = vi.hoisted(() => ({
   retrieveAndSelect: vi.fn(),
 }));
 
-vi.mock('#/features/plan/hooks/useAddressTransportRest', () => ({
+vi.mock('#/client/features/plan/hooks/useAddressTransportRest', () => ({
   useAddressSuggestionsRest: restMock.useSuggest,
   useRetrieveAddressRest: () => ({
     retrieveAndSelect: restMock.retrieveAndSelect,

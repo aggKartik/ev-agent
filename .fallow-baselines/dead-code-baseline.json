@@ -1,7 +1,9 @@
 {
   "unused_files": [],
   "unused_exports": [],
-  "unused_types": [],
+  "unused_types": [
+    "src/client/features/onboarding/components/ConnectStep.tsx:ProviderTile"
+  ],
   "private_type_leaks": [],
   "unused_dependencies": [],
   "unused_dev_dependencies": [],

@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import type { OnboardingFormValues } from '#/features/onboarding/types/steps';
+import type { OnboardingFormValues } from '#/client/features/onboarding/types/steps';
 
 /**
  * Onboarding wizard fields only — same pattern as {@link usePlanForm}.

@@ -1,7 +1,7 @@
 import {
   onboardingSubmitErrorMessage,
   onboardingSubmitGuard,
-} from '#/features/onboarding/hooks/onboardingSubmitGuard';
+} from '#/client/features/onboarding/hooks/onboardingSubmitGuard';
 
 export async function runOnboardingSubmit(args: {
   firstNameRaw: string;

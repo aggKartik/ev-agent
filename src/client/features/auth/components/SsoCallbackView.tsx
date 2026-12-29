@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Box, Stack } from 'styled-system/jsx';
-import Spinner from '#/components/ui/Spinner';
-import { Text } from '#/components/ui/Text';
-import AuthShell from '#/features/auth/components/AuthShell';
+import Spinner from '#/client/components/ui/Spinner';
+import { Text } from '#/client/components/ui/Text';
+import AuthShell from '#/client/features/auth/components/AuthShell';
 
 export default function SsoCallbackView({
   header,

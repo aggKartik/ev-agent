@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Box } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
+import Button from '#/client/components/ui/Button';
 import { css } from '#/styled-system/css';
 import type { SendItineraryToTeslaState } from '../hooks/itinerarySend';
 

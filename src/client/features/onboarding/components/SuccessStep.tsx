@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { Box, Stack } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import Icon from '#/components/ui/Icon';
-import { Text } from '#/components/ui/Text';
-import { OnboardingStepHeader } from '#/features/onboarding/components/StepHeader';
-import { VisualPanel } from '#/features/onboarding/components/VisualPanel';
+import Button from '#/client/components/ui/Button';
+import Icon from '#/client/components/ui/Icon';
+import { Text } from '#/client/components/ui/Text';
+import { OnboardingStepHeader } from '#/client/features/onboarding/components/StepHeader';
+import { VisualPanel } from '#/client/features/onboarding/components/VisualPanel';
 import { css } from '#/styled-system/css';
 import { step } from '#/styled-system/recipes/step';
 

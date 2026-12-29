@@ -11,8 +11,8 @@ import {
   Waves,
 } from 'lucide-react';
 import { Box, Grid } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import Icon from '#/components/ui/Icon';
+import Button from '#/client/components/ui/Button';
+import Icon from '#/client/components/ui/Icon';
 import type { PlanActivityId } from '#/shared/plan/constants';
 import type { PlanActivitySelection } from '#/shared/plan/contracts';
 import type { PlanActivityCatalogItem } from '#/shared/plan/data';

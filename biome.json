@@ -14,7 +14,7 @@
       "**/.vscode/**/*",
       "**/index.html",
       "**/vite.config.ts",
-      "!**/src/styles.css",
+      "!**/src/client/styles.css",
       "!**/dist",
       "!**/dist-client",
       "!**/coverage",

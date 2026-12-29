@@ -3,15 +3,15 @@ import {
   usePlanFlowStore,
   useStatus,
   useStreamingRunId,
-} from '#/features/plan/store';
-import { dispatchStreamEvent } from '#/features/plan/utils/dispatchStreamEvent';
+} from '#/client/features/plan/store';
+import { dispatchStreamEvent } from '#/client/features/plan/utils/dispatchStreamEvent';
 import {
   cancelPlanRunRequest,
   executePlanRun,
   getPlanRun,
   HttpError,
   reservePlanRun,
-} from '#/lib/api';
+} from '#/client/lib/api';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import { PLAN_CANCEL_FAILED_MESSAGE } from './planCancelMessage';
 import { usePlanSubmitControls } from './planSubmitControls';

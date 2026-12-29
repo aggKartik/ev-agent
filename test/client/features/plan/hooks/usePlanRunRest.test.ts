@@ -5,8 +5,8 @@ import {
   usePlanCancelRest,
   usePlanStreamSubscriptionRest,
   usePlanSubmitRest,
-} from '#/features/plan/hooks/usePlanRunRest';
-import { usePlanFlowStore } from '#/features/plan/store';
+} from '#/client/features/plan/hooks/usePlanRunRest';
+import { usePlanFlowStore } from '#/client/features/plan/store';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 import { jsonResponse } from '#test/support/queryHarness';
 import { makePlanResult } from '#test/support/testFactories';

@@ -1,7 +1,7 @@
 import { Box } from 'styled-system/jsx';
-import Input from '#/components/ui/Input';
-import { OnboardingStepHeader } from '#/features/onboarding/components/StepHeader';
-import { VisualPanel } from '#/features/onboarding/components/VisualPanel';
+import Input from '#/client/components/ui/Input';
+import { OnboardingStepHeader } from '#/client/features/onboarding/components/StepHeader';
+import { VisualPanel } from '#/client/features/onboarding/components/VisualPanel';
 import { step } from '#/styled-system/recipes/step';
 
 type NameStepProps = {

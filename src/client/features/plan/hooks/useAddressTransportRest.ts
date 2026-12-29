@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
-import { useBrowserApi } from '#/features/api/browserApi';
-import { lookupAddress, suggestAddresses } from '#/lib/api';
+import { useBrowserApi } from '#/client/features/api/browserApi';
+import { lookupAddress, suggestAddresses } from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
+import { generateSessionToken } from '#/client/lib/sessionToken';
 import type { Coordinate } from '#/lib/geoTypes';
-import { queryKeys } from '#/lib/queryKeys';
-import { generateSessionToken } from '#/lib/sessionToken';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';
 

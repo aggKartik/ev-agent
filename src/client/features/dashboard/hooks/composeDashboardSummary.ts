@@ -1,13 +1,13 @@
 import {
   deriveTeslaStatus,
   deriveVehiclesQuery,
-} from '#/features/dashboard/hooks/dashboardTeslaQueries';
-import type { DashboardSummary } from '#/features/dashboard/types/contracts';
+} from '#/client/features/dashboard/hooks/dashboardTeslaQueries';
+import type { DashboardSummary } from '#/client/features/dashboard/types/contracts';
 import {
   buildDashboardSummary,
   type ComposeTeslaInput,
   composeTeslaSummary,
-} from '#/features/dashboard/utils/helpers';
+} from '#/client/features/dashboard/utils/helpers';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
 

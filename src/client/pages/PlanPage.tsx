@@ -1,15 +1,15 @@
 import { useAuth } from '@clerk/react';
 import { useQuery } from '@tanstack/react-query';
-import ItineraryStage from '#/features/plan/components/ItineraryStage';
-import PlanPageShell from '#/features/plan/components/PlanPageShell';
-import ReadyPlanForm from '#/features/plan/components/ReadyPlanForm';
-import { usePersistVehicleOverridesRest } from '#/features/plan/hooks/usePersistVehicleOverridesRest';
+import ItineraryStage from '#/client/features/plan/components/ItineraryStage';
+import PlanPageShell from '#/client/features/plan/components/PlanPageShell';
+import ReadyPlanForm from '#/client/features/plan/components/ReadyPlanForm';
+import { usePersistVehicleOverridesRest } from '#/client/features/plan/hooks/usePersistVehicleOverridesRest';
 import {
   usePlanStreamSubscriptionRest,
   usePlanSubmitRest,
-} from '#/features/plan/hooks/usePlanRunRest';
-import { getPlanningContext } from '#/lib/api';
-import { queryKeys } from '#/lib/queryKeys';
+} from '#/client/features/plan/hooks/usePlanRunRest';
+import { getPlanningContext } from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import CandidateHeader from '../CandidateHeader';

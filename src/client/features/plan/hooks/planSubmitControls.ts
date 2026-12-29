@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { usePlanFlowStore, useStatus } from '#/features/plan/store';
+import { usePlanFlowStore, useStatus } from '#/client/features/plan/store';
 import type { PlanRequest } from '#/shared/plan/contracts';
 
 export function usePlanSubmitControls(

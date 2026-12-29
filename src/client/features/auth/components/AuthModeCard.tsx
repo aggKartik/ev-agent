@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import type { ComponentType, ReactNode } from 'react';
 import { Box, Stack } from 'styled-system/jsx';
-import { Text } from '#/components/ui/Text';
-import AuthShell from '#/features/auth/components/AuthShell';
-import GoogleButton from '#/features/auth/components/GoogleButton';
-import type { AuthFlowMode } from '#/features/auth/types/auth-flows';
+import { Text } from '#/client/components/ui/Text';
+import AuthShell from '#/client/features/auth/components/AuthShell';
+import GoogleButton from '#/client/features/auth/components/GoogleButton';
+import type { AuthFlowMode } from '#/client/features/auth/types/auth-flows';
 import { css } from '#/styled-system/css';
 import { step } from '#/styled-system/recipes/step';
 

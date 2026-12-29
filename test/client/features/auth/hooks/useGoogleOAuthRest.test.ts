@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useGoogleOAuthRest } from '#/features/auth/hooks/useGoogleOAuthRest';
+import { useGoogleOAuthRest } from '#/client/features/auth/hooks/useGoogleOAuthRest';
 
 const signIn = { sso: vi.fn() };
 const signUp = { sso: vi.fn() };

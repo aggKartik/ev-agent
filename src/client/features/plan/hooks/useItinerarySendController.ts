@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { itinerarySentMessage } from '#/features/plan/hooks/itinerarySend';
+import { itinerarySentMessage } from '#/client/features/plan/hooks/itinerarySend';
 import type { PlanResult } from '#/shared/plan/contracts';
 
 export function useItinerarySuccessState() {

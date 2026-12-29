@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
-import EVAgentLogo from '#/components/branding/EVAgentLogo';
+import EVAgentLogo from '#/client/components/branding/EVAgentLogo';
 import { css } from '#/styled-system/css';
 
 const headerClass = css({

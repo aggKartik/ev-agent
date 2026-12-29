@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
-import AppShell, { StageInner } from '#/components/layout/AppShell';
-import WelcomeStep from '#/features/onboarding/components/WelcomeStep';
-import { emptyOnboardingSearch } from '#/features/onboarding/utils/search';
+import AppShell, { StageInner } from '#/client/components/layout/AppShell';
+import WelcomeStep from '#/client/features/onboarding/components/WelcomeStep';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
 import CandidateHeader from '../CandidateHeader';
 
 export function WelcomePage() {

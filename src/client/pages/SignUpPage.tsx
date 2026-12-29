@@ -1,6 +1,6 @@
-import AuthModeCard from '#/features/auth/components/AuthModeCard';
-import EmailCodeForm from '#/features/auth/components/EmailCodeForm';
-import { useGoogleOAuthRest } from '#/features/auth/hooks/useGoogleOAuthRest';
+import AuthModeCard from '#/client/features/auth/components/AuthModeCard';
+import EmailCodeForm from '#/client/features/auth/components/EmailCodeForm';
+import { useGoogleOAuthRest } from '#/client/features/auth/hooks/useGoogleOAuthRest';
 import CandidateHeader from '../CandidateHeader';
 
 export function SignUpPage() {

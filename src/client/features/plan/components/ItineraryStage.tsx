@@ -1,17 +1,17 @@
 import { Box } from 'styled-system/jsx';
-import { useBrowserApi } from '#/features/api/browserApi';
-import ItineraryDrawer from '#/features/plan/components/ItineraryDrawer';
-import ItineraryTopBar from '#/features/plan/components/ItineraryTopBar';
-import RouteMap from '#/features/plan/components/RouteMap';
-import SendToTeslaCta from '#/features/plan/components/SendToTeslaCta';
-import { useSendItineraryToTeslaRest } from '#/features/plan/hooks/useSendItineraryToTeslaRest';
+import { useBrowserApi } from '#/client/features/api/browserApi';
+import ItineraryDrawer from '#/client/features/plan/components/ItineraryDrawer';
+import ItineraryTopBar from '#/client/features/plan/components/ItineraryTopBar';
+import RouteMap from '#/client/features/plan/components/RouteMap';
+import SendToTeslaCta from '#/client/features/plan/components/SendToTeslaCta';
+import { useSendItineraryToTeslaRest } from '#/client/features/plan/hooks/useSendItineraryToTeslaRest';
 import {
   useActiveRequest,
   useMapMode,
   usePlanFlowStore,
   useResult,
   useSelectedStopId,
-} from '#/features/plan/store';
+} from '#/client/features/plan/store';
 import { css } from '#/styled-system/css';
 
 const itineraryShellClass = css({

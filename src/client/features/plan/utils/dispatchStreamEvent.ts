@@ -1,4 +1,4 @@
-import { usePlanFlowStore } from '#/features/plan/store';
+import { usePlanFlowStore } from '#/client/features/plan/store';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 
 export function dispatchStreamEvent(event: PlanStreamEvent) {

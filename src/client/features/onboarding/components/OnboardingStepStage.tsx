@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
-import { StageInner } from '#/components/layout/AppShell';
+import { StageInner } from '#/client/components/layout/AppShell';
 import { onboarding } from '#/styled-system/recipes';
 
 type Props = {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { OnboardingForm } from '#/features/onboarding/hooks/useOnboardingForm';
+import type { OnboardingForm } from '#/client/features/onboarding/hooks/useOnboardingForm';
 
 type FleetListEntry = { id: string };
 

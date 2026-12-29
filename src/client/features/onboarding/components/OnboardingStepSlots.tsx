@@ -1,13 +1,13 @@
 import type { ComponentType } from 'react';
 import ConnectStep, {
   type ConnectStepProps,
-} from '#/features/onboarding/components/ConnectStep';
-import NameStep from '#/features/onboarding/components/NameStep';
-import OnboardingConnectNotice from '#/features/onboarding/components/OnboardingConnectNotice';
-import SuccessStep from '#/features/onboarding/components/SuccessStep';
-import type { OnboardingForm } from '#/features/onboarding/hooks/useOnboardingForm';
-import type { OnboardingWizardFleet } from '#/features/onboarding/types/fleet';
-import type { OnboardingFormValues } from '#/features/onboarding/types/steps';
+} from '#/client/features/onboarding/components/ConnectStep';
+import NameStep from '#/client/features/onboarding/components/NameStep';
+import OnboardingConnectNotice from '#/client/features/onboarding/components/OnboardingConnectNotice';
+import SuccessStep from '#/client/features/onboarding/components/SuccessStep';
+import type { OnboardingForm } from '#/client/features/onboarding/hooks/useOnboardingForm';
+import type { OnboardingWizardFleet } from '#/client/features/onboarding/types/fleet';
+import type { OnboardingFormValues } from '#/client/features/onboarding/types/steps';
 
 type WizardFleet = OnboardingWizardFleet;
 

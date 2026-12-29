@@ -1,9 +1,9 @@
 import { Box } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
+import Button from '#/client/components/ui/Button';
 import {
   cleanPlanAddress,
   formatPlanMinutes,
-} from '#/features/plan/utils/helpers';
+} from '#/client/features/plan/utils/helpers';
 import type { PlanResult } from '#/shared/plan/contracts';
 
 type MapTopBarClasses = {

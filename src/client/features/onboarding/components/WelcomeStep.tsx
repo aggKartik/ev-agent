@@ -1,6 +1,6 @@
 import { Box, Stack } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import { Text } from '#/components/ui/Text';
+import Button from '#/client/components/ui/Button';
+import { Text } from '#/client/components/ui/Text';
 import { css } from '#/styled-system/css';
 import { step } from '#/styled-system/recipes/step';
 import { welcome } from '#/styled-system/recipes/welcome';

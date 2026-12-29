@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, HttpError } from '#/lib/http';
+import { apiRequest, HttpError } from '#/client/lib/http';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 
 afterEach(() => {

@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { usePersistVehicleOverridesRest } from '#/features/plan/hooks/usePersistVehicleOverridesRest';
+import { usePersistVehicleOverridesRest } from '#/client/features/plan/hooks/usePersistVehicleOverridesRest';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 import { queryWrapper } from '#test/support/queryHarness';

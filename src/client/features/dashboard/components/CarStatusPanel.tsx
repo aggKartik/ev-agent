@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 import { Box } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import CarSilhouette from '#/features/dashboard/components/CarSilhouette';
-import CarStat from '#/features/dashboard/components/CarStat';
-import type { DashboardTeslaSummary } from '#/features/dashboard/types/contracts';
+import Button from '#/client/components/ui/Button';
+import CarSilhouette from '#/client/features/dashboard/components/CarSilhouette';
+import CarStat from '#/client/features/dashboard/components/CarStat';
+import type { DashboardTeslaSummary } from '#/client/features/dashboard/types/contracts';
 import { cx } from '#/styled-system/css';
 import { chip } from '#/styled-system/recipes/chip';
 import { dashboard } from '#/styled-system/recipes/dashboard';

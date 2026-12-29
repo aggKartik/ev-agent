@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
-import AppShell from '#/components/layout/AppShell';
-import OnboardingWizard from '#/features/onboarding/components/OnboardingWizard';
-import type { OnboardingWizardProps } from '#/features/onboarding/types/fleet';
+import AppShell from '#/client/components/layout/AppShell';
+import OnboardingWizard from '#/client/features/onboarding/components/OnboardingWizard';
+import type { OnboardingWizardProps } from '#/client/features/onboarding/types/fleet';
 import type {
   OnboardingFormValues,
   Step,
-} from '#/features/onboarding/types/steps';
-import type { OnboardingSearch } from '#/features/onboarding/utils/search';
+} from '#/client/features/onboarding/types/steps';
+import type { OnboardingSearch } from '#/client/features/onboarding/utils/search';
 import { onboarding } from '#/styled-system/recipes';
 
 function onboardingDefaultValues(

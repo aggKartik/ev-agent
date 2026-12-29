@@ -3,7 +3,7 @@ import {
   isStep,
   type OnboardingFormValues,
   type Step,
-} from '#/features/onboarding/types/steps';
+} from '#/client/features/onboarding/types/steps';
 
 const STORAGE_KEY = 'ev-agent:onboarding:v4';
 const STORAGE_KEY_V3 = 'ev-agent:onboarding:v3';

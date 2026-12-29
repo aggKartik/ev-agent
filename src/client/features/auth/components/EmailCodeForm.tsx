@@ -1,4 +1,4 @@
-import { useEmailCodeAuthRest } from '#/features/auth/hooks/useEmailCodeAuthRest';
+import { useEmailCodeAuthRest } from '#/client/features/auth/hooks/useEmailCodeAuthRest';
 import {
   type EmailCodeFormProps,
   EmailCodeFormView,

@@ -1,8 +1,8 @@
 import { Show, useClerk } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import AppHeaderView from '#/components/layout/AppHeaderView';
-import Button from '#/components/ui/Button';
-import { clearIdentityQueries } from '#/lib/queryKeys';
+import AppHeaderView from '#/client/components/layout/AppHeaderView';
+import Button from '#/client/components/ui/Button';
+import { clearIdentityQueries } from '#/client/lib/queryKeys';
 
 function SignOutControl() {
   const clerk = useClerk();

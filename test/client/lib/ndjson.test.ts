@@ -3,7 +3,7 @@ import {
   NdjsonParseError,
   readNdjsonLines,
   readPlanStreamEvents,
-} from '#/lib/ndjson';
+} from '#/client/lib/ndjson';
 import { makePlanResult } from '#test/support/testFactories';
 
 function streamFromChunks(chunks: Uint8Array[]): ReadableStream<Uint8Array> {

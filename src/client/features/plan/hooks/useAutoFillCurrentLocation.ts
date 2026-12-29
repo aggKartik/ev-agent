@@ -1,7 +1,7 @@
 import { useStore } from '@tanstack/react-form';
 import { useEffect } from 'react';
-import type { CurrentLocation } from '#/features/plan/hooks/currentLocation';
-import type { PlanForm } from '#/features/plan/hooks/usePlanForm';
+import type { CurrentLocation } from '#/client/features/plan/hooks/currentLocation';
+import type { PlanForm } from '#/client/features/plan/hooks/usePlanForm';
 
 /**
  * Keeps the START form field aligned with the resolved current location while

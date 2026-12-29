@@ -1,14 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { itinerarySendView } from '#/features/plan/hooks/itinerarySend';
+import { itinerarySendView } from '#/client/features/plan/hooks/itinerarySend';
 import {
   useItinerarySend,
   useItinerarySuccessState,
-} from '#/features/plan/hooks/useItinerarySendController';
+} from '#/client/features/plan/hooks/useItinerarySendController';
 import {
   getTeslaNavigationCapability,
   requestTeslaNavigation,
-} from '#/lib/api';
-import { queryKeys } from '#/lib/queryKeys';
+} from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
 import type { PlanResult } from '#/shared/plan/contracts';
 
 export function useSendItineraryToTeslaRest(

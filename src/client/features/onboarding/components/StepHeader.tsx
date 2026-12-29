@@ -1,5 +1,5 @@
 import { Box, Stack } from 'styled-system/jsx';
-import { Text } from '#/components/ui/Text';
+import { Text } from '#/client/components/ui/Text';
 import { step } from '#/styled-system/recipes/step';
 
 type StepHeaderProps = {

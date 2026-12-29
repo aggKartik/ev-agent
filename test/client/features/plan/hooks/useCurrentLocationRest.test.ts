@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useCurrentLocationRest } from '#/features/plan/hooks/useCurrentLocationRest';
+import { useCurrentLocationRest } from '#/client/features/plan/hooks/useCurrentLocationRest';
 import {
   expectDeniedLookup,
   expectDeviceLocation,

@@ -1,5 +1,5 @@
-import AppShell, { StageInner } from '#/components/layout/AppShell';
-import { Text } from '#/components/ui/Text';
+import AppShell, { StageInner } from '#/client/components/layout/AppShell';
+import { Text } from '#/client/components/ui/Text';
 import CandidateHeader from './CandidateHeader';
 
 export function CandidatePending() {

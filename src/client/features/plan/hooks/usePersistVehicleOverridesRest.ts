@@ -1,8 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { vehicleOverridePatch } from '#/features/plan/hooks/vehicleOverridePatch';
-import { patchVehicle } from '#/lib/api';
-import { invalidatePlanContext, invalidateVehicle } from '#/lib/queryKeys';
+import { vehicleOverridePatch } from '#/client/features/plan/hooks/vehicleOverridePatch';
+import { patchVehicle } from '#/client/lib/api';
+import {
+  invalidatePlanContext,
+  invalidateVehicle,
+} from '#/client/lib/queryKeys';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 

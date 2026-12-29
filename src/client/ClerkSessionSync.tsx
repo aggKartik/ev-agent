@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { clearIdentityQueries } from '#/lib/queryKeys';
+import { clearIdentityQueries } from '#/client/lib/queryKeys';
 import { setClerkSession } from './clerkSession';
 
 export function ClerkSessionSync() {

@@ -1,5 +1,5 @@
 import { Box } from 'styled-system/jsx';
-import { Text } from '#/components/ui/Text';
+import { Text } from '#/client/components/ui/Text';
 import { onboarding } from '#/styled-system/recipes';
 
 type Props = {

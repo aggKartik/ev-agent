@@ -3,7 +3,7 @@ import {
   providerLabel,
   selectedFleetRow,
   teslaConnectedDetail,
-} from '#/features/onboarding/hooks/fleetIdentity';
+} from '#/client/features/onboarding/hooks/fleetIdentity';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 export function composeOnboardingFleet(args: {

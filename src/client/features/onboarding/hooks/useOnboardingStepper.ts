@@ -3,7 +3,7 @@ import {
   getNextStep,
   getPreviousStep,
   type Step,
-} from '#/features/onboarding/types/steps';
+} from '#/client/features/onboarding/types/steps';
 
 export type Stepper = {
   currentStep: Step;

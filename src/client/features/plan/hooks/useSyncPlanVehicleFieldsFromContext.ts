@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { PlanForm } from '#/features/plan/hooks/usePlanForm';
+import type { PlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { startingSocPercentFromLiveBattery } from '#/shared/plan/vehicleStartingSoc';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';

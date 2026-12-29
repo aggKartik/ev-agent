@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react';
 import { useCallback } from 'react';
-import type { PlanFormProps } from '#/features/plan/components/PlanForm';
-import PlanStage from '#/features/plan/components/PlanStage';
-import { usePlanForm } from '#/features/plan/hooks/usePlanForm';
+import type { PlanFormProps } from '#/client/features/plan/components/PlanForm';
+import PlanStage from '#/client/features/plan/components/PlanStage';
+import { usePlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse, PlanRequest } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 

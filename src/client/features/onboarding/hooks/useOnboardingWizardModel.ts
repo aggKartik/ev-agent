@@ -1,21 +1,21 @@
 import { useStore } from '@tanstack/react-form';
 import { useCallback } from 'react';
-import { useKeyboardStepNavigation } from '#/features/onboarding/hooks/useKeyboardStepNavigation';
-import { useOAuthCallbackResult } from '#/features/onboarding/hooks/useOAuthCallbackResult';
-import { useOnboardingAutofillSingleTeslaVehicle } from '#/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle';
+import { useKeyboardStepNavigation } from '#/client/features/onboarding/hooks/useKeyboardStepNavigation';
+import { useOAuthCallbackResult } from '#/client/features/onboarding/hooks/useOAuthCallbackResult';
+import { useOnboardingAutofillSingleTeslaVehicle } from '#/client/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle';
 import {
   type OnboardingForm,
   useOnboardingForm,
-} from '#/features/onboarding/hooks/useOnboardingForm';
-import { useOnboardingPersist } from '#/features/onboarding/hooks/useOnboardingPersist';
-import { useOnboardingStepChrome } from '#/features/onboarding/hooks/useOnboardingStepChrome';
-import { useOnboardingStepper } from '#/features/onboarding/hooks/useOnboardingStepper';
+} from '#/client/features/onboarding/hooks/useOnboardingForm';
+import { useOnboardingPersist } from '#/client/features/onboarding/hooks/useOnboardingPersist';
+import { useOnboardingStepChrome } from '#/client/features/onboarding/hooks/useOnboardingStepChrome';
+import { useOnboardingStepper } from '#/client/features/onboarding/hooks/useOnboardingStepper';
 import type {
   OnboardingWizardFleet,
   OnboardingWizardProps,
-} from '#/features/onboarding/types/fleet';
-import { type Step, steps } from '#/features/onboarding/types/steps';
-import type { OnboardingSearch } from '#/features/onboarding/utils/search';
+} from '#/client/features/onboarding/types/fleet';
+import { type Step, steps } from '#/client/features/onboarding/types/steps';
+import type { OnboardingSearch } from '#/client/features/onboarding/utils/search';
 
 export function onboardingSessionLabel(stepIndex: number) {
   return `SESSION · ${String(stepIndex + 1).padStart(2, '0')}/${String(steps.length).padStart(2, '0')}`;

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type {
   AuthFlowMode,
   UseGoogleOAuthResult,
-} from '#/features/auth/types/auth-flows';
-import { googleOAuthSsoParams } from '#/features/auth/utils/google-oauth-sso';
+} from '#/client/features/auth/types/auth-flows';
+import { googleOAuthSsoParams } from '#/client/features/auth/utils/google-oauth-sso';
 
 type SsoResource = {
   sso: (

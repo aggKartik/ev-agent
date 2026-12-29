@@ -3,14 +3,14 @@ import type {
   DashboardTeslaSummary,
   DashboardTeslaVehicle,
   DashboardUtilityTile,
-} from '#/features/dashboard/types/contracts';
+} from '#/client/features/dashboard/types/contracts';
 import {
   DASHBOARD_ACTIVITY_FEED,
   DASHBOARD_FALLBACK_TESLA,
   DASHBOARD_QUICK_DESTINATIONS,
   DASHBOARD_RECENT_TRIPS,
   DASHBOARD_UTILITY_TILES,
-} from '#/features/dashboard/utils/data';
+} from '#/client/features/dashboard/utils/data';
 
 function getDashboardUtilities(
   tesla: DashboardTeslaSummary,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { usePlanFlowStore } from '#/features/plan/store';
+import { usePlanFlowStore } from '#/client/features/plan/store';
 import type {
   PlanRequest,
   PlanResult,

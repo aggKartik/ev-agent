@@ -1,7 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { composeOnboardingFleet } from '#/features/onboarding/hooks/composeOnboardingFleet';
-import { getConnection, getTeslaFleet, listOAuthProviders } from '#/lib/api';
-import { queryKeys } from '#/lib/queryKeys';
+import { composeOnboardingFleet } from '#/client/features/onboarding/hooks/composeOnboardingFleet';
+import {
+  getConnection,
+  getTeslaFleet,
+  listOAuthProviders,
+} from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 export function useOnboardingFleetContextRest(args: {

@@ -10,10 +10,10 @@ import {
 } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BrowserApiProvider } from '#/features/api/browserApi';
-import PlanForm from '#/features/plan/components/PlanForm';
-import type { CurrentLocation } from '#/features/plan/hooks/currentLocation';
-import { usePlanForm } from '#/features/plan/hooks/usePlanForm';
+import { BrowserApiProvider } from '#/client/features/api/browserApi';
+import PlanForm from '#/client/features/plan/components/PlanForm';
+import type { CurrentLocation } from '#/client/features/plan/hooks/currentLocation';
+import { usePlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { PLAN_ACTIVITY_CATALOG } from '#/shared/plan/data';
 
@@ -26,11 +26,11 @@ const currentLocationMock = vi.hoisted(() => ({
   } as CurrentLocation,
 }));
 
-vi.mock('#/features/plan/hooks/useCurrentLocationRest', () => ({
+vi.mock('#/client/features/plan/hooks/useCurrentLocationRest', () => ({
   useCurrentLocationRest: () => currentLocationMock.value,
 }));
 
-vi.mock('#/features/plan/hooks/useAddressTransportRest', () => ({
+vi.mock('#/client/features/plan/hooks/useAddressTransportRest', () => ({
   useAddressSuggestionsRest: () => ({ data: [], isFetching: false }),
   useRetrieveAddressRest: () => ({
     retrieveAndSelect: vi.fn(),

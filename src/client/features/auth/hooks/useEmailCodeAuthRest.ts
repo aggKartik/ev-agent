@@ -1,6 +1,6 @@
 import { useSignIn, useSignUp } from '@clerk/react';
 import { useRouter } from '@tanstack/react-router';
-import type { AuthFlowMode } from '#/features/auth/types/auth-flows';
+import type { AuthFlowMode } from '#/client/features/auth/types/auth-flows';
 import {
   type EmailSignInResource,
   type EmailSignUpResource,

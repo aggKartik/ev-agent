@@ -6,8 +6,8 @@ import {
   makeWaypointIcon,
   PLAN_COLORS,
   toLatLngs,
-} from '#/features/plan/map/icons';
-import { cleanPlanAddress } from '#/features/plan/utils/helpers';
+} from '#/client/features/plan/map/icons';
+import { cleanPlanAddress } from '#/client/features/plan/utils/helpers';
 import type {
   Coordinate,
   PlanRequest,

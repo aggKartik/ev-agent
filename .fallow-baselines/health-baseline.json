@@ -26,77 +26,77 @@
         "count": 2
       }
     },
-    "src/components/layout/AppShell.tsx": {
+    "src/client/components/layout/AppShell.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/components/ui/Button.tsx": {
-      "crap_moderate": {
-        "count": 3
-      }
-    },
-    "src/components/ui/Icon.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/features/auth/hooks/useEmailCodeAuth.ts": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/features/auth/hooks/useGoogleOAuth.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/features/dashboard/components/CarStatusPanel.tsx": {
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "src/features/dashboard/components/TripMiniMap.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/features/dashboard/hooks/useDashboardSummary.ts": {
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/features/dashboard/utils/helpers.ts": {
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/features/onboarding/components/ConnectStep.tsx": {
-      "crap_critical": {
-        "count": 1
-      },
+    "src/client/components/ui/Button.tsx": {
       "crap_moderate": {
         "count": 3
       }
     },
-    "src/features/onboarding/components/SuccessStep.tsx": {
+    "src/client/components/ui/Icon.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/onboarding/components/VisualPanel.tsx": {
+    "src/client/features/auth/hooks/useEmailCodeAuth.ts": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "src/client/features/auth/hooks/useGoogleOAuth.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "src/client/features/dashboard/components/CarStatusPanel.tsx": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "src/client/features/dashboard/components/TripMiniMap.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "src/client/features/dashboard/hooks/useDashboardSummary.ts": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "src/client/features/dashboard/utils/helpers.ts": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "src/client/features/onboarding/components/ConnectStep.tsx": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "src/client/features/onboarding/components/SuccessStep.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "src/client/features/onboarding/components/VisualPanel.tsx": {
       "crap_critical": {
         "count": 1
       },
@@ -107,62 +107,68 @@
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useKeyboardStepNavigation.ts": {
+    "src/client/features/onboarding/hooks/useKeyboardStepNavigation.ts": {
       "crap_high": {
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useOAuthCallbackResult.ts": {
+    "src/client/features/onboarding/hooks/useOAuthCallbackResult.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle.ts": {
+    "src/client/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle.ts": {
       "crap_high": {
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useOnboardingFleetContext.ts": {
+    "src/client/features/onboarding/hooks/useOnboardingFleetContext.ts": {
       "crap_critical": {
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useOnboardingStepChrome.ts": {
+    "src/client/features/onboarding/hooks/useOnboardingStepChrome.ts": {
       "crap_critical": {
         "count": 1
       }
     },
-    "src/features/onboarding/hooks/useOnboardingSubmit.ts": {
+    "src/client/features/onboarding/hooks/useOnboardingSubmit.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/onboarding/utils/search.ts": {
+    "src/client/features/onboarding/utils/search.ts": {
       "crap_high": {
         "count": 1
       }
     },
-    "src/features/onboarding/utils/vehicleSummary.ts": {
+    "src/client/features/onboarding/utils/vehicleSummary.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/components/PlanAddressField.tsx": {
+    "src/client/features/plan/components/PlanAddressField.tsx": {
       "crap_high": {
         "count": 2
       }
     },
-    "src/features/plan/components/PlanForm.tsx": {
+    "src/client/features/plan/components/PlanForm.tsx": {
       "crap_high": {
         "count": 1
       }
     },
-    "src/features/plan/components/PlanStage.tsx": {
+    "src/client/features/plan/components/PlanStage.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/components/RouteMap.tsx": {
+    "src/client/features/plan/components/RouteMap.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
       "crap_high": {
         "count": 1
       },
@@ -170,37 +176,37 @@
         "count": 1
       }
     },
-    "src/features/plan/components/StopTimeline.tsx": {
+    "src/client/features/plan/components/StopTimeline.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/hooks/useCurrentLocation.ts": {
+    "src/client/features/plan/hooks/useCurrentLocation.ts": {
       "crap_moderate": {
         "count": 2
       }
     },
-    "src/features/plan/hooks/useLeafletMap.ts": {
+    "src/client/features/plan/hooks/useLeafletMap.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/hooks/usePersistVehicleOverrides.ts": {
+    "src/client/features/plan/hooks/usePersistVehicleOverrides.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/hooks/usePlanForm.ts": {
+    "src/client/features/plan/hooks/usePlanForm.ts": {
       "crap_critical": {
         "count": 1
       }
     },
-    "src/features/plan/hooks/useRouteLayers.ts": {
+    "src/client/features/plan/hooks/useRouteLayers.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/features/plan/map/icons.ts": {
+    "src/client/features/plan/map/icons.ts": {
       "crap_moderate": {
         "count": 2
       }
@@ -347,6 +353,6 @@
   },
   "runtime_coverage_findings": [],
   "target_keys": [
-    "src/features/plan/utils/helpers.ts:high impact"
+    "src/client/features/plan/utils/helpers.ts:high impact"
   ]
 }

@@ -1,5 +1,5 @@
 import { Box, Center, Flex, Grid } from 'styled-system/jsx';
-import { Text } from '#/components/ui/Text';
+import { Text } from '#/client/components/ui/Text';
 import { css } from '#/styled-system/css';
 
 type VisualPanelData = {

@@ -1,4 +1,4 @@
-import type { ComposeTeslaInput } from '#/features/dashboard/utils/helpers';
+import type { ComposeTeslaInput } from '#/client/features/dashboard/utils/helpers';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 type StatusQuery = {

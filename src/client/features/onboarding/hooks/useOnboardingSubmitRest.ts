@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
-import { runOnboardingSubmit } from '#/features/onboarding/hooks/onboardingSubmitRun';
-import { clearPersisted } from '#/features/onboarding/utils/onboarding-storage';
-import { patchMe, putVehicleSelection } from '#/lib/api';
-import { invalidateOnboarding } from '#/lib/queryKeys';
+import { runOnboardingSubmit } from '#/client/features/onboarding/hooks/onboardingSubmitRun';
+import { clearPersisted } from '#/client/features/onboarding/utils/onboarding-storage';
+import { patchMe, putVehicleSelection } from '#/client/lib/api';
+import { invalidateOnboarding } from '#/client/lib/queryKeys';
 
 export function useOnboardingSubmitRest(userId: string) {
   const navigate = useNavigate();

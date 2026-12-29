@@ -1,10 +1,10 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import AppShell, { StageInner } from '#/components/layout/AppShell';
-import DashboardStage from '#/features/dashboard/components/DashboardStage';
-import type { DashboardSummary } from '#/features/dashboard/types/contracts';
-import { emptyOnboardingSearch } from '#/features/onboarding/utils/search';
-import { dashboardPlanSearch } from '#/features/plan/utils/navigation';
+import AppShell, { StageInner } from '#/client/components/layout/AppShell';
+import DashboardStage from '#/client/features/dashboard/components/DashboardStage';
+import type { DashboardSummary } from '#/client/features/dashboard/types/contracts';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { dashboardPlanSearch } from '#/client/features/plan/utils/navigation';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 
 export default function DashboardScreen({

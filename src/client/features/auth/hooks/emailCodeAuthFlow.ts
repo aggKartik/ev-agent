@@ -4,8 +4,8 @@ import type {
   AuthFlowMode,
   EmailCodeStage,
   UseEmailCodeAuthResult,
-} from '#/features/auth/types/auth-flows';
-import { emptyOnboardingSearch } from '#/features/onboarding/utils/search';
+} from '#/client/features/auth/types/auth-flows';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
 
 type ClerkIssue =
   | string

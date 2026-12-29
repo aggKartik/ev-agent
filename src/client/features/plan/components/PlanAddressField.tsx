@@ -7,13 +7,13 @@ import {
   useState,
 } from 'react';
 import { Box } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import Icon from '#/components/ui/Icon';
-import Input from '#/components/ui/Input';
+import Button from '#/client/components/ui/Button';
+import Icon from '#/client/components/ui/Icon';
+import Input from '#/client/components/ui/Input';
 import {
   useAddressSuggestionsRest,
   useRetrieveAddressRest,
-} from '#/features/plan/hooks/useAddressTransportRest';
+} from '#/client/features/plan/hooks/useAddressTransportRest';
 import type { Coordinate } from '#/lib/geoTypes';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';

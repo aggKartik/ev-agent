@@ -9,7 +9,7 @@ import {
   getVehicle,
   requestTeslaNavigation,
   reservePlanRun,
-} from '#/lib/api';
+} from '#/client/lib/api';
 import { p1Fixtures } from '#test/support/p1Fixtures';
 import { makePlanResult } from '#test/support/testFactories';
 

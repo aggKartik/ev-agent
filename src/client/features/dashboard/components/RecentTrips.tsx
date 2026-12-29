@@ -1,8 +1,8 @@
 import { Box, Grid } from 'styled-system/jsx';
-import Button from '#/components/ui/Button';
-import { Text } from '#/components/ui/Text';
-import TripCard from '#/features/dashboard/components/TripCard';
-import type { DashboardRecentTrip } from '#/features/dashboard/types/contracts';
+import Button from '#/client/components/ui/Button';
+import { Text } from '#/client/components/ui/Text';
+import TripCard from '#/client/features/dashboard/components/TripCard';
+import type { DashboardRecentTrip } from '#/client/features/dashboard/types/contracts';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 
 type RecentTripsProps = {

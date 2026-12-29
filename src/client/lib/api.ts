@@ -1,5 +1,5 @@
-import { apiRequest, HttpError, throwIfNotOk } from '#/lib/http';
-import { readPlanStreamEvents } from '#/lib/ndjson';
+import { apiRequest, HttpError, throwIfNotOk } from '#/client/lib/http';
+import { readPlanStreamEvents } from '#/client/lib/ndjson';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import {
   cancelRunSchema,

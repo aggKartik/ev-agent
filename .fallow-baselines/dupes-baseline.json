@@ -1,8 +1,8 @@
 {
   "clone_groups": [
-    "src/features/onboarding/components/ConnectStep.tsx:253-273|src/features/onboarding/components/NameStep.tsx:15-27|src/features/onboarding/components/SuccessStep.tsx:32-44",
-    "src/features/plan/hooks/usePlanSubmit.test.ts:6-24|src/features/plan/store.test.ts:23-41",
-    "src/features/plan/hooks/usePlanSubmit.test.ts:62-72|src/features/plan/store.test.ts:88-97",
+    "src/client/features/onboarding/components/ConnectStep.tsx:253-273|src/client/features/onboarding/components/NameStep.tsx:15-27|src/client/features/onboarding/components/SuccessStep.tsx:32-44",
+    "src/client/features/plan/hooks/usePlanSubmit.test.ts:6-24|src/client/features/plan/store.test.ts:23-41",
+    "src/client/features/plan/hooks/usePlanSubmit.test.ts:62-72|src/client/features/plan/store.test.ts:88-97",
     "src/routes/dashboard/route.tsx:1-22|src/routes/plan/route.tsx:1-22",
     "src/routes/sign-in/index.tsx:1-11|src/routes/sign-up/index.tsx:1-11",
     "src/routes/sign-in/index.tsx:11-86|src/routes/sign-up/index.tsx:11-87",

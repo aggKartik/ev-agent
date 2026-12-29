@@ -7,9 +7,9 @@ import {
   locationStillPending,
   toTeslaCoordinate,
   useDeviceCoordinate,
-} from '#/features/plan/hooks/currentLocation';
-import { getTeslaLocation, lookupAddress } from '#/lib/api';
-import { queryKeys } from '#/lib/queryKeys';
+} from '#/client/features/plan/hooks/currentLocation';
+import { getTeslaLocation, lookupAddress } from '#/client/lib/api';
+import { queryKeys } from '#/client/lib/queryKeys';
 
 export function useCurrentLocationRest(userId: string): CurrentLocation {
   const teslaCurrent = useQuery({

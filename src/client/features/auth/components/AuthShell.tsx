@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import AppShell, { StageInner } from '#/components/layout/AppShell';
+import AppShell, { StageInner } from '#/client/components/layout/AppShell';
 
 type AuthShellProps = {
   header: ReactNode;

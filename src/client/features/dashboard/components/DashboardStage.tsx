@@ -1,11 +1,11 @@
 import { Box, Grid, Stack } from 'styled-system/jsx';
-import AgentFeed from '#/features/dashboard/components/AgentFeed';
-import CarStatusPanel from '#/features/dashboard/components/CarStatusPanel';
-import Hero from '#/features/dashboard/components/Hero';
-import QuickDestinations from '#/features/dashboard/components/QuickDestinations';
-import RecentTrips from '#/features/dashboard/components/RecentTrips';
-import UtilityTiles from '#/features/dashboard/components/UtilityTiles';
-import type { DashboardSummary } from '#/features/dashboard/types/contracts';
+import AgentFeed from '#/client/features/dashboard/components/AgentFeed';
+import CarStatusPanel from '#/client/features/dashboard/components/CarStatusPanel';
+import Hero from '#/client/features/dashboard/components/Hero';
+import QuickDestinations from '#/client/features/dashboard/components/QuickDestinations';
+import RecentTrips from '#/client/features/dashboard/components/RecentTrips';
+import UtilityTiles from '#/client/features/dashboard/components/UtilityTiles';
+import type { DashboardSummary } from '#/client/features/dashboard/types/contracts';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 
 type DashboardStageProps = {

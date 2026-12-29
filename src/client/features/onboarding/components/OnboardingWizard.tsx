@@ -1,17 +1,17 @@
-import AppShell from '#/components/layout/AppShell';
-import OnboardingPinnedNav from '#/features/onboarding/components/OnboardingPinnedNav';
-import OnboardingProgressStrip from '#/features/onboarding/components/OnboardingProgressStrip';
+import AppShell from '#/client/components/layout/AppShell';
+import OnboardingPinnedNav from '#/client/features/onboarding/components/OnboardingPinnedNav';
+import OnboardingProgressStrip from '#/client/features/onboarding/components/OnboardingProgressStrip';
 import {
   ConnectStepSlot,
   NameStepSlot,
   SuccessStepSlot,
-} from '#/features/onboarding/components/OnboardingStepSlots';
-import OnboardingStepStage from '#/features/onboarding/components/OnboardingStepStage';
+} from '#/client/features/onboarding/components/OnboardingStepSlots';
+import OnboardingStepStage from '#/client/features/onboarding/components/OnboardingStepStage';
 import {
   onboardingSessionLabel,
   useOnboardingWizardModel,
-} from '#/features/onboarding/hooks/useOnboardingWizardModel';
-import type { OnboardingWizardProps } from '#/features/onboarding/types/fleet';
+} from '#/client/features/onboarding/hooks/useOnboardingWizardModel';
+import type { OnboardingWizardProps } from '#/client/features/onboarding/types/fleet';
 
 export default function OnboardingWizard(props: OnboardingWizardProps) {
   const model = useOnboardingWizardModel(props);

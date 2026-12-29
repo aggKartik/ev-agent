@@ -1,4 +1,4 @@
-import { onboardingVehicleSummary } from '#/features/onboarding/utils/vehicleSummary';
+import { onboardingVehicleSummary } from '#/client/features/onboarding/utils/vehicleSummary';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 function isCatalogIdentityReady(args: {

@@ -3,11 +3,11 @@ import type { ComponentType } from 'react';
 import { Grid, Stack } from 'styled-system/jsx';
 import PlanForm, {
   type PlanFormProps,
-} from '#/features/plan/components/PlanForm';
-import PlanningLog from '#/features/plan/components/PlanningLog';
-import RouteMap from '#/features/plan/components/RouteMap';
-import { useDraftRequest } from '#/features/plan/hooks/useDraftRequest';
-import type { PlanForm as PlanFormApi } from '#/features/plan/hooks/usePlanForm';
+} from '#/client/features/plan/components/PlanForm';
+import PlanningLog from '#/client/features/plan/components/PlanningLog';
+import RouteMap from '#/client/features/plan/components/RouteMap';
+import { useDraftRequest } from '#/client/features/plan/hooks/useDraftRequest';
+import type { PlanForm as PlanFormApi } from '#/client/features/plan/hooks/usePlanForm';
 import {
   useActiveRequest,
   useMapMode,
@@ -16,11 +16,11 @@ import {
   useSelectedStopId,
   useStatus,
   useStreamedStops,
-} from '#/features/plan/store';
+} from '#/client/features/plan/store';
 import {
   navigateBackToDashboard,
   parsePlanSearch,
-} from '#/features/plan/utils/navigation';
+} from '#/client/features/plan/utils/navigation';
 import type { PlanContextResponse, PlanRequest } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import { css } from '#/styled-system/css';
