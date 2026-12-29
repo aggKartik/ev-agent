@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
+import type { Driver } from '#/server/common/http/driver';
 import { PlanRunsModule } from '#/server/modules/plan/plan-runs.module';
 import { claimedPlanRunEvents } from '#/server/modules/plan/planRunStream';
 import { waitForPlanCancellation } from '#/server/modules/plan/runCancellation';
@@ -10,7 +11,6 @@ import {
   requestPlanCancellation,
   reservePlanRun,
 } from '#/server/modules/plan/runStore';
-import type { Driver } from '#/server/platform/http/driver';
 import {
   listenGuardedNestApp,
   registerNestHttpServer,

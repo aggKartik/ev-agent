@@ -4,7 +4,7 @@ import {
   PRIVATE_NO_STORE,
   shouldSendPrivateNoStore,
   withPrivateNoStore,
-} from '#/lib/privateCache';
+} from '#/server/common/http/privateCache';
 
 describe('private cache headers', () => {
   it('leaves fingerprinted assets and the Tesla public key cacheable', () => {

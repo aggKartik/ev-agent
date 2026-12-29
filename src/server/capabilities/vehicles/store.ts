@@ -1,6 +1,6 @@
 import type { Kysely, Transaction } from 'kysely';
 import { sql } from 'kysely';
-import type { Database } from '#/server/platform/db/types';
+import type { Database } from '#/server/common/database/types';
 import {
   PLAN_DEFAULT_POST_CHARGE_SOC_PERCENT,
   PLAN_DEFAULT_TARGET_ARRIVAL_SOC_PERCENT,

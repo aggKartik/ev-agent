@@ -12,18 +12,18 @@ import {
   it,
   vi,
 } from 'vitest';
-import { env } from '#/lib/env';
 import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
 import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
+import { env } from '#/server/common/config/env';
+import { createDb } from '#/server/common/database/createDb';
+import { up as createUsers } from '#/server/common/database/migrations/001_initial_tables';
+import { up as addClerkIds } from '#/server/common/database/migrations/003_users_clerk_id';
+import { up as createPlanRuns } from '#/server/common/database/migrations/006_plan_runs';
+import type { Database } from '#/server/common/database/types';
+import { configureHttp } from '#/server/common/http/configure';
+import type { Driver, DriverRequest } from '#/server/common/http/driver';
 import { PlanRunsModule } from '#/server/modules/plan/plan-runs.module';
 import { claimPlanRun, reservePlanRun } from '#/server/modules/plan/runStore';
-import { createDb } from '#/server/platform/db/createDb';
-import { up as createUsers } from '#/server/platform/db/migrations/001_initial_tables';
-import { up as addClerkIds } from '#/server/platform/db/migrations/003_users_clerk_id';
-import { up as createPlanRuns } from '#/server/platform/db/migrations/006_plan_runs';
-import type { Database } from '#/server/platform/db/types';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
 import { planRunSchema } from '#/shared/http/contracts';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#test/support/testFactories';

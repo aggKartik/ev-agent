@@ -1,7 +1,7 @@
 /**
  * Vitest global setup: ensure required env vars exist before any module under
- * test imports `#/lib/env`. Real values are not needed — the schema only
- * checks shape — so we use harmless test-only stubs.
+ * test imports `#/server/common/config/env`. Real values are not needed — the
+ * schema only checks shape — so we use harmless test-only stubs.
  *
  * Do NOT add real secrets here.
  */

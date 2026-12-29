@@ -1,10 +1,10 @@
 import type { Selectable } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OAuthAccountTable } from '#/server/common/database/types';
 import { decryptToken, encryptToken } from '#/server/oauth/crypto';
 import { NotLinkedError } from '#/server/oauth/errors';
 import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
 import type { OAuthProvider, TokenSet } from '#/server/oauth/types';
-import type { OAuthAccountTable } from '#/server/platform/db/types';
 
 const TEST_KEY = Buffer.alloc(32, 7).toString('base64');
 

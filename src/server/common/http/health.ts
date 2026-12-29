@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
-import { PRIVATE_NO_STORE } from '#/lib/privateCache';
-import { db } from '#/server/platform/db';
+import { db } from '#/server/common/database';
+import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
 
 /** Render HTTP health checks fail if the handler takes longer than 5 seconds. */
 const HEALTH_TIMEOUT_MS = 4_000;

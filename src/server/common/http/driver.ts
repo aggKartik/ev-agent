@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import type { db } from '../db';
+import type { db } from '../database';
 
 export interface Driver {
   userId: number;

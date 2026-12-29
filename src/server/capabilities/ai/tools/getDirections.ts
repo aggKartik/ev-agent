@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { tracePlanStage } from '#/server/platform/planLog';
+import { tracePlanStage } from '#/server/common/logging/planLog';
 import { fetchMapboxJson, requireMapboxToken } from './mapboxHttp';
 import { emitPlanToolProgress, type PlanToolDeps } from './toolProgress';
 

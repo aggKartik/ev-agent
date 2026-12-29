@@ -1,6 +1,6 @@
 import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
+import type { Driver } from '#/server/common/http/driver';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
-import type { Driver } from '#/server/platform/http/driver';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
 
 /** Narrow Driver identity used to load Fleet telemetry for planning context. */

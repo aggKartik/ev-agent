@@ -1,4 +1,5 @@
 import type { Kysely } from 'kysely';
+import type { Database } from '#/server/common/database/types';
 import {
   getCachedEntry,
   invalidate,
@@ -8,7 +9,6 @@ import { loadTeslaFleetVehiclesForInternalUser } from '#/server/integrations/tes
 import type { TeslaVehicleClientRow } from '#/server/integrations/tesla/onboardingIdentity';
 import { fleetVehicleWithOnboardingIdentity } from '#/server/integrations/tesla/onboardingIdentity';
 import { NotLinkedError, OAuthError } from '#/server/oauth/errors';
-import type { Database } from '#/server/platform/db/types';
 import { TeslaAccessError } from './accessError';
 
 /** Narrow Driver input for Fleet reads. Child C can consume this without tRPC. */

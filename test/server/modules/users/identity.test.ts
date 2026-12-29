@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import type { RequestHandler } from 'express';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { hasVehicle } from '#/server/capabilities/vehicles/store';
+import { db } from '#/server/common/database';
+import { configureHttp } from '#/server/common/http/configure';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
 import { authorizedParties } from '#/server/modules/users/authorizedParties';
 import { IdentityModule } from '#/server/modules/users/identity.module';
@@ -13,8 +15,6 @@ import {
   getLinkedStatus,
   upsertLinkedAccount,
 } from '#/server/oauth/store';
-import { db } from '#/server/platform/db';
-import { configureHttp } from '#/server/platform/http/configure';
 import { getOrLinkUserByClerkId } from '#/server/users';
 
 const clerk = vi.hoisted(() => ({
@@ -33,9 +33,10 @@ vi.mock('@clerk/express', () => ({
   ),
   getAuth: clerk.session,
 }));
-vi.mock('#/server/platform/db', () => ({ db: {} }));
-vi.mock('#/lib/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('#/lib/env')>();
+vi.mock('#/server/common/database', () => ({ db: {} }));
+vi.mock('#/server/common/config/env', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('#/server/common/config/env')>();
   return {
     ...actual,
     env: {

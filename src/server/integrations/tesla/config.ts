@@ -1,4 +1,4 @@
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 
 /**
  * Tesla-specific env + regional configuration. The only module that reads

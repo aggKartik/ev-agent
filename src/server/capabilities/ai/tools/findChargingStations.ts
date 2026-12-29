@@ -1,7 +1,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { env } from '#/lib/env';
-import { tracePlanStage } from '#/server/platform/planLog';
+import { env } from '#/server/common/config/env';
+import { tracePlanStage } from '#/server/common/logging/planLog';
 import { emitPlanToolProgress, type PlanToolDeps } from './toolProgress';
 
 type OcmConnection = {

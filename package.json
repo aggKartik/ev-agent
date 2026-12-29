@@ -20,8 +20,8 @@
     "start": "node --env-file-if-exists=.env dist/server/main.js",
     "db:start": "docker compose -f docker-compose.dev.yml up -d",
     "db:stop": "docker compose -f docker-compose.dev.yml down",
-    "db:migrate": "node --import tsx --env-file-if-exists=.env src/server/platform/db/migrate.ts",
-    "db:migrate:reset": "node --import tsx --env-file-if-exists=.env src/server/platform/db/migrate-rollback-all.ts",
+    "db:migrate": "node --import tsx --env-file-if-exists=.env src/server/common/database/migrate.ts",
+    "db:migrate:reset": "node --import tsx --env-file-if-exists=.env src/server/common/database/migrate-rollback-all.ts",
     "smoke:tools": "node --import tsx --env-file-if-exists=.env scripts/smoke/plan-tools/main.ts",
     "tesla:register-partner": "node --import tsx --env-file-if-exists=.env scripts/tesla/register-partner.ts",
     "typecheck": "tsc --noEmit",
@@ -33,7 +33,7 @@
     "lint:complexity:save-baselines": "npm run test:coverage && npx fallow health --coverage coverage/coverage-final.json --save-baseline .fallow-baselines/health-baseline.json && npx fallow dead-code --save-baseline .fallow-baselines/dead-code-baseline.json && npx fallow dupes --save-baseline .fallow-baselines/dupes-baseline.json",
     "check": "npm run typecheck && biome check && npm run lint:complexity",
     "build:api": "nest build && tsc-alias -p tsconfig.build.json --resolve-full-paths",
-    "db:migrate:node": "node --env-file-if-exists=.env dist/server/platform/db/migrate.js"
+    "db:migrate:node": "node --env-file-if-exists=.env dist/server/common/database/migrate.js"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.156",

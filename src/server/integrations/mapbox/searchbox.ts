@@ -1,4 +1,4 @@
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 
 /**
  * Thin client for Mapbox Search Box API. The Search Box API is a two-call

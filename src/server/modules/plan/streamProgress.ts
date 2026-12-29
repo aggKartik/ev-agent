@@ -1,7 +1,7 @@
 import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
 import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
 import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
-import { logPlan, tracePlanStage } from '#/server/platform/planLog';
+import { logPlan, tracePlanStage } from '#/server/common/logging/planLog';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { ProgressEmitter } from './streamProgressEvents';
 

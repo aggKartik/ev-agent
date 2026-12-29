@@ -65,7 +65,7 @@ export default defineConfig(({ mode }) => {
           'test/support/planAddressFieldSetup.ts',
           'test/support/testFactories.ts',
         ],
-        exclude: ['src/server/platform/db/migrations/**'],
+        exclude: ['src/server/common/database/migrations/**'],
       },
     },
   };

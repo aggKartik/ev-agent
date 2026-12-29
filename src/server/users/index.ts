@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import type { Database } from '#/server/platform/db/types';
+import type { Database } from '#/server/common/database/types';
 
 /**
  * The user directory owns Clerk linking for internal user rows.

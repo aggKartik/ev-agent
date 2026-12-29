@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envSchema, isBuildPhase, loadEnv } from '#/lib/env';
+import { envSchema, isBuildPhase, loadEnv } from '#/server/common/config/env';
 
 const baseEnv = {
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/ev_agent', // pragma: allowlist secret

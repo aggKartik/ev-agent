@@ -1,6 +1,6 @@
 import { NoObjectGeneratedError, Output, stepCountIs, streamText } from 'ai';
 import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
-import { logPlan, tracePlanStage } from '#/server/platform/planLog';
+import { logPlan, tracePlanStage } from '#/server/common/logging/planLog';
 import {
   mergePlanResultFromAgentOutput,
   type PlanAgentModelResult,

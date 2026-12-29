@@ -1,5 +1,5 @@
-import { PRIVATE_NO_STORE } from '#/lib/privateCache';
-import type { Driver } from '#/server/platform/http/driver';
+import type { Driver } from '#/server/common/http/driver';
+import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
 import { beginAuthorization, completeAuthorization } from './client';
 import {
   callbackErrorReason,

@@ -1,9 +1,9 @@
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Database } from '#/server/common/database/types';
 import type { TeslaAccessError } from '#/server/modules/tesla/accessError';
 import { sendItineraryToTesla } from '#/server/modules/tesla/sendItinerary/service';
 import { OAuthError } from '#/server/oauth/errors';
-import type { Database } from '#/server/platform/db/types';
 import { makePlanResult } from '#test/support/testFactories';
 
 const mocks = vi.hoisted(() => ({

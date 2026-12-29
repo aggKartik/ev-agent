@@ -1,4 +1,4 @@
-import { ApiError } from '#/server/platform/http/problem';
+import { ApiError } from '#/server/common/errors/problem';
 import type { TeslaAccessCode, TeslaAccessError } from './accessError';
 
 const HTTP_STATUS: Record<TeslaAccessCode, number> = {

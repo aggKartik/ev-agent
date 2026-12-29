@@ -1,8 +1,8 @@
 import type { INestApplication, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { afterAll, beforeAll } from 'vitest';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
+import { configureHttp } from '#/server/common/http/configure';
+import type { Driver, DriverRequest } from '#/server/common/http/driver';
 
 export function createNestHttpTestDriver(): Driver {
   return {

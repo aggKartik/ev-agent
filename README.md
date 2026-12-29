@@ -128,7 +128,7 @@ src/
 │   ├── capabilities/       Planning, EV routing, addresses, and vehicles
 │   ├── integrations/       Vendor clients, including Tesla Fleet
 │   ├── oauth/              Shared OAuth and token storage
-│   └── platform/           Database, HTTP wiring, and Nest host
+│   └── common/             Config, database, HTTP, errors, pipes, logging
 └── shared/                 Request/result schemas and pure helpers
 ```
 

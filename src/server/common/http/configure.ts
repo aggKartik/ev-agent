@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { json, type NextFunction, type Request, type Response } from 'express';
-import { browserSecurityHeaders } from '../browserSecurity';
+import { problemFilter } from '../errors/problem';
+import { browserSecurityHeaders } from './browserSecurity';
 import { registerMethods } from './methods';
-import { problemFilter } from './problem';
 
 export function configureHttp(app: INestApplication) {
   app.use((req: Request, res: Response, next: NextFunction) => {

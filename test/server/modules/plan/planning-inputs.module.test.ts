@@ -6,12 +6,12 @@ import {
 } from '#/server/capabilities/addresses/adapters/mapbox/retrieve';
 import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapters/mapbox/suggest';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
+import type { Driver } from '#/server/common/http/driver';
 import {
   PLANNING_FLEET_READER,
   type PlanningFleetReader,
 } from '#/server/modules/plan/liveBatteryForContext';
 import { PlanningInputsModule } from '#/server/modules/plan/planning-inputs.module';
-import type { Driver } from '#/server/platform/http/driver';
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
 import {
   listenGuardedNestApp,

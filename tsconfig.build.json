@@ -8,6 +8,6 @@
     "types": ["node"],
     "sourceMap": true
   },
-  "include": ["src/server/main.ts", "src/server/platform/db/migrate*.ts", "src/server/platform/db/migrations/**/*.ts"],
+  "include": ["src/server/main.ts", "src/server/common/database/migrate*.ts", "src/server/common/database/migrations/**/*.ts"],
   "exclude": ["**/*.test.ts", "test"]
 }

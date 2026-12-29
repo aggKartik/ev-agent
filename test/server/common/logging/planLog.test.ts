@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { tracePlanStage, withPlanRun } from '#/server/platform/planLog';
+import { tracePlanStage, withPlanRun } from '#/server/common/logging/planLog';
 
 afterEach(() => {
   vi.restoreAllMocks();

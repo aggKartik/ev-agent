@@ -29,7 +29,7 @@
 - Local Postgres is managed with `docker-compose.dev.yml` via `npm run db:start` / `npm run db:stop`.
 - Required env var for DB work: `DATABASE_URL` (see `.env.example`).
 - Run migrations with `npm run db:migrate`; full rollback helper: `npm run db:migrate:reset`.
-- Kysely DB singleton is created in `src/server/platform/db/index.ts`.
+- Kysely DB singleton is created in `src/server/common/database/index.ts`.
 
 ## Trip planner APIs
 - `TOMTOM_API_KEY`: TomTom Long Distance EV Routing prefetch (`computeEvRoute` → `src/server/capabilities/evRouting/adapters/tomtom/longDistanceEv.ts`) supplies corridor geometry + charger-hint anchors for the plan agent.
@@ -41,7 +41,7 @@
 - Path alias `#/` points to `src/*` (defined in `package.json` imports + `tsconfig.json` paths); `#/styled-system/*` maps to repo-root `styled-system/*` for Panda output.
 - Keep claims in docs aligned with executable config: CI runs on every PR via `.github/workflows/ci.yml` (npm ci + `npm run check` + `npm test`).
 - **Frontend features** — Product UI and logic for a vertical slice live under `src/features/<name>/` with `components/` (and optional colocated areas such as `map/` for plan), `hooks/` (effects and subscriptions), `types/` (schemas and shared TS types), and `utils/` (pure helpers and static data). Cross-cutting workflow state for a feature may stay at `src/features/<name>/store.ts` (Zustand). The Vite pages in `src/client/pages/` compose from `features/` and `src/components/` (`ui/`, `layout/`, `branding/`).
-- **Backend** — Server code under `src/server/`: `platform/` holds shared infrastructure (DB in `platform/db/`, HTTP in `platform/http/`); `modules/<domain>/` exposes Nest REST controllers; `capabilities/<area>/` holds capability code with **domain** logic (`domain/`, pure types) separated from **adapters** (`adapters/<vendor>/`) and orchestration (`orchestration/`, `tools/`, `prompts/`); `integrations/<vendor>/` is for third-party SDK-style clients; top-level `oauth/` is shared OAuth PKCE/state/cookie plumbing used by Nest handlers.
+- **Backend** — Server code under `src/server/`: `common/` holds shared infrastructure (`config/`, `database/`, `http/`, `errors/`, `pipes/`, `logging/`); `modules/<domain>/` exposes Nest REST controllers; `capabilities/<area>/` holds capability code with **domain** logic (`domain/`, pure types) separated from **adapters** (`adapters/<vendor>/`) and orchestration (`orchestration/`, `tools/`, `prompts/`); `integrations/<vendor>/` is for third-party SDK-style clients; top-level `oauth/` is shared OAuth PKCE/state/cookie plumbing used by Nest handlers.
 
 ## Code quality & structure
 

@@ -1,4 +1,5 @@
 import type { Kysely } from 'kysely';
+import type { Database } from '#/server/common/database/types';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
 import { teslaRegion } from '#/server/integrations/tesla/config';
 import {
@@ -12,7 +13,6 @@ import {
 } from '#/server/integrations/tesla/fleet/fleet-api';
 import { NotLinkedError } from '#/server/oauth/errors';
 import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
-import type { Database } from '#/server/platform/db/types';
 
 /**
  * Loads the linked Driver's Fleet vehicle list using the OAuth access token,

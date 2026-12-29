@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PRIVATE_NO_STORE } from '#/lib/privateCache';
-import { healthResponse } from '#/server/platform/health';
+import { healthResponse } from '#/server/common/http/health';
+import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
 
 describe('healthResponse', () => {
   it('returns 200 when the database ping succeeds', async () => {

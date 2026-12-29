@@ -1,8 +1,8 @@
 import EventEmitter, { on } from 'node:events';
 import type { Kysely } from 'kysely';
+import type { Database } from '#/server/common/database/types';
+import { logPlan, withPlanRun } from '#/server/common/logging/planLog';
 import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
-import type { Database } from '#/server/platform/db/types';
-import { logPlan, withPlanRun } from '#/server/platform/planLog';
 import type {
   PlanRequest,
   PlanResult,
