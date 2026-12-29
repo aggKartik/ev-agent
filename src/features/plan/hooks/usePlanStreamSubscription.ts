@@ -1,47 +1,14 @@
 import { useEffect } from 'react';
 import { usePlanFlowStore, useStreamingRunId } from '#/features/plan/store';
+import { dispatchStreamEvent } from '#/features/plan/utils/dispatchStreamEvent';
 import { trpcClient } from '#/lib/trpc';
-import type { PlanStreamEvent } from '#/shared/plan/contracts';
+
+export { dispatchStreamEvent };
 
 // Give the server's 90-second deadline time to reach the browser.
 const STREAM_TIMEOUT_MS = 105_000;
 const INTERRUPTED_MESSAGE =
   'The planning connection was interrupted. Try again.';
-
-export function dispatchStreamEvent(event: PlanStreamEvent) {
-  const store = usePlanFlowStore.getState();
-  switch (event.type) {
-    case 'phase':
-      store.setPhase({ label: event.label, detail: event.detail });
-      return;
-    case 'progress':
-      store.setProgress(event.percent);
-      return;
-    case 'narration':
-      store.appendNarration(event.message);
-      return;
-    case 'toolProgress':
-      store.appendToolProgress({
-        tool: event.tool,
-        status: event.status,
-        message: event.message,
-      });
-      return;
-    case 'stop':
-      store.appendStop(event.stop);
-      return;
-    case 'result':
-      store.applyResult(event.result);
-      return;
-    case 'error':
-      store.failPlanning(event.message);
-      return;
-    default: {
-      const _exhaustive: never = event;
-      void _exhaustive;
-    }
-  }
-}
 
 function subscribeToPlan(runId: string) {
   let disposed = false;

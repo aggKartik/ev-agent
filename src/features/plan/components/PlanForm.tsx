@@ -5,8 +5,13 @@ import { Box, Flex, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
 import Icon from '#/components/ui/Icon';
 import { Text } from '#/components/ui/Text';
+import { useBrowserApi } from '#/features/api/browserApi';
 import { useAutoFillCurrentLocation } from '#/features/plan/hooks/useAutoFillCurrentLocation';
-import { useCurrentLocation } from '#/features/plan/hooks/useCurrentLocation';
+import {
+  type CurrentLocation,
+  useCurrentLocation,
+} from '#/features/plan/hooks/useCurrentLocation';
+import { useCurrentLocationRest } from '#/features/plan/hooks/useCurrentLocationRest';
 import type { PlanForm as PlanFormApi } from '#/features/plan/hooks/usePlanForm';
 import { useSyncPlanVehicleFieldsFromContext } from '#/features/plan/hooks/useSyncPlanVehicleFieldsFromContext';
 import { useLastPlanningError } from '#/features/plan/store';
@@ -108,15 +113,35 @@ function getCurrentLocationActionState(
   };
 }
 
-export default function PlanForm({
+export default function PlanForm(props: PlanFormProps) {
+  const { mode } = useBrowserApi();
+  return mode === 'rest' ? (
+    <PlanFormRest {...props} />
+  ) : (
+    <PlanFormTrpc {...props} />
+  );
+}
+
+function PlanFormTrpc(props: PlanFormProps) {
+  const currentLocation = useCurrentLocation();
+  return <PlanFormView {...props} currentLocation={currentLocation} />;
+}
+
+function PlanFormRest(props: PlanFormProps) {
+  const { userId } = useBrowserApi();
+  const currentLocation = useCurrentLocationRest(userId ?? 'anonymous');
+  return <PlanFormView {...props} currentLocation={currentLocation} />;
+}
+
+function PlanFormView({
   context,
   form,
   disabled = false,
   onBack,
-}: PlanFormProps) {
+  currentLocation,
+}: PlanFormProps & { currentLocation: CurrentLocation }) {
   const lastPlanningError = useLastPlanningError();
   const values = useStore(form.store, (state) => state.values);
-  const currentLocation = useCurrentLocation();
 
   useSyncPlanVehicleFieldsFromContext(context, form);
   useAutoFillCurrentLocation(form, currentLocation);
