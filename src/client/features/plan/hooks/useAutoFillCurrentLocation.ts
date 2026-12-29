@@ -1,6 +1,6 @@
 import { useStore } from '@tanstack/react-form';
 import { useEffect } from 'react';
-import type { CurrentLocation } from '#/client/features/plan/hooks/currentLocation';
+import type { CurrentLocation } from '#/client/features/plan/helpers/currentLocation';
 import type { PlanForm } from '#/client/features/plan/hooks/usePlanForm';
 
 /**

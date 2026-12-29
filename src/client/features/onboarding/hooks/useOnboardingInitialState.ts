@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { defaultFormValues } from '#/client/features/onboarding/types/steps';
 import {
   type PersistedState,
   readPersisted,
-} from '#/client/features/onboarding/utils/onboarding-storage';
+} from '#/client/features/onboarding/helpers/onboarding-storage';
+import { defaultFormValues } from '#/client/features/onboarding/types/steps';
 
 /**
  * Read persisted onboarding state from sessionStorage exactly once on mount.

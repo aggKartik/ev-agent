@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { itinerarySendView } from '#/client/features/plan/hooks/itinerarySend';
+import { itinerarySendView } from '#/client/features/plan/helpers/itinerarySend';
 import {
   useItinerarySend,
   useItinerarySuccessState,

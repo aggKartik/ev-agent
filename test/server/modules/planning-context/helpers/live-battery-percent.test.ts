@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import { liveBatteryPercentFromFleet } from '#/server/modules/planning-context/helpers/live-battery-percent';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import type { TeslaVehicleSummary } from '#/shared/tesla/client';
 
 function fakeVehicle(): VehicleRow {

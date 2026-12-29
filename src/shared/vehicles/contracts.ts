@@ -12,9 +12,9 @@ import { evConnectorSlugSchema } from '#/shared/plan/contracts';
 /**
  * Wire schemas for the persistent **Vehicle** + the read-time
  * **Energy Profile**. Rows are stamped from Fleet-derived identity at onboarding
- * (`vehicle.completeOnboardingFromTesla` → `completeOnboarding` store). Driver
- * updates use `upsertOverrides`. Outputs (`vehicle.get`, `plan.context`)
- * validate through these.
+ * (`SelectVehicleCommand` → `SaveVehicleIdentityCommand`). Driver
+ * updates use `UpdateVehicleCommand`. Outputs (`GET /api/me/vehicle`,
+ * `GET /api/planning-context`) validate through these.
  */
 
 const vehicleIdentitySchema = z.object({
@@ -77,10 +77,6 @@ const completeOnboardingInputSchema = vehicleIdentitySchema;
 export type CompleteOnboardingInput = z.infer<
   typeof completeOnboardingInputSchema
 >;
-
-export const completeOnboardingFromTeslaInputSchema = z.object({
-  teslaVehicleId: z.string().min(1).max(64),
-});
 
 export const upsertOverridesInputSchema = z.object({
   overrides: vehicleOverridesSchema.optional(),

@@ -1,4 +1,4 @@
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 
 /** International mile per meter (survey / statute). */
 const METERS_PER_MILE = 1609.344;

@@ -7,7 +7,7 @@ export type { TeslaVehicleSummary };
 /**
  * Tesla Fleet API typed client. Pure function: takes an access token +
  * region, returns decoded vehicle summaries. No DB, no token management —
- * callers fetch the access token via `getFreshAccessToken(db, teslaProvider, userId)`.
+ * callers fetch the access token via `OAuthTokenService`.
  */
 
 type VehicleListEntry = {

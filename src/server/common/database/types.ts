@@ -17,7 +17,7 @@ export interface UserTable {
  * The persisted **Vehicle** row, 1:1 with `users`. Identity columns are
  * Tesla-authoritative when linked, manual otherwise. Catalog-derivable
  * energy facts are not stored here — see
- * `src/server/capabilities/vehicles/domain/resolveEnergyProfile.ts` for the
+ * `src/server/modules/vehicles/helpers/resolve-energy-profile.ts` for the
  * read-time merger over `(override -> catalog -> default)`.
  */
 export interface VehicleTable {

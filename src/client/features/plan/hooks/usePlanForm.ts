@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form';
+import { startingSocPercentFromLiveBattery } from '#/client/features/plan/helpers/vehicleStartingSoc';
 import {
   PLAN_DEFAULT_BATTERY_CAPACITY_KWH,
   PLAN_DEFAULT_CONNECTOR_TYPES,
@@ -14,7 +15,6 @@ import type {
   PlanRequest,
 } from '#/shared/plan/contracts';
 import { planRequestSchema } from '#/shared/plan/contracts';
-import { startingSocPercentFromLiveBattery } from '#/shared/plan/vehicleStartingSoc';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 
 type UsePlanFormArgs = {

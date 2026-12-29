@@ -8,10 +8,10 @@ import {
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import { ApiError } from '#/server/common/errors/problem';
 import { CurrentDriver, type Driver } from '#/server/common/http/driver';
 import { ZodPipe } from '#/server/common/pipes/validation';
+import { resolveEnergyProfile } from '#/server/modules/vehicles/helpers/resolve-energy-profile';
 import { vehiclePatchSchema } from '#/shared/http/contracts';
 import type { UpsertOverridesInput } from '#/shared/vehicles/contracts';
 import { DeleteVehicleCommand } from './commands/delete-vehicle.command';

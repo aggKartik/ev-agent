@@ -5,7 +5,7 @@
 
 import polyline from '@mapbox/polyline';
 
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 
 /**
  * Decode to `{ lat, lng }`; `precision` is polyline fractional digits (typically `5`; use `7` for TomTom max precision routes).

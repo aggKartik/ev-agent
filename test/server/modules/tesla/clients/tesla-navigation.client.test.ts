@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { OAuthError } from '#/server/modules/oauth/errors';
 import {
   sendTeslaNavigationWaypoints,
   TESLA_COMMAND_PROXY_TIMEOUT_MS,
   TESLA_NAVIGATION_WAYPOINTS_COMMAND,
 } from '#/server/modules/tesla/clients/tesla-navigation.client';
-import type { OAuthError } from '#/server/oauth/errors';
 
 const fetchMock = vi.fn();
 

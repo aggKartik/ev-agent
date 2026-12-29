@@ -5,7 +5,7 @@ import { type PlanRunDb, planRunsFor } from '../plan-run-clock';
 import type { PlanRunIdentity, PlanRunStatus } from '../types/plan-run';
 
 /** Owner-scoped status read. Missing and foreign IDs are indistinguishable. */
-export async function readPlanRunStatus(
+async function readPlanRunStatus(
   db: PlanRunDb,
   identity: PlanRunIdentity,
 ): Promise<PlanRunStatus | undefined> {

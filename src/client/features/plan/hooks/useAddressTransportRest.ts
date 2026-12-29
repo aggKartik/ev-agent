@@ -4,7 +4,7 @@ import { useBrowserApi } from '#/client/features/api/browserApi';
 import { lookupAddress, suggestAddresses } from '#/client/lib/api';
 import { queryKeys } from '#/client/lib/queryKeys';
 import { generateSessionToken } from '#/client/lib/sessionToken';
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';
 

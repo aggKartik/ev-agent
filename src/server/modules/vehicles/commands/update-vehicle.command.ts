@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Kysely } from 'kysely';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import type { Database } from '#/server/common/database/types';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import type { UpsertOverridesInput } from '#/shared/vehicles/contracts';
 import { readVehicleRow } from '../queries/get-vehicle.query';
 
@@ -49,8 +49,7 @@ function applyPreferenceColumns(
 
 /**
  * Apply a partial set of overrides + preferences. `null` clears an override
- * (caller should set it explicitly when the form value matches the catalog
- * — see `domain/diffOverrides.ts`).
+ * (caller should set it explicitly when the form value matches the catalog).
  */
 @Injectable()
 export class UpdateVehicleCommand {

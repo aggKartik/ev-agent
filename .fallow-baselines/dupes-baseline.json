@@ -1,23 +1,10 @@
 {
   "clone_groups": [
-    "src/client/features/onboarding/components/ConnectStep.tsx:253-273|src/client/features/onboarding/components/NameStep.tsx:15-27|src/client/features/onboarding/components/SuccessStep.tsx:32-44",
-    "src/client/features/plan/hooks/usePlanSubmit.test.ts:6-24|src/client/features/plan/store.test.ts:23-41",
-    "src/client/features/plan/hooks/usePlanSubmit.test.ts:62-72|src/client/features/plan/store.test.ts:88-97",
-    "src/routes/dashboard/route.tsx:1-22|src/routes/plan/route.tsx:1-22",
-    "src/routes/sign-in/index.tsx:1-11|src/routes/sign-up/index.tsx:1-11",
-    "src/routes/sign-in/index.tsx:11-86|src/routes/sign-up/index.tsx:11-87",
-    "src/routes/sign-in/index.tsx:47-75|src/routes/sign-up/index.tsx:47-76",
-    "src/server/modules/planner/tools/find-charging-stations.ts:29-33|src/server/modules/planner/tools/search-places.ts:94-98",
-    "src/server/modules/planner/tools/find-charging-stations.ts:60-68|src/server/modules/planner/tools/get-directions.ts:58-66|src/server/modules/planner/tools/search-places.ts:133-140",
-    "src/server/modules/planner/tools/get-directions.ts:56-66|src/server/modules/planner/tools/search-places.ts:131-140",
-    "src/server/capabilities/vehicles/domain/types.ts:18-30|src/server/platform/db/types.ts:23-36",
+    "src/server/common/database/migrations/001_initial_tables.ts:10-17|src/server/common/database/migrations/001_initial_tables.ts:21-28|src/server/common/database/migrations/005_drop_legacy_cars.ts:24-31",
+    "src/server/common/database/migrations/001_initial_tables.ts:16-39|src/server/common/database/migrations/005_drop_legacy_cars.ts:19-42",
+    "src/server/common/database/types.ts:24-37|src/server/modules/vehicles/types/vehicle-row.ts:15-27",
     "src/server/modules/addresses/clients/mapbox-search.client.ts:133-145|src/server/modules/addresses/clients/mapbox-search.client.ts:212-222",
     "src/server/modules/tesla/clients/tesla-oauth.client.ts:125-138|src/server/modules/tesla/clients/tesla-partner.client.ts:55-69",
-    "src/server/modules/tesla/clients/tesla-oauth.client.ts:138-154|src/server/modules/tesla/clients/tesla-partner.client.ts:69-85",
-    "src/server/oauth/handlers.ts:164-172|src/server/oauth/handlers.ts:77-87",
-    "src/server/platform/db/migrate-rollback-all.ts:8-60|src/server/platform/db/migrate.ts:3-55",
-    "src/server/platform/db/migrations/001_initial_tables.ts:10-17|src/server/platform/db/migrations/001_initial_tables.ts:21-28|src/server/platform/db/migrations/005_drop_legacy_cars.ts:24-31",
-    "src/server/platform/db/migrations/001_initial_tables.ts:16-39|src/server/platform/db/migrations/005_drop_legacy_cars.ts:19-42",
-    "src/server/platform/db/migrations/002_oauth_accounts.ts:36-43|src/server/platform/db/migrations/004_vehicles.ts:42-49"
+    "src/server/modules/tesla/clients/tesla-oauth.client.ts:138-154|src/server/modules/tesla/clients/tesla-partner.client.ts:69-85"
   ]
 }

@@ -12,8 +12,6 @@ import {
   it,
   vi,
 } from 'vitest';
-import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
-import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
 import { CommonModule } from '#/server/common/common.module';
 import { env } from '#/server/common/config/env';
 import { createDb } from '#/server/common/database/createDb';
@@ -30,15 +28,21 @@ import { planRunSchema } from '#/shared/http/contracts';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#test/support/testFactories';
 
-vi.mock('#/server/capabilities/ai/orchestration/planAgent', () => ({
-  runPlanAgent: vi.fn(),
-}));
-vi.mock('#/server/capabilities/evRouting/domain/computeEvRoute', () => ({
-  computeEvRoute: vi.fn(),
+const { model, prefetch } = vi.hoisted(() => ({
+  model: vi.fn(),
+  prefetch: vi.fn(),
 }));
 
-const model = vi.mocked(runPlanAgent);
-const prefetch = vi.mocked(computeEvRoute);
+vi.mock('#/server/modules/planner/trip-planner.service', () => ({
+  TripPlannerService: class {
+    run = model;
+  },
+}));
+vi.mock('#/server/modules/ev-routing/queries/get-ev-route.query', () => ({
+  GetEvRouteQuery: class {
+    execute = prefetch;
+  },
+}));
 const result = makePlanResult();
 const input = result.request;
 const databaseUrl = process.env.PLANNER_TEST_DATABASE_URL;
@@ -510,7 +514,7 @@ describe.skipIf(!databaseUrl)(
           return waitForCancel(opts?.signal);
         });
       } else {
-        prefetch.mockImplementation(async (_request, signal) => {
+        prefetch.mockImplementation(async ({ signal }) => {
           release();
           return waitForCancel(signal);
         });

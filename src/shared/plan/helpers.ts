@@ -11,7 +11,7 @@
  * surfaced to both the plan form (chip selector) and the agent prompt.
  */
 
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import type { PlanActivityCatalog, PlanAddress } from '#/shared/plan/contracts';
 import { PLAN_ACTIVITY_CATALOG } from '#/shared/plan/data';
 

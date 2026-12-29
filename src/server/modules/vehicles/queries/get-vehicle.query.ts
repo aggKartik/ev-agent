@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Kysely, type Transaction } from 'kysely';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import type { Database } from '#/server/common/database/types';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import { VEHICLE_COLUMNS } from '../helpers/vehicle-columns';
 
 export type VehicleQueryDb = Kysely<Database> | Transaction<Database>;

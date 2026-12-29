@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { registerAllProviders } from '#/server/integrations';
 import { AuthModule } from '../auth/auth.module';
 import { CompleteAuthorizationCommand } from './commands/complete-authorization.command';
 import { DisconnectProviderCommand } from './commands/disconnect-provider.command';
@@ -24,8 +23,4 @@ import { ListOAuthProvidersQuery } from './queries/list-oauth-providers.query';
   ],
   exports: [OAuthProviderRegistry, OAuthTokenService, GetConnectionStatusQuery],
 })
-export class OAuthModule {
-  constructor() {
-    registerAllProviders();
-  }
-}
+export class OAuthModule {}

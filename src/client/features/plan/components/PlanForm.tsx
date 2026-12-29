@@ -6,7 +6,7 @@ import Button from '#/client/components/ui/Button';
 import Icon from '#/client/components/ui/Icon';
 import { Text } from '#/client/components/ui/Text';
 import { useBrowserApi } from '#/client/features/api/browserApi';
-import type { CurrentLocation } from '#/client/features/plan/hooks/currentLocation';
+import type { CurrentLocation } from '#/client/features/plan/helpers/currentLocation';
 import { useAutoFillCurrentLocation } from '#/client/features/plan/hooks/useAutoFillCurrentLocation';
 import { useCurrentLocationRest } from '#/client/features/plan/hooks/useCurrentLocationRest';
 import type { PlanForm as PlanFormApi } from '#/client/features/plan/hooks/usePlanForm';
