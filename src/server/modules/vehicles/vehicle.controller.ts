@@ -21,18 +21,15 @@ import { teslaAccessToApiError } from '#/server/modules/tesla/mapTeslaError';
 import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
 import { ApiError } from '#/server/platform/http/problem';
 import { ZodPipe } from '#/server/platform/http/validation';
-import { vehiclePatchSchema } from '#/shared/http/contracts';
 import {
-  completeOnboardingFromTeslaInputSchema,
-  type UpsertOverridesInput,
-} from '#/shared/vehicles/contracts';
+  vehiclePatchSchema,
+  vehicleSelectionSchema,
+} from '#/shared/http/contracts';
+import type { UpsertOverridesInput } from '#/shared/vehicles/contracts';
 import { VehicleSelectionError } from './selectionError';
 import { selectVehicleFromTesla } from './selectVehicle';
 
 const VEHICLE_HREF = '/api/me/vehicle';
-
-const vehicleSelectionBodySchema =
-  completeOnboardingFromTeslaInputSchema.strict();
 
 function mergePatchFromRawBody(
   parsed: ReturnType<typeof vehiclePatchSchema.parse>,
@@ -90,7 +87,7 @@ export class VehicleController {
   @Put('vehicle-selection')
   async selectVehicle(
     @CurrentDriver() driver: Driver,
-    @Body(new ZodPipe(vehicleSelectionBodySchema))
+    @Body(new ZodPipe(vehicleSelectionSchema))
     input: { teslaVehicleId: string },
     @Res({ passthrough: true }) response: Response,
   ) {
