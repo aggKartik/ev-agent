@@ -1,4 +1,3 @@
-import type { inferRouterOutputs } from '@trpc/server';
 import { useMemo } from 'react';
 import type { DashboardSummary } from '#/features/dashboard/types/contracts';
 import {
@@ -7,11 +6,8 @@ import {
   composeTeslaSummary,
 } from '#/features/dashboard/utils/helpers';
 import { trpc } from '#/lib/trpc';
-import type { AppRouter } from '#/server/platform/trpc/router';
+import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
-
-type TeslaVehicleClientRow =
-  inferRouterOutputs<AppRouter>['tesla']['vehicles'][number];
 
 type TeslaStatusQuery = {
   data: { linked: boolean } | undefined;

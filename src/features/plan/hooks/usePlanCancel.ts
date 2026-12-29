@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
+import { PLAN_CANCEL_FAILED_MESSAGE } from '#/features/plan/hooks/planCancelMessage';
 import { usePlanFlowStore, useStatus } from '#/features/plan/store';
 import { trpcClient } from '#/lib/trpc';
 
-export const PLAN_CANCEL_FAILED_MESSAGE =
-  'Could not confirm that planning stopped. Wait a moment and try again.';
+export { PLAN_CANCEL_FAILED_MESSAGE };
 
 export async function cancelPlanRun(runId: string, attempt: symbol) {
   let error: string | undefined;

@@ -4,7 +4,10 @@ import { Box, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
 import Input from '#/components/ui/Input';
 import { Text } from '#/components/ui/Text';
+import { useBrowserApi } from '#/features/api/browserApi';
 import { useEmailCodeAuth } from '#/features/auth/hooks/useEmailCodeAuth';
+import { useEmailCodeAuthRest } from '#/features/auth/hooks/useEmailCodeAuthRest';
+import type { UseEmailCodeAuthResult } from '#/features/auth/types/auth-flows';
 import { css } from '#/styled-system/css';
 
 type Mode = 'sign-in' | 'sign-up';
@@ -97,8 +100,26 @@ type EmailCodeFormValues = {
   code: string;
 };
 
-export default function EmailCodeForm({ mode }: EmailCodeFormProps) {
+export default function EmailCodeForm(props: EmailCodeFormProps) {
+  const { mode: apiMode } = useBrowserApi();
+  return apiMode === 'rest' ? (
+    <EmailCodeFormRest {...props} />
+  ) : (
+    <EmailCodeFormStart {...props} />
+  );
+}
+
+function EmailCodeFormStart({ mode }: EmailCodeFormProps) {
   const auth = useEmailCodeAuth(mode);
+  return <EmailCodeFormView auth={auth} />;
+}
+
+function EmailCodeFormRest({ mode }: EmailCodeFormProps) {
+  const auth = useEmailCodeAuthRest(mode);
+  return <EmailCodeFormView auth={auth} />;
+}
+
+function EmailCodeFormView({ auth }: { auth: UseEmailCodeAuthResult }) {
   const testEmail = import.meta.env.DEV ? getTestUserEmail() : null;
   const form = useForm({
     defaultValues: {

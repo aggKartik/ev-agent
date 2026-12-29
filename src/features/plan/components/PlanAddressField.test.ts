@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AddressSuggestion } from '#/server/capabilities/addresses/domain/types';
+import type { AddressSuggestion } from '#/shared/http/addresses';
 import { PlanAddressField } from './PlanAddressField';
 
 const suggestionForSa: AddressSuggestion = {
