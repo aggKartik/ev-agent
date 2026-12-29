@@ -7,7 +7,7 @@ import type { TeslaVehicleSummary } from './clients/tesla-fleet.client';
 import { GetTeslaFleetQuery } from './queries/get-tesla-fleet.query';
 import { TeslaFleetCache } from './tesla-fleet.cache';
 
-/** Narrow Driver input for Fleet reads. Planning context still uses this wrapper. */
+/** Narrow Driver input for Fleet reads that have not been converted yet. */
 export type TeslaFleetDriver = {
   db: Kysely<Database>;
   userId: number;

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { mapboxReverseGeocode } from '#/server/integrations/mapbox/searchbox';
+import { mapboxReverseGeocode } from '#/server/modules/addresses/clients/mapbox-search.client';
 
 afterEach(() => {
   vi.unstubAllGlobals();
