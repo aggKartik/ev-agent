@@ -15,7 +15,12 @@
   "duplicates": {
     "enabled": true
   },
-  "ignoreDependencies": ["yaml", "styled-system"],
+  "ignoreDependencies": [
+    "yaml",
+    "styled-system",
+    "@swc-node/register",
+    "@swc/core"
+  ],
   "health": {
     "maxCognitive": 10
   },
