@@ -1,20 +1,30 @@
 import { TRPCError } from '@trpc/server';
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import {
-  completeOnboarding,
   deleteVehicle,
   getVehicle,
   upsertOverrides,
 } from '#/server/capabilities/vehicles/store';
-import { completeOnboardingInputFromFleetSummary } from '#/server/integrations/tesla/onboardingIdentity';
-import { loadTeslaFleetVehiclesProtected } from '#/server/modules/tesla/loadFleetTrpc';
-import { selectFleetVehicleForOnboarding } from '#/server/modules/vehicles/selectFleetVehicleForOnboarding';
+import { rethrowTeslaErrorAsTrpc } from '#/server/modules/tesla/mapTeslaError';
+import { VehicleSelectionError } from '#/server/modules/vehicles/selectionError';
+import { selectVehicleFromTesla } from '#/server/modules/vehicles/selectVehicle';
 import { protectedProcedure, router } from '#/server/platform/trpc/procedures';
 import {
   completeOnboardingFromTeslaInputSchema,
   upsertOverridesInputSchema,
   type VehicleEnergyProfile,
 } from '#/shared/vehicles/contracts';
+
+function rethrowVehicleSelectionAsTrpc(error: unknown): never {
+  if (error instanceof VehicleSelectionError) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error.message,
+      cause: error,
+    });
+  }
+  rethrowTeslaErrorAsTrpc(error);
+}
 
 /**
  * The **Vehicle** persistence surface. Read returns the resolved
@@ -33,42 +43,18 @@ export const vehicleRouter = router({
   completeOnboardingFromTesla: protectedProcedure
     .input(completeOnboardingFromTeslaInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const vehicles = await loadTeslaFleetVehiclesProtected(ctx);
-
-      if (vehicles.length === 0) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message:
-            'No Tesla vehicle found on your account. Add a vehicle in the Tesla app, then try again.',
-        });
+      try {
+        const selected = await selectVehicleFromTesla(
+          { db: ctx.db, userId: ctx.userId },
+          input.teslaVehicleId,
+        );
+        return {
+          vehicle: selected.vehicle,
+          profile: selected.profile,
+        };
+      } catch (error) {
+        rethrowVehicleSelectionAsTrpc(error);
       }
-
-      const target = selectFleetVehicleForOnboarding(
-        vehicles,
-        input.teslaVehicleId,
-      );
-      if (!target) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message:
-            'That vehicle was not found on your Tesla account. Refresh the list and pick a vehicle from your account.',
-        });
-      }
-
-      const inputRow = completeOnboardingInputFromFleetSummary(target);
-      if (!inputRow) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message:
-            'Could not resolve your Tesla model and year from its VIN. Contact support if this persists.',
-        });
-      }
-
-      const vehicle = await completeOnboarding(ctx.db, ctx.userId, inputRow);
-      return {
-        vehicle,
-        profile: resolveEnergyProfile(vehicle),
-      };
     }),
 
   upsertOverrides: protectedProcedure

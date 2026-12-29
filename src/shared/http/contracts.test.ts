@@ -7,7 +7,11 @@ import {
   connectionSchema,
   planRunSchema,
   profilePatchSchema,
+  teslaFleetSnapshotSchema,
   vehiclePatchSchema,
+  vehicleReadSchema,
+  vehicleSelectionResponseSchema,
+  vehicleSelectionSchema,
 } from './contracts';
 
 describe('HTTP contracts', () => {
@@ -37,6 +41,28 @@ describe('HTTP contracts', () => {
       vehiclePatchSchema.safeParse({ preferences: { owner: 1 } }).success,
     ).toBe(false);
     expect(
+      vehiclePatchSchema.parse({
+        preferences: { targetArrivalSocPercent: 18 },
+      }),
+    ).toEqual({ preferences: { targetArrivalSocPercent: 18 } });
+    expect(
+      vehiclePatchSchema.safeParse({
+        preferences: { targetArrivalSocPercent: 18.5 },
+      }).success,
+    ).toBe(false);
+    expect(
+      vehiclePatchSchema.safeParse({
+        preferences: { postChargeSocPercent: 85.5 },
+      }).success,
+    ).toBe(false);
+    expect(vehicleSelectionSchema.parse({ teslaVehicleId: '99' })).toEqual({
+      teslaVehicleId: '99',
+    });
+    expect(
+      vehicleSelectionSchema.safeParse({ teslaVehicleId: '99', extra: true })
+        .success,
+    ).toBe(false);
+    expect(
       profilePatchSchema.safeParse({ firstName: 'Eve', id: 2 }).success,
     ).toBe(false);
     expect(cancelRunSchema.safeParse({ status: 'completed' }).success).toBe(
@@ -59,5 +85,69 @@ describe('HTTP contracts', () => {
     expect(
       planStreamEventSchema.parse(JSON.parse(JSON.stringify(event))),
     ).toEqual(event);
+  });
+  it('accepts vehicle and fleet REST representations', () => {
+    const vehicle = {
+      id: 1,
+      userId: 42,
+      make: 'Tesla',
+      model: 'Model Y',
+      year: '2020',
+      vin: '5YJYGDEE0LF000000',
+      teslaVehicleId: '99',
+      targetArrivalSocPercent: 15,
+      postChargeSocPercent: 85,
+      overrideUsableRangeMiles: 210,
+      overrideBatteryCapacityKwh: null,
+      overrideConsumptionWhPerMile: null,
+      overrideConnectorTypes: null,
+    };
+    const profile = {
+      identity: {
+        make: 'Tesla',
+        model: 'Model Y',
+        year: '2020',
+        vin: '5YJYGDEE0LF000000',
+        teslaVehicleId: '99',
+      },
+      vehicleLabel: 'Tesla Model Y',
+      usableRangeMiles: 210,
+      batteryCapacityKWh: 75,
+      consumptionWhPerMile: 250,
+      connectorTypes: ['tesla'],
+      preferences: { targetArrivalSocPercent: 15, postChargeSocPercent: 85 },
+      hasCatalogMatch: true,
+    };
+    expect(vehicleReadSchema.parse({ vehicle, profile })).toMatchObject({
+      vehicle: { teslaVehicleId: '99' },
+    });
+    expect(
+      vehicleSelectionResponseSchema.parse({
+        teslaVehicleId: '99',
+        vehicle,
+        profile,
+        links: { vehicle: { href: '/api/me/vehicle', method: 'GET' } },
+      }).links.vehicle.href,
+    ).toBe('/api/me/vehicle');
+    expect(
+      teslaFleetSnapshotSchema.parse({
+        vehicles: [
+          {
+            id: '99',
+            vin: '5YJYGDEE0LF000000',
+            displayName: 'Roadtrip',
+            onboardingIdentity: {
+              id: '99',
+              vin: '5YJYGDEE0LF000000',
+              displayName: 'Roadtrip',
+              make: 'Tesla',
+              model: 'Model Y',
+              year: '2020',
+            },
+          },
+        ],
+        refreshedAt: '2026-05-17T12:00:00.000Z',
+      }).vehicles,
+    ).toHaveLength(1);
   });
 });

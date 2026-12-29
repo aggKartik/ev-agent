@@ -5,21 +5,34 @@ import {
   listTeslaVehicles,
   refreshTeslaVehicles,
 } from './fleetProcedures';
+import { rethrowTeslaErrorAsTrpc } from './mapTeslaError';
 import { getSendItineraryCapability } from './sendItinerary/capability';
 import { sendItineraryInputSchema } from './sendItinerary/contracts';
 import { sendItineraryToTesla } from './sendItinerary/service';
 
-export const teslaRouter = router({
-  vehicles: protectedProcedure.query(({ ctx }) => listTeslaVehicles(ctx)),
+async function withTeslaTrpcErrors<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    rethrowTeslaErrorAsTrpc(error);
+  }
+}
 
-  refresh: protectedProcedure.mutation(({ ctx }) => refreshTeslaVehicles(ctx)),
+export const teslaRouter = router({
+  vehicles: protectedProcedure.query(({ ctx }) =>
+    withTeslaTrpcErrors(() => listTeslaVehicles(ctx)),
+  ),
+
+  refresh: protectedProcedure.mutation(({ ctx }) =>
+    withTeslaTrpcErrors(() => refreshTeslaVehicles(ctx)),
+  ),
 
   currentLocation: protectedProcedure.query(({ ctx }) =>
-    getTeslaCurrentLocation(ctx),
+    withTeslaTrpcErrors(() => getTeslaCurrentLocation(ctx)),
   ),
 
   vehiclePrefill: protectedProcedure.query(({ ctx }) =>
-    getTeslaVehiclePrefill(ctx),
+    withTeslaTrpcErrors(() => getTeslaVehiclePrefill(ctx)),
   ),
 
   sendItineraryCapability: protectedProcedure.query(() =>
@@ -28,5 +41,7 @@ export const teslaRouter = router({
 
   sendItinerary: protectedProcedure
     .input(sendItineraryInputSchema)
-    .mutation(({ ctx, input }) => sendItineraryToTesla(ctx, input)),
+    .mutation(({ ctx, input }) =>
+      withTeslaTrpcErrors(() => sendItineraryToTesla(ctx, input)),
+    ),
 });

@@ -1,10 +1,10 @@
-import type { TRPCError } from '@trpc/server';
 import { describe, expect, it } from 'vitest';
 import { OAuthError } from '#/server/oauth/errors';
+import type { TeslaAccessError } from '../accessError';
 import { mapTeslaCommandError } from './errors';
 
 describe('mapTeslaCommandError', () => {
-  it('maps known command precondition codes to PRECONDITION_FAILED', () => {
+  it('maps known command precondition codes to precondition_failed', () => {
     for (const code of [
       'missing_command_proxy',
       'missing_key',
@@ -19,9 +19,9 @@ describe('mapTeslaCommandError', () => {
     ]) {
       const err = mapTeslaCommandError(new OAuthError(code, code));
       expect(err).toMatchObject({
-        code: 'PRECONDITION_FAILED',
+        code: 'precondition_failed',
         message: code,
-      } satisfies Partial<TRPCError>);
+      } satisfies Partial<TeslaAccessError>);
     }
   });
 
@@ -29,9 +29,9 @@ describe('mapTeslaCommandError', () => {
     expect(
       mapTeslaCommandError(new OAuthError('http_412', 'Fleet API 412.')),
     ).toMatchObject({
-      code: 'PRECONDITION_REQUIRED',
+      code: 'precondition_required',
       message: expect.stringContaining('Tesla Fleet partner is not registered'),
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 
   it('does not classify unrelated substring matches as preconditions', () => {
@@ -40,8 +40,8 @@ describe('mapTeslaCommandError', () => {
         new OAuthError('keynote_failure', 'Unexpected command failure.'),
       ),
     ).toMatchObject({
-      code: 'BAD_GATEWAY',
+      code: 'bad_gateway',
       message: 'Unexpected command failure.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 });

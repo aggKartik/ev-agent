@@ -1,9 +1,9 @@
-import type { TRPCError } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OAuthError } from '#/server/oauth/errors';
 import type { Database } from '#/server/platform/db/types';
 import { makePlanResult } from '#/shared/plan/testFactories';
+import type { TeslaAccessError } from '../accessError';
 import { sendItineraryToTesla } from './service';
 
 const mocks = vi.hoisted(() => ({
@@ -19,8 +19,8 @@ vi.mock('#/server/capabilities/vehicles/store', () => ({
   getVehicle: mocks.getVehicle,
 }));
 
-vi.mock('#/server/modules/tesla/loadFleetTrpc', () => ({
-  loadTeslaFleetVehiclesProtected: mocks.loadFleet,
+vi.mock('../fleetReader', () => ({
+  readTeslaFleetForDriver: mocks.loadFleet,
 }));
 
 vi.mock('#/server/oauth/store', () => ({
@@ -91,10 +91,10 @@ describe('sendItineraryToTesla', () => {
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
     ).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
+      code: 'precondition_failed',
       message:
         'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
 
     expect(mocks.getLinkedStatus).not.toHaveBeenCalled();
     expect(mocks.sendWaypoints).not.toHaveBeenCalled();
@@ -110,9 +110,9 @@ describe('sendItineraryToTesla', () => {
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
     ).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
+      code: 'precondition_failed',
       message: 'Tesla account not linked.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 
   it('requires the vehicle_cmds OAuth scope', async () => {
@@ -125,10 +125,10 @@ describe('sendItineraryToTesla', () => {
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
     ).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
+      code: 'precondition_failed',
       message:
         'Tesla account must be reconnected with vehicle command access before sending navigation.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 
   it('requires a VIN for the selected vehicle', async () => {
@@ -139,9 +139,9 @@ describe('sendItineraryToTesla', () => {
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
     ).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
+      code: 'precondition_failed',
       message: 'Selected Tesla vehicle is missing a VIN.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 
   it('sends ordered waypoints to the selected Tesla', async () => {
@@ -177,11 +177,11 @@ describe('sendItineraryToTesla', () => {
     );
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    ).rejects.toMatchObject({ code: 'precondition_failed' });
     expect(mocks.sendWaypoints).not.toHaveBeenCalled();
   });
 
-  it('maps command sender failures to BAD_GATEWAY', async () => {
+  it('maps command sender failures to bad_gateway', async () => {
     mocks.sendWaypoints.mockRejectedValue(
       new OAuthError('vehicle_offline', 'Vehicle is offline.'),
     );
@@ -189,8 +189,8 @@ describe('sendItineraryToTesla', () => {
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
     ).rejects.toMatchObject({
-      code: 'BAD_GATEWAY',
+      code: 'bad_gateway',
       message: 'Vehicle is offline.',
-    } satisfies Partial<TRPCError>);
+    } satisfies Partial<TeslaAccessError>);
   });
 });

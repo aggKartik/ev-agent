@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely';
+import type { Kysely, Transaction } from 'kysely';
 import { sql } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
 import {
@@ -10,6 +10,8 @@ import type {
   UpsertOverridesInput,
 } from '#/shared/vehicles/contracts';
 import type { VehicleRow } from './domain/types';
+
+export type VehicleStoreDb = Kysely<Database> | Transaction<Database>;
 
 /**
  * The only module that touches the `vehicles` table directly. Mirrors the
@@ -39,7 +41,7 @@ const VEHICLE_COLUMNS = [
 ] as const;
 
 export async function getVehicle(
-  db: Kysely<Database>,
+  db: VehicleStoreDb,
   userId: number,
 ): Promise<VehicleRow | null> {
   const row = await db
@@ -69,7 +71,7 @@ export async function hasVehicle(
  * and overrides are not reset on conflict.
  */
 export async function completeOnboarding(
-  db: Kysely<Database>,
+  db: VehicleStoreDb,
   userId: number,
   input: CompleteOnboardingInput,
 ): Promise<VehicleRow> {
@@ -110,6 +112,30 @@ export async function completeOnboarding(
   return row;
 }
 
+/**
+ * Insert or replace Fleet identity while holding the Driver's user row lock so
+ * concurrent first-time selections cannot both observe a missing vehicle.
+ * SOC preferences and overrides stay intact on replacement.
+ */
+export async function completeOnboardingAtomic(
+  db: Kysely<Database>,
+  userId: number,
+  input: CompleteOnboardingInput,
+): Promise<{ vehicle: VehicleRow; created: boolean }> {
+  return db.transaction().execute(async (trx) => {
+    await trx
+      .selectFrom('users')
+      .select('id')
+      .where('id', '=', userId)
+      .forUpdate()
+      .executeTakeFirst();
+
+    const existing = await getVehicle(trx, userId);
+    const vehicle = await completeOnboarding(trx, userId, input);
+    return { vehicle, created: existing === null };
+  });
+}
+
 /** Maps each input override field to the corresponding `vehicles` column. */
 const OVERRIDE_COLUMN_BY_FIELD = {
   usableRangeMiles: 'overrideUsableRangeMiles',
@@ -128,7 +154,13 @@ function applyOverrideColumns(
   if (!overrides) return;
   for (const [field, column] of Object.entries(OVERRIDE_COLUMN_BY_FIELD)) {
     if (field in overrides) {
-      update[column] = (overrides as Record<string, unknown>)[field] ?? null;
+      const value = (overrides as Record<string, unknown>)[field] ?? null;
+      // node-pg encodes JS arrays as PostgreSQL array literals. The connector
+      // override column is jsonb, so non-null arrays must be JSON text.
+      update[column] =
+        field === 'connectorTypes' && Array.isArray(value)
+          ? JSON.stringify(value)
+          : value;
     }
   }
 }
@@ -152,7 +184,7 @@ function applyPreferenceColumns(
  * — see `domain/diffOverrides.ts`).
  */
 export async function upsertOverrides(
-  db: Kysely<Database>,
+  db: VehicleStoreDb,
   userId: number,
   input: UpsertOverridesInput,
 ): Promise<VehicleRow | null> {
@@ -181,7 +213,7 @@ export async function upsertOverrides(
  * `oauth_accounts` keyed by `userId`, not on the vehicle).
  */
 export async function deleteVehicle(
-  db: Kysely<Database>,
+  db: VehicleStoreDb,
   userId: number,
 ): Promise<void> {
   await db.deleteFrom('vehicles').where('userId', '=', userId).execute();

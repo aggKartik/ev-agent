@@ -1,22 +1,25 @@
-import { TRPCError } from '@trpc/server';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
-import { invalidate } from '#/server/integrations/tesla/fleet/cache';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import {
   fleetVehicleWithOnboardingIdentity,
   teslaPrefillVehicleFromFleetSummary,
 } from '#/server/integrations/tesla/onboardingIdentity';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
-import { loadTeslaFleetVehiclesProtected } from './loadFleetTrpc';
+import { TeslaAccessError } from './accessError';
+import { readTeslaFleetForDriver, readTeslaFleetSnapshot } from './fleetReader';
 import type { TeslaAuthedContext } from './types';
+
+function driverFromCtx(ctx: TeslaAuthedContext) {
+  return { db: ctx.db, userId: ctx.userId };
+}
 
 async function loadVehiclesOrNullWhenUnlinked(
   ctx: TeslaAuthedContext,
 ): Promise<TeslaVehicleSummary[] | null> {
   try {
-    return await loadTeslaFleetVehiclesProtected(ctx);
+    return await readTeslaFleetForDriver(driverFromCtx(ctx));
   } catch (err) {
-    if (err instanceof TRPCError && err.code === 'PRECONDITION_FAILED') {
+    if (err instanceof TeslaAccessError && err.code === 'precondition_failed') {
       return null;
     }
     throw err;
@@ -44,17 +47,12 @@ function hasVehicleLocation(
 }
 
 export async function listTeslaVehicles(ctx: TeslaAuthedContext) {
-  const list = await loadTeslaFleetVehiclesProtected(ctx);
+  const list = await readTeslaFleetForDriver(driverFromCtx(ctx));
   return list.map(fleetVehicleWithOnboardingIdentity);
 }
 
 export async function refreshTeslaVehicles(ctx: TeslaAuthedContext) {
-  invalidate(ctx.userId);
-  const vehicles = await loadTeslaFleetVehiclesProtected(ctx);
-  return {
-    vehicles: vehicles.map(fleetVehicleWithOnboardingIdentity),
-    refreshedAt: new Date().toISOString(),
-  };
+  return readTeslaFleetSnapshot(driverFromCtx(ctx), { fresh: true });
 }
 
 export async function getTeslaCurrentLocation(ctx: TeslaAuthedContext) {
