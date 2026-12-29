@@ -11,11 +11,11 @@ import {
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserApiProvider } from '#/features/api/browserApi';
+import PlanForm from '#/features/plan/components/PlanForm';
 import type { CurrentLocation } from '#/features/plan/hooks/currentLocation';
 import { usePlanForm } from '#/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { PLAN_ACTIVITY_CATALOG } from '#/shared/plan/data';
-import PlanForm from './PlanForm';
 
 const currentLocationMock = vi.hoisted(() => ({
   value: {

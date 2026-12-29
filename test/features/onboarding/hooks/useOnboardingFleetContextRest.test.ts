@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { jsonResponse, queryWrapper } from '#/test/queryHarness';
-import { useOnboardingFleetContextRest } from './useOnboardingFleetContextRest';
+import { useOnboardingFleetContextRest } from '#/features/onboarding/hooks/useOnboardingFleetContextRest';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 
 afterEach(() => {
   vi.unstubAllGlobals();

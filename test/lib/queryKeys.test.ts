@@ -8,7 +8,7 @@ import {
   invalidateProfile,
   invalidateVehicle,
   queryKeys,
-} from './queryKeys';
+} from '#/lib/queryKeys';
 
 describe('identity query keys', () => {
   it('scopes keys by signed-in user id', () => {

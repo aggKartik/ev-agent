@@ -1,11 +1,11 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { makePlanResult } from '#/shared/plan/testFactories';
+import { usePersistVehicleOverridesRest } from '#/features/plan/hooks/usePersistVehicleOverridesRest';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
-import { queryWrapper } from '#/test/queryHarness';
-import { usePersistVehicleOverridesRest } from './usePersistVehicleOverridesRest';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { queryWrapper } from '#test/support/queryHarness';
+import { makePlanResult } from '#test/support/testFactories';
 
 const profile: VehicleEnergyProfile = {
   ...p1Fixtures.vehicle.profile,

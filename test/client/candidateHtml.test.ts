@@ -3,7 +3,7 @@ import {
   handleCandidateHtmlRequest,
   isCandidateHtmlNavigation,
   isClientHtmlUrl,
-} from './candidateHtml';
+} from '#/client/candidateHtml';
 
 describe('candidate HTML routing', () => {
   it('redirects the document path and rewrites browser navigations', () => {

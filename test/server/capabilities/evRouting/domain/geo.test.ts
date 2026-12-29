@@ -8,7 +8,7 @@ import {
   milesBetween,
   subsampleCorridor,
   totalPolylineMiles,
-} from './geo';
+} from '#/server/capabilities/evRouting/domain/geo';
 
 const SAN_FRANCISCO: Coordinate = { lat: 37.7749, lng: -122.4194 };
 const LOS_ANGELES: Coordinate = { lat: 34.0522, lng: -118.2437 };

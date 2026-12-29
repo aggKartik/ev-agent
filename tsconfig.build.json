@@ -9,5 +9,5 @@
     "sourceMap": true
   },
   "include": ["src/main.ts", "src/server/platform/db/migrate*.ts", "src/server/platform/db/migrations/**/*.ts"],
-  "exclude": ["**/*.test.ts", "src/test"]
+  "exclude": ["**/*.test.ts", "test"]
 }

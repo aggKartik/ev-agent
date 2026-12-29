@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { makePlanResult } from '#/shared/plan/testFactories';
 import {
   NdjsonParseError,
   readNdjsonLines,
   readPlanStreamEvents,
-} from './ndjson';
+} from '#/lib/ndjson';
+import { makePlanResult } from '#test/support/testFactories';
 
 function streamFromChunks(chunks: Uint8Array[]): ReadableStream<Uint8Array> {
   return new ReadableStream({

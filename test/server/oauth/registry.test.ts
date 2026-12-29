@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UnknownProviderError } from './errors';
+import { UnknownProviderError } from '#/server/oauth/errors';
 import {
   getProviderBySlug,
   listProviders,
   registerProvider,
   tryGetProviderBySlug,
-} from './registry';
-import type { OAuthProvider } from './types';
+} from '#/server/oauth/registry';
+import type { OAuthProvider } from '#/server/oauth/types';
 
 function makeProvider(slug: string, label = slug): OAuthProvider {
   return {

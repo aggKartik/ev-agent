@@ -1,10 +1,10 @@
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { sendItineraryToTesla } from '#/server/modules/tesla/sendItinerary/service';
 import { OAuthError } from '#/server/oauth/errors';
 import type { Database } from '#/server/platform/db/types';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import type { TeslaAccessError } from '../accessError';
-import { sendItineraryToTesla } from './service';
+import { makePlanResult } from '#test/support/testFactories';
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('#/server/capabilities/vehicles/store', () => ({
   getVehicle: mocks.getVehicle,
 }));
 
-vi.mock('../fleetReader', () => ({
+vi.mock('#/server/modules/tesla/fleetReader', () => ({
   readTeslaFleetForDriver: mocks.loadFleet,
 }));
 
@@ -32,7 +32,7 @@ vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
   sendTeslaNavigationWaypoints: mocks.sendWaypoints,
 }));
 
-vi.mock('./capability', () => ({
+vi.mock('#/server/modules/tesla/sendItinerary/capability', () => ({
   getSendItineraryCapability: mocks.getCapability,
 }));
 

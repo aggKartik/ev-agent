@@ -1,4 +1,4 @@
-import type { PlanResult, PlanStop } from './contracts';
+import type { PlanResult, PlanStop } from '#/shared/plan/contracts';
 
 export const testPlanStop = {
   id: 'start',

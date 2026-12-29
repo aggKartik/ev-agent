@@ -1,12 +1,12 @@
 import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { VehiclesModule } from '#/server/modules/vehicles/vehicles.module';
 import {
   createNestHttpTestDriver,
   listenGuardedNestApp,
   registerNestHttpServer,
-} from '#/server/platform/http/nestTestApp';
-import { VehiclesModule } from './vehicles.module';
+} from '#test/support/nestTestApp';
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),

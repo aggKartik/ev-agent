@@ -1,5 +1,5 @@
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
-import { makePlanResult } from '#/shared/plan/testFactories';
+import { makePlanResult } from '#test/support/testFactories';
 
 /** P1-shaped fixtures for candidate client development and tests. */
 export const p1Fixtures = {

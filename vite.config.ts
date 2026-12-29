@@ -50,18 +50,22 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
-      include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
-      setupFiles: ['./src/test/setup.ts'],
+      include: ['test/**/*.test.{ts,tsx}'],
+      setupFiles: ['./test/support/setup.ts'],
       coverage: {
         provider: 'istanbul',
         reporter: ['text', 'json'],
         reportsDirectory: 'coverage',
-        include: ['src/**/*.{ts,tsx}'],
-        exclude: [
-          'src/**/*.test.{ts,tsx}',
-          'src/test/**',
-          'src/server/platform/db/migrations/**',
+        include: [
+          'src/**/*.{ts,tsx}',
+          'test/support/currentLocationHarness.ts',
+          'test/support/nestTestApp.ts',
+          'test/support/p1Fixtures.ts',
+          'test/support/planAddressFieldHarness.tsx',
+          'test/support/planAddressFieldSetup.ts',
+          'test/support/testFactories.ts',
         ],
+        exclude: ['src/server/platform/db/migrations/**'],
       },
     },
   };

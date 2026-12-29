@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createCandidateQueryClient } from './queryClient';
-import { createCandidateRouter } from './router';
+import { createCandidateQueryClient } from '#/client/queryClient';
+import { createCandidateRouter } from '#/client/router';
 
 describe('candidate client router', () => {
   it('registers the UI routes only', () => {

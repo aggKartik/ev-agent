@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Coordinate } from '#/lib/geoTypes';
 
-vi.mock('../../domain/decodePolyline', () => ({
+vi.mock('#/server/capabilities/evRouting/domain/decodePolyline', () => ({
   decodeGoogleEncodedPolyline: vi.fn<() => Coordinate[]>(() => {
     throw new Error('bad polyline');
   }),
@@ -9,7 +9,9 @@ vi.mock('../../domain/decodePolyline', () => ({
 
 describe('corridorCoordsFromTomTomLegs decode fallback', () => {
   it('uses raw points when encoded polyline decoding fails', async () => {
-    const { corridorCoordsFromTomTomLegs } = await import('./legs');
+    const { corridorCoordsFromTomTomLegs } = await import(
+      '#/server/capabilities/evRouting/adapters/tomtom/legs'
+    );
 
     const corridor = corridorCoordsFromTomTomLegs([
       {

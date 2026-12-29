@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { itineraryStopsToTeslaWaypoints } from '#/server/modules/tesla/sendItinerary/waypoints';
 import {
   makePlanResult,
   makePlanStop,
   testPlanStop,
-} from '#/shared/plan/testFactories';
-import { itineraryStopsToTeslaWaypoints } from './waypoints';
+} from '#test/support/testFactories';
 
 const endStop = makePlanStop({
   id: 'end',

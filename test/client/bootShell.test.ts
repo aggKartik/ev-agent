@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it } from 'vitest';
-import { hideBootShellWhenRootHasContent } from './bootShell';
+import { hideBootShellWhenRootHasContent } from '#/client/bootShell';
 
 afterEach(() => {
   document.body.innerHTML = '';

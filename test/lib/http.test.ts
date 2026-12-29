@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, HttpError } from './http';
-import { p1Fixtures } from './p1Fixtures';
+import { apiRequest, HttpError } from '#/lib/http';
+import { p1Fixtures } from '#test/support/p1Fixtures';
 
 afterEach(() => {
   vi.unstubAllGlobals();

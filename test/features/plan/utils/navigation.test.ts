@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { navigateBackToDashboard, parsePlanSearch } from './navigation';
+import {
+  navigateBackToDashboard,
+  parsePlanSearch,
+} from '#/features/plan/utils/navigation';
 
 describe('parsePlanSearch', () => {
   it('keeps the dashboard marker used when dashboard opens plan', () => {

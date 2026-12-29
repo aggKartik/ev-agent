@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import {
+  findCatalogEntry,
+  VEHICLE_CATALOG,
+} from '#/server/capabilities/vehicles/domain/catalog';
 import { evConnectorSlugSchema } from '#/shared/plan/contracts';
-import { findCatalogEntry, VEHICLE_CATALOG } from './catalog';
 
 describe('VEHICLE_CATALOG', () => {
   it('every row has at least one valid connector', () => {

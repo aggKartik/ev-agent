@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { upsertOverrides } from './store';
+import { upsertOverrides } from '#/server/capabilities/vehicles/store';
 
 function vehicleRow() {
   return {

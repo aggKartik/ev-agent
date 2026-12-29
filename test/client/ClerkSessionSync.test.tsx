@@ -3,8 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClerkSessionSync } from './ClerkSessionSync';
-import { resetClerkSessionForTests, waitForClerkReady } from './clerkSession';
+import { ClerkSessionSync } from '#/client/ClerkSessionSync';
+import {
+  resetClerkSessionForTests,
+  waitForClerkReady,
+} from '#/client/clerkSession';
 
 const auth = {
   isLoaded: false,

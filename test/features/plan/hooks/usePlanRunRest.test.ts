@@ -1,15 +1,15 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePlanFlowStore } from '#/features/plan/store';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { jsonResponse } from '#/test/queryHarness';
 import {
   usePlanCancelRest,
   usePlanStreamSubscriptionRest,
   usePlanSubmitRest,
-} from './usePlanRunRest';
+} from '#/features/plan/hooks/usePlanRunRest';
+import { usePlanFlowStore } from '#/features/plan/store';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse } from '#test/support/queryHarness';
+import { makePlanResult } from '#test/support/testFactories';
 
 const runId = '11111111-1111-4111-8111-111111111111';
 

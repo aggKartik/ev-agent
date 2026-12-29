@@ -3,10 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
+import { useDashboardSummaryRest } from '#/features/dashboard/hooks/useDashboardSummaryRest';
 import { queryKeys } from '#/lib/queryKeys';
-import { jsonResponse, queryWrapper } from '#/test/queryHarness';
-import { useDashboardSummaryRest } from './useDashboardSummaryRest';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { planStreamEventSchema } from '#/shared/plan/contracts';
-import { makePlanResult } from '#/shared/plan/testFactories';
 import {
   addressLookupSchema,
   cancelRunSchema,
@@ -12,7 +10,9 @@ import {
   vehicleReadSchema,
   vehicleSelectionResponseSchema,
   vehicleSelectionSchema,
-} from './contracts';
+} from '#/shared/http/contracts';
+import { planStreamEventSchema } from '#/shared/plan/contracts';
+import { makePlanResult } from '#test/support/testFactories';
 
 describe('HTTP contracts', () => {
   it('decodes wire dates and nullable accounts', () => {

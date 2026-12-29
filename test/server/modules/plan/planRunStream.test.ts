@@ -1,11 +1,15 @@
 import type { Kysely } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { claimedPlanRunEvents } from '#/server/modules/plan/planRunStream';
+import {
+  claimPlanRun,
+  finishPlanRun,
+  getPlanRunStatus,
+} from '#/server/modules/plan/runStore';
+import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
 import type { Database } from '#/server/platform/db/types';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { claimedPlanRunEvents } from './planRunStream';
-import { claimPlanRun, finishPlanRun, getPlanRunStatus } from './runStore';
-import { runPlanAgentWithProgress } from './streamProgress';
+import { makePlanResult } from '#test/support/testFactories';
 
 vi.mock('node:timers/promises', () => ({
   setTimeout: (
@@ -31,14 +35,14 @@ vi.mock('node:timers/promises', () => ({
     }),
 }));
 
-vi.mock('./runStore', () => ({
+vi.mock('#/server/modules/plan/runStore', () => ({
   claimPlanRun: vi.fn(),
   finishPlanRun: vi.fn(),
   getPlanRunStatus: vi.fn(),
   PLAN_RUN_TIMEOUT_MS: 90_000,
 }));
 
-vi.mock('./streamProgress', () => ({
+vi.mock('#/server/modules/plan/streamProgress', () => ({
   runPlanAgentWithProgress: vi.fn(),
 }));
 

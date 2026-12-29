@@ -1,14 +1,14 @@
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
-import type { Database } from '#/server/platform/db/types';
-import { TeslaAccessError } from './accessError';
+import { TeslaAccessError } from '#/server/modules/tesla/accessError';
 import {
   getTeslaCurrentLocation,
   getTeslaVehiclePrefill,
   listTeslaVehicles,
   refreshTeslaVehicles,
-} from './fleetProcedures';
+} from '#/server/modules/tesla/fleetProcedures';
+import type { Database } from '#/server/platform/db/types';
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('#/server/capabilities/vehicles/store', () => ({
   getVehicle: mocks.getVehicle,
 }));
 
-vi.mock('./fleetReader', () => ({
+vi.mock('#/server/modules/tesla/fleetReader', () => ({
   readTeslaFleetForDriver: mocks.readFleet,
   readTeslaFleetSnapshot: mocks.readSnapshot,
 }));

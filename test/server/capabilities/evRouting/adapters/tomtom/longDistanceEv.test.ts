@@ -4,12 +4,12 @@ import {
   buildTomTomChargingConnectorBlocks,
   connectorSlugsToTomTomDcPlugTypes,
   consumptionWhPerMileToInkWhPerHundredKm,
-} from './chargingParams';
+} from '#/server/capabilities/evRouting/adapters/tomtom/chargingParams';
 import {
   corridorCoordsFromTomTomLegs,
   extractChargeAnchorsFromTomTomLegs,
   type TomTomLeg,
-} from './legs';
+} from '#/server/capabilities/evRouting/adapters/tomtom/legs';
 
 describe('consumptionWhPerMileToInkWhPerHundredKm', () => {
   it('converts traction Wh/mi to LDEV pairs scale', () => {

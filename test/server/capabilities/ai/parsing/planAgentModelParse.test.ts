@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { recoverPlanResultFromRepairedModelText } from '#/server/capabilities/ai/parsing/planAgentModelParse';
 import { planRequestSchema } from '#/shared/plan/contracts';
-import { recoverPlanResultFromRepairedModelText } from './planAgentModelParse';
 
 const baseRequest = planRequestSchema.parse({
   from: { full: 'Origin St', coordinate: { lat: 37.77, lng: -122.42 } },

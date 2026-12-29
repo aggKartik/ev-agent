@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { createProgressEmitter } from '#/server/modules/plan/streamProgressEvents';
 import type {
   PlanResult,
   PlanStop,
   PlanStreamEvent,
 } from '#/shared/plan/contracts';
-import { createProgressEmitter } from './streamProgressEvents';
 
 const stop = {
   id: 'stop-1',

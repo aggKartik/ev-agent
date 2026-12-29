@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  readTeslaFleetForDriver,
+  readTeslaFleetSnapshot,
+} from '#/server/modules/tesla/fleetReader';
 import { NotLinkedError, OAuthError } from '#/server/oauth/errors';
-import { readTeslaFleetForDriver, readTeslaFleetSnapshot } from './fleetReader';
 
 const mocks = vi.hoisted(() => ({
   loadFleet: vi.fn(),

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { diffOverrides } from '#/server/capabilities/vehicles/domain/diffOverrides';
 import {
   PLAN_DEFAULT_BATTERY_CAPACITY_KWH,
   PLAN_DEFAULT_CONNECTOR_TYPES,
   PLAN_DEFAULT_CONSUMPTION_WH_PER_MILE,
   PLAN_DEFAULT_USABLE_RANGE_MILES,
 } from '#/shared/plan/constants';
-import { diffOverrides } from './diffOverrides';
 
 const TESLA_2024 = { make: 'Tesla', model: 'Model 3', year: '2024' } as const;
 

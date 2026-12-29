@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { formatRequestedActivities } from '#/server/capabilities/ai/prompts/planAgentActivityFormatting';
+import {
+  buildSystemPrompt,
+  buildUserPrompt,
+} from '#/server/capabilities/ai/prompts/planAgentPrompts';
 import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
 import { planRequestSchema } from '#/shared/plan/contracts';
-import { formatRequestedActivities } from './planAgentActivityFormatting';
-import { buildSystemPrompt, buildUserPrompt } from './planAgentPrompts';
 
 const request = planRequestSchema.parse({
   from: {

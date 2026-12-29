@@ -2,9 +2,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { jsonResponse, queryWrapper } from '#/test/queryHarness';
-import { OnboardingPage } from './OnboardingPage';
+import { OnboardingPage } from '#/client/pages/OnboardingPage';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 
 vi.mock('@clerk/react', () => ({
   Show: () => null,

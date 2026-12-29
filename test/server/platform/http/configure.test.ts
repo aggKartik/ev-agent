@@ -3,10 +3,10 @@ import { Body, Controller, Get, Post } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { AppModule } from '#/app.module';
+import { configureHttp } from '#/server/platform/http/configure';
+import { Public } from '#/server/platform/http/driver';
+import { ZodPipe } from '#/server/platform/http/validation';
 import { profilePatchSchema } from '#/shared/http/contracts';
-import { configureHttp } from './configure';
-import { Public } from './driver';
-import { ZodPipe } from './validation';
 
 @Controller('api/probe')
 class ProbeController {

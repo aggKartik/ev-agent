@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
+import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import {
   PLAN_DEFAULT_BATTERY_CAPACITY_KWH,
   PLAN_DEFAULT_CONNECTOR_TYPES,
   PLAN_DEFAULT_CONSUMPTION_WH_PER_MILE,
   PLAN_DEFAULT_USABLE_RANGE_MILES,
 } from '#/shared/plan/constants';
-import { resolveEnergyProfile } from './resolveEnergyProfile';
-import type { VehicleRow } from './types';
 
 function row(overrides: Partial<VehicleRow> = {}): VehicleRow {
   return {

@@ -6,17 +6,17 @@ import {
 } from '#/server/capabilities/addresses/adapters/mapbox/retrieve';
 import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapters/mapbox/suggest';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
-import type { Driver } from '#/server/platform/http/driver';
-import {
-  listenGuardedNestApp,
-  registerNestHttpServer,
-} from '#/server/platform/http/nestTestApp';
-import { getPlanActivityCatalog } from '#/shared/plan/helpers';
 import {
   PLANNING_FLEET_READER,
   type PlanningFleetReader,
-} from './liveBatteryForContext';
-import { PlanningInputsModule } from './planning-inputs.module';
+} from '#/server/modules/plan/liveBatteryForContext';
+import { PlanningInputsModule } from '#/server/modules/plan/planning-inputs.module';
+import type { Driver } from '#/server/platform/http/driver';
+import { getPlanActivityCatalog } from '#/shared/plan/helpers';
+import {
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#test/support/nestTestApp';
 
 vi.mock('#/server/capabilities/addresses/adapters/mapbox/retrieve', () => ({
   retrieveAddressViaMapbox: vi.fn(),

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  mintPartnerAccessToken,
+  registerPartnerDomain,
+} from '#/server/integrations/tesla/fleet/partner';
 import { OAuthError } from '#/server/oauth/errors';
-import { mintPartnerAccessToken, registerPartnerDomain } from './partner';
 
 describe('mintPartnerAccessToken', () => {
   const originalFetch = globalThis.fetch;

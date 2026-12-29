@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { postgresPoolConnection, postgresSslConfig } from './postgresSsl';
+import {
+  postgresPoolConnection,
+  postgresSslConfig,
+} from '#/server/platform/db/postgresSsl';
 
 describe('postgresSslConfig', () => {
   it('leaves local Docker URLs without TLS', () => {

@@ -3,7 +3,7 @@ import {
   connectorSetsDifferForOverride,
   numericValuesDifferForOverride,
   VEHICLE_NUMERIC_OVERRIDE_EPSILON,
-} from './overrideCompare';
+} from '#/shared/vehicles/overrideCompare';
 
 describe('overrideCompare', () => {
   it('numericValuesDifferForOverride respects VEHICLE_NUMERIC_OVERRIDE_EPSILON', () => {

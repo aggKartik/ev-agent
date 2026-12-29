@@ -5,6 +5,8 @@ import type { RequestHandler } from 'express';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { hasVehicle } from '#/server/capabilities/vehicles/store';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
+import { authorizedParties } from '#/server/modules/users/authorizedParties';
+import { IdentityModule } from '#/server/modules/users/identity.module';
 import { generateChallenge } from '#/server/oauth/pkce';
 import {
   deleteLinkedAccount,
@@ -14,8 +16,6 @@ import {
 import { db } from '#/server/platform/db';
 import { configureHttp } from '#/server/platform/http/configure';
 import { getOrLinkUserByClerkId } from '#/server/users';
-import { authorizedParties } from './authorizedParties';
-import { IdentityModule } from './identity.module';
 
 const clerk = vi.hoisted(() => ({
   getUser: vi.fn(),

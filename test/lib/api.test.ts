@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { makePlanResult } from '#/shared/plan/testFactories';
 import {
   cancelPlanRunRequest,
   getMe,
@@ -10,8 +9,9 @@ import {
   getVehicle,
   requestTeslaNavigation,
   reservePlanRun,
-} from './api';
-import { p1Fixtures } from './p1Fixtures';
+} from '#/lib/api';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { makePlanResult } from '#test/support/testFactories';
 
 afterEach(() => {
   vi.unstubAllGlobals();

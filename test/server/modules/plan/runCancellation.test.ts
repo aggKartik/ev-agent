@@ -1,8 +1,14 @@
 import type { Kysely } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  cancelPlanRun,
+  stopWhenRunCanceled,
+} from '#/server/modules/plan/runCancellation';
+import {
+  getPlanRunStatus,
+  requestPlanCancellation,
+} from '#/server/modules/plan/runStore';
 import type { Database } from '#/server/platform/db/types';
-import { cancelPlanRun, stopWhenRunCanceled } from './runCancellation';
-import { getPlanRunStatus, requestPlanCancellation } from './runStore';
 
 vi.mock('node:timers/promises', () => ({
   setTimeout: (
@@ -28,7 +34,7 @@ vi.mock('node:timers/promises', () => ({
     }),
 }));
 
-vi.mock('./runStore', () => ({
+vi.mock('#/server/modules/plan/runStore', () => ({
   getPlanRunStatus: vi.fn(),
   requestPlanCancellation: vi.fn(),
 }));

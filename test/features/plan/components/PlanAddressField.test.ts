@@ -2,12 +2,12 @@
 import { createElement, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserApiProvider } from '#/features/api/browserApi';
-import { PlanAddressField } from './PlanAddressField';
-import { assertListboxSurvivesDebouncedEdit } from './planAddressFieldHarness';
+import { PlanAddressField } from '#/features/plan/components/PlanAddressField';
+import { assertListboxSurvivesDebouncedEdit } from '#test/support/planAddressFieldHarness';
 import {
   suggestionsForQuery,
   useAddressFieldTestTimers,
-} from './planAddressFieldSetup';
+} from '#test/support/planAddressFieldSetup';
 
 const restMock = vi.hoisted(() => ({
   useSuggest: vi.fn(),

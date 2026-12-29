@@ -2,11 +2,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PlanPage } from '#/client/pages/PlanPage';
 import { usePlanFlowStore } from '#/features/plan/store';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { jsonResponse, queryWrapper } from '#/test/queryHarness';
-import { PlanPage } from './PlanPage';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
+import { makePlanResult } from '#test/support/testFactories';
 
 vi.mock('@clerk/react', () => {
   const signOut = vi.fn();

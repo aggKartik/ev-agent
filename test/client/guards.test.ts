@@ -1,14 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { resetClerkSessionForTests } from './clerkSession';
+import { resetClerkSessionForTests } from '#/client/clerkSession';
 import {
   isForceOnboarding,
   loadCachedMe,
   resolveOnboardedGate,
   resolveOnboardingGate,
   resolveSignedInGate,
-} from './guards';
+} from '#/client/guards';
+import { p1Fixtures } from '#test/support/p1Fixtures';
 
 afterEach(() => {
   vi.unstubAllGlobals();

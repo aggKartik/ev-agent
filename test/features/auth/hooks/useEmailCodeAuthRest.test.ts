@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useEmailCodeAuthRest } from './useEmailCodeAuthRest';
+import { useEmailCodeAuthRest } from '#/features/auth/hooks/useEmailCodeAuthRest';
 
 const navigate = vi.fn();
 const signIn = {

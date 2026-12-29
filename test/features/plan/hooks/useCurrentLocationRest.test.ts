@@ -1,8 +1,7 @@
 /** @vitest-environment jsdom */
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { p1Fixtures } from '#/lib/p1Fixtures';
-import { jsonResponse, queryWrapper } from '#/test/queryHarness';
+import { useCurrentLocationRest } from '#/features/plan/hooks/useCurrentLocationRest';
 import {
   expectDeniedLookup,
   expectDeviceLocation,
@@ -12,8 +11,9 @@ import {
   stubDeniedGeolocation,
   stubDeviceGeolocation,
   stubMissingGeolocation,
-} from './currentLocationHarness';
-import { useCurrentLocationRest } from './useCurrentLocationRest';
+} from '#test/support/currentLocationHarness';
+import { p1Fixtures } from '#test/support/p1Fixtures';
+import { jsonResponse, queryWrapper } from '#test/support/queryHarness';
 
 afterEach(() => {
   vi.unstubAllGlobals();

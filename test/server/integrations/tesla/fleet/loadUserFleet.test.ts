@@ -1,7 +1,11 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import {
+  getCached,
+  invalidate,
+  setCached,
+} from '#/server/integrations/tesla/fleet/cache';
+import { loadTeslaFleetVehiclesForInternalUser } from '#/server/integrations/tesla/fleet/loadUserFleet';
 import { NotLinkedError } from '#/server/oauth/errors';
-import { getCached, invalidate, setCached } from './cache';
-import { loadTeslaFleetVehiclesForInternalUser } from './loadUserFleet';
 
 const mocks = vi.hoisted(() => ({
   getLinkedStatus: vi.fn(),
@@ -22,7 +26,7 @@ vi.mock('#/server/integrations/tesla/config', () => ({
   teslaRegion: () => 'na',
 }));
 
-vi.mock('./fleet-api', () => ({
+vi.mock('#/server/integrations/tesla/fleet/fleet-api', () => ({
   fetchVehiclesWithState: mocks.fetchVehiclesWithState,
 }));
 

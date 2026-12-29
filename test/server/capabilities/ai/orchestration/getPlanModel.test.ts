@@ -17,7 +17,9 @@ vi.mock('@ai-sdk/google', () => ({
   createGoogleGenerativeAI,
 }));
 
-const { getPlanModel } = await import('./getPlanModel');
+const { getPlanModel } = await import(
+  '#/server/capabilities/ai/orchestration/getPlanModel'
+);
 
 describe('getPlanModel', () => {
   const original = {

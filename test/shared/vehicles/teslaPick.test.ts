@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickTeslaVehicleForIdentity } from './teslaPick';
+import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
 
 describe('pickTeslaVehicleForIdentity', () => {
   const vehicles = [

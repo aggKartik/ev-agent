@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { usePlanFlowStore } from '#/features/plan/store';
 import type {
   PlanRequest,
   PlanResult,
   PlanStop,
 } from '#/shared/plan/contracts';
-import { usePlanFlowStore } from './store';
 
 const baseRequest = {
   from: { full: 'Origin', coordinate: { lat: 37.77, lng: -122.42 } },

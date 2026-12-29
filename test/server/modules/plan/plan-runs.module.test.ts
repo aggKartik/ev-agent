@@ -1,34 +1,37 @@
 import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { env } from '#/lib/env';
-import type { Driver } from '#/server/platform/http/driver';
-import {
-  listenGuardedNestApp,
-  registerNestHttpServer,
-} from '#/server/platform/http/nestTestApp';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { PlanRunsModule } from './plan-runs.module';
-import { claimedPlanRunEvents } from './planRunStream';
-import { waitForPlanCancellation } from './runCancellation';
+import { PlanRunsModule } from '#/server/modules/plan/plan-runs.module';
+import { claimedPlanRunEvents } from '#/server/modules/plan/planRunStream';
+import { waitForPlanCancellation } from '#/server/modules/plan/runCancellation';
 import {
   claimPlanRun,
   getOwnedPlanRunStatus,
   requestPlanCancellation,
   reservePlanRun,
-} from './runStore';
+} from '#/server/modules/plan/runStore';
+import type { Driver } from '#/server/platform/http/driver';
+import {
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#test/support/nestTestApp';
+import { makePlanResult } from '#test/support/testFactories';
 
-vi.mock('./runStore', () => ({
+vi.mock('#/server/modules/plan/runStore', () => ({
   claimPlanRun: vi.fn(),
   finishPlanRun: vi.fn(),
   getOwnedPlanRunStatus: vi.fn(),
   requestPlanCancellation: vi.fn(),
   reservePlanRun: vi.fn(),
 }));
-vi.mock('./planRunStream', () => ({
+vi.mock('#/server/modules/plan/planRunStream', () => ({
   claimedPlanRunEvents: vi.fn(),
 }));
-vi.mock('./runCancellation', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./runCancellation')>();
+vi.mock('#/server/modules/plan/runCancellation', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('#/server/modules/plan/runCancellation')
+    >();
   return { ...actual, waitForPlanCancellation: vi.fn() };
 });
 

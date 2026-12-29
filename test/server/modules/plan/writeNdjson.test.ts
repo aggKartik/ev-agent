@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import type { Response } from 'express';
 import { expect, it, vi } from 'vitest';
+import { writeNdjson } from '#/server/modules/plan/writeNdjson';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
-import { writeNdjson } from './writeNdjson';
 
 const event: PlanStreamEvent = {
   type: 'progress',

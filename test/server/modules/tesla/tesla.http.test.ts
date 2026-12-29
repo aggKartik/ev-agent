@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { TeslaModule } from '#/server/modules/tesla/tesla.module';
 import {
   createNestHttpTestDriver,
   listenGuardedNestApp,
   registerNestHttpServer,
-} from '#/server/platform/http/nestTestApp';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { TeslaAccessError } from './accessError';
-import { TeslaModule } from './tesla.module';
+} from '#test/support/nestTestApp';
+import { makePlanResult } from '#test/support/testFactories';
 
 const mocks = vi.hoisted(() => ({
   capability: vi.fn(),
@@ -18,16 +18,16 @@ const mocks = vi.hoisted(() => ({
   sendWaypoints: vi.fn(),
 }));
 
-vi.mock('./sendItinerary/capability', () => ({
+vi.mock('#/server/modules/tesla/sendItinerary/capability', () => ({
   getSendItineraryCapability: mocks.capability,
 }));
-vi.mock('./sendItinerary/service', () => ({
+vi.mock('#/server/modules/tesla/sendItinerary/service', () => ({
   sendItineraryToTesla: mocks.sendItinerary,
 }));
 vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
   sendTeslaNavigationWaypoints: mocks.sendWaypoints,
 }));
-vi.mock('./fleetReader', () => ({
+vi.mock('#/server/modules/tesla/fleetReader', () => ({
   readTeslaFleetSnapshot: mocks.readSnapshot,
   readTeslaFleetForDriver: mocks.readFleet,
 }));

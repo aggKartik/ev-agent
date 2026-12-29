@@ -15,6 +15,8 @@ import {
 import { env } from '#/lib/env';
 import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
 import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
+import { PlanRunsModule } from '#/server/modules/plan/plan-runs.module';
+import { claimPlanRun, reservePlanRun } from '#/server/modules/plan/runStore';
 import { createDb } from '#/server/platform/db/createDb';
 import { up as createUsers } from '#/server/platform/db/migrations/001_initial_tables';
 import { up as addClerkIds } from '#/server/platform/db/migrations/003_users_clerk_id';
@@ -24,9 +26,7 @@ import { configureHttp } from '#/server/platform/http/configure';
 import type { Driver, DriverRequest } from '#/server/platform/http/driver';
 import { planRunSchema } from '#/shared/http/contracts';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
-import { makePlanResult } from '#/shared/plan/testFactories';
-import { PlanRunsModule } from './plan-runs.module';
-import { claimPlanRun, reservePlanRun } from './runStore';
+import { makePlanResult } from '#test/support/testFactories';
 
 vi.mock('#/server/capabilities/ai/orchestration/planAgent', () => ({
   runPlanAgent: vi.fn(),

@@ -3,7 +3,7 @@ import {
   getSendItineraryCapability,
   SEND_ITINERARY_MISSING_PROXY_MESSAGE,
   SEND_ITINERARY_UNVERIFIED_PROXY_MESSAGE,
-} from './capability';
+} from '#/server/modules/tesla/sendItinerary/capability';
 
 const mocks = vi.hoisted(() => ({
   proxyUrl: vi.fn(),
