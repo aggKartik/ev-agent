@@ -1,4 +1,3 @@
-import { once } from 'node:events';
 import {
   Body,
   Controller,
@@ -17,11 +16,7 @@ import { ApiError } from '#/server/platform/http/problem';
 import { ZodPipe } from '#/server/platform/http/validation';
 import { logPlan } from '#/server/platform/planLog';
 import { cancelRunSchema, type PlanRun } from '#/shared/http/contracts';
-import {
-  type PlanRequest,
-  type PlanStreamEvent,
-  planRequestSchema,
-} from '#/shared/plan/contracts';
+import { type PlanRequest, planRequestSchema } from '#/shared/plan/contracts';
 import { claimedPlanRunEvents } from './planRunStream';
 import { waitForPlanCancellation } from './runCancellation';
 import {
@@ -31,6 +26,7 @@ import {
   requestPlanCancellation,
   reservePlanRun,
 } from './runStore';
+import { writeNdjson } from './writeNdjson';
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -147,28 +143,61 @@ async function streamClaimedRun(
 
   const closing = abortWhenClientLeaves(response);
   try {
-    for await (const event of claimedPlanRunEvents(
-      driver.db,
-      identity,
-      payload,
-      closing.signal,
-    )) {
-      if (closing.signal.aborted) break;
-      await writeNdjson(response, event);
-    }
+    await writeClaimedEvents(driver, identity, payload, response, closing);
   } catch (error) {
-    logPlan('execution', 'failed', { runId: identity.runId, error });
-    if (!response.writableEnded) {
-      await finishPlanRun(driver.db, identity, 'failed').catch(() => {});
-      await writeNdjson(response, {
-        type: 'error',
-        message: INTERRUPTED_MESSAGE,
-      }).catch(() => {});
-    }
+    await reportStreamFailure(driver, identity, response, closing, error);
   } finally {
     closing.dispose();
-    if (!response.writableEnded) response.end();
+    endOpenResponse(response);
   }
+}
+
+async function writeClaimedEvents(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+  payload: PlanRequest,
+  response: Response,
+  closing: { signal: AbortSignal },
+) {
+  for await (const event of claimedPlanRunEvents(
+    driver.db,
+    identity,
+    payload,
+    closing.signal,
+  )) {
+    if (closing.signal.aborted) break;
+    await writeNdjson(response, event, closing.signal);
+    if (closing.signal.aborted) break;
+  }
+}
+
+async function reportStreamFailure(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+  response: Response,
+  closing: { signal: AbortSignal },
+  error: unknown,
+) {
+  logPlan('execution', 'failed', { runId: identity.runId, error });
+  if (clientAlreadyGone(response, closing.signal)) return;
+  await finishPlanRun(driver.db, identity, 'failed').catch(() => {});
+  await writeNdjson(
+    response,
+    {
+      type: 'error',
+      message: INTERRUPTED_MESSAGE,
+    },
+    closing.signal,
+  ).catch(() => {});
+}
+
+function clientAlreadyGone(response: Response, signal: AbortSignal) {
+  return signal.aborted || response.destroyed || response.writableEnded;
+}
+
+function endOpenResponse(response: Response) {
+  if (response.writableEnded || response.destroyed) return;
+  response.end();
 }
 
 function cancelConflict(runId: string): never {
@@ -234,13 +263,6 @@ function abortWhenClientLeaves(response: Response) {
     signal: closing.signal,
     dispose: () => response.off('close', onClose),
   };
-}
-
-async function writeNdjson(response: Response, event: PlanStreamEvent) {
-  const line = `${JSON.stringify(event)}\n`;
-  if (!response.write(line)) await once(response, 'drain');
-  const flush = (response as Response & { flush?: () => void }).flush;
-  flush?.();
 }
 
 @Controller('api/plan-runs')
