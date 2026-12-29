@@ -254,6 +254,26 @@ it('maps Clerk failures to safe problems on bearer writes', async () => {
   expect(await response.text()).not.toContain('sensitive');
 });
 
+it('allows bearer writes that also send an incidental cookie', async () => {
+  const response = await patch(
+    { firstName: 'Ada' },
+    { authorization: 'Bearer test', cookie },
+  );
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    firstName: 'Ada',
+    onboarded: true,
+  });
+});
+
+it('still rejects cookie writes when Authorization is not a Clerk bearer token', async () => {
+  expect(
+    (await patch({ firstName: 'Ada' }, { cookie, authorization: 'Basic abc' }))
+      .status,
+  ).toBe(403);
+  expect(getOrLinkUserByClerkId).not.toHaveBeenCalled();
+});
+
 it('returns unknown providers as 404 and unlinked connection status', async () => {
   const path = `${api}/me/connections/`;
   expect((await fetch(`${path}unknown`, { headers: { cookie } })).status).toBe(

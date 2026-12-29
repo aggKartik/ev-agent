@@ -24,6 +24,24 @@ function isPublic(context: ExecutionContext) {
   );
 }
 
+/**
+ * Clerk Express authenticates a `Bearer` session token from Authorization
+ * before it looks at cookies, and it does not fall back to a cookie when that
+ * header is present. Match that credential source so an incidental cookie
+ * cannot force an Origin check on a bearer write. A non-Bearer Authorization
+ * header is ignored by Clerk, so cookie writes still require a trusted Origin.
+ */
+function clerkUsesBearerCredential(
+  authorization: DriverRequest['headers']['authorization'],
+) {
+  const header = Array.isArray(authorization)
+    ? authorization[0]
+    : authorization;
+  if (!header) return false;
+  const [scheme, token] = header.split(' ', 2);
+  return scheme === 'Bearer' && Boolean(token);
+}
+
 @Injectable()
 export class DriverGuard implements CanActivate {
   async canActivate(context: ExecutionContext) {
@@ -39,6 +57,7 @@ export class DriverGuard implements CanActivate {
 
     if (
       request.headers.cookie &&
+      !clerkUsesBearerCredential(request.headers.authorization) &&
       !SAFE_METHODS.has(request.method) &&
       !authorizedParties.includes(request.headers.origin ?? '')
     ) {
