@@ -24,6 +24,14 @@ export const mapChromeRecipe = defineSlotRecipe({
         background: 'night.900',
         fontFamily: 'inherit',
       },
+      // Leaflet sets touch-action:none while drag+pinch are on, which
+      // blocks the stacked mobile plan page from scrolling under a finger
+      // that starts on the map. Allow vertical page scroll below 880px.
+      '@media (max-width: 879px)': {
+        '& .leaflet-container': {
+          touchAction: 'pan-y',
+        },
+      },
       '& .leaflet-control-attribution img': {
         display: 'inline-block',
         verticalAlign: 'middle',

@@ -72,18 +72,26 @@ const planStageClass = css({
   alignItems: 'flex-start',
   px: '2.5',
   py: '2.5',
-  overflow: 'hidden',
+  // Below the plan two-column breakpoint the map and form stack, so the
+  // stage itself is the scroll container. html/body stay overflow:hidden.
+  overflowX: 'hidden',
+  overflowY: 'auto',
   '& > *': {
     width: 'full',
-    height: 'calc(100dvh - 96px)',
-    maxHeight: 'calc(100dvh - 96px)',
     minWidth: 0,
     minHeight: 0,
-    overflow: 'hidden',
   },
-  '& > * > *': {
-    height: 'full',
-    minHeight: 0,
+  '@media (min-width: 880px)': {
+    overflow: 'hidden',
+    '& > *': {
+      height: 'calc(100dvh - 96px)',
+      maxHeight: 'calc(100dvh - 96px)',
+      overflow: 'hidden',
+    },
+    '& > * > *': {
+      height: 'full',
+      minHeight: 0,
+    },
   },
 });
 
