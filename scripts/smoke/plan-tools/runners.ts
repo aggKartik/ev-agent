@@ -1,14 +1,14 @@
 import type { Tool } from 'ai';
-import { makeFindChargingStationsTool } from '#/server/capabilities/ai/tools/findChargingStations';
-import { makeGetDirectionsTool } from '#/server/capabilities/ai/tools/getDirections';
-import { makeNarrateProgressTool } from '#/server/capabilities/ai/tools/narrateProgress';
-import { makeSearchPlacesTool } from '#/server/capabilities/ai/tools/searchPlaces';
 import {
   type TomTomLdevPrefetchResult,
   tryTomTomLongDistanceEvRouteDetailed,
-} from '#/server/capabilities/evRouting/adapters/tomtom/longDistanceEv';
-import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
-import type { EvChargeStopCandidate } from '#/server/capabilities/evRouting/domain/types';
+} from '#/server/modules/ev-routing/clients/tomtom/long-distance-ev.client';
+import { GetEvRouteQuery } from '#/server/modules/ev-routing/queries/get-ev-route.query';
+import type { EvChargeStopCandidate } from '#/server/modules/ev-routing/types';
+import { makeFindChargingStationsTool } from '#/server/modules/planner/tools/find-charging-stations';
+import { makeGetDirectionsTool } from '#/server/modules/planner/tools/get-directions';
+import { makeNarrateProgressTool } from '#/server/modules/planner/tools/narrate-progress';
+import { makeSearchPlacesTool } from '#/server/modules/planner/tools/search-places';
 import {
   type PlanStreamEvent,
   planRequestSchema,
@@ -161,7 +161,7 @@ export async function runPrefetchEvRoute(
     );
   }
 
-  const plan = await computeEvRoute(request, signal);
+  const plan = await new GetEvRouteQuery().execute({ request, signal });
   const anchors = plan.chargeStopCandidates;
   console.log(
     `✓ computeEvRoute (prefetch/${plan.source}${keySet ? '' : ', no API key'})`,

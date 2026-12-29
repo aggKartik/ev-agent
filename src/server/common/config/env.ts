@@ -71,7 +71,7 @@ const envFields = {
   PLANNER_DAILY_START_LIMIT: z.coerce.number().int().positive().default(25),
 
   // Plan agent LLM. Gemini provider; see
-  // `src/server/capabilities/ai/orchestration/getPlanModel.ts`.
+  // `src/server/modules/planner/clients/plan-model.client.ts`.
   GEMINI_API_KEY: optionalNonEmpty,
   GEMINI_MODEL: z.string().optional(),
   GOOGLE_VERTEX_PROJECT: optionalNonEmpty,
