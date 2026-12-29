@@ -1,3 +1,7 @@
+/* Panda utilities must win over preflight. Declare layer order before any
+   @layer block so a later import cannot put reset after utilities. */
+@layer reset, base, tokens, recipes, utilities;
+
 @import "@fontsource/bricolage-grotesque";
 @import "@fontsource/instrument-serif";
 @import "@fontsource/inter-tight";
