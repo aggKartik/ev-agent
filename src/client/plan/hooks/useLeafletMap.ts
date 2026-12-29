@@ -16,6 +16,8 @@ type ResizeInvalidation = {
 const INITIAL_CENTER: Leaflet.LatLngExpression = [36.7, -120.5];
 const INITIAL_ZOOM = 6;
 const RESIZE_INVALIDATION_DELAYS_MS = [60, 200, 500, 1000];
+/** Matches PlanStage two-column layout; below this the plan page stacks and scrolls. */
+const STACKED_PLAN_MEDIA = '(max-width: 879px)';
 
 /**
  * Mounts a Leaflet map into the provided container element ref and returns
@@ -34,6 +36,7 @@ export function useLeafletMap(
   useEffect(() => {
     let disposed = false;
     let resizeInvalidation: ResizeInvalidation | null = null;
+    let gestureMedia: ResizeInvalidation | null = null;
 
     async function mountMap() {
       if (!elRef.current || mapRef.current) return;
@@ -50,6 +53,7 @@ export function useLeafletMap(
 
       mapRef.current = map;
       resizeInvalidation = observeMapSize(map, elRef.current);
+      gestureMedia = bindStackedPlanGestures(map);
       setMapReady(true);
     }
 
@@ -58,6 +62,7 @@ export function useLeafletMap(
     return () => {
       disposed = true;
       resizeInvalidation?.disconnect();
+      gestureMedia?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
       leafletRef.current = null;
@@ -71,12 +76,39 @@ function createLeafletMap(
   leaflet: LeafletModule,
   container: HTMLDivElement,
 ): Leaflet.Map {
+  const stacked = stackedPlanViewport();
   const map = leaflet.map(container, {
     zoomControl: false,
     attributionControl: true,
+    dragging: !stacked,
+    scrollWheelZoom: !stacked,
   });
   map.setView(INITIAL_CENTER, INITIAL_ZOOM);
   return map;
+}
+
+function stackedPlanViewport() {
+  return window.matchMedia(STACKED_PLAN_MEDIA).matches;
+}
+
+function applyStackedPlanGestures(map: Leaflet.Map, stacked: boolean) {
+  if (stacked) {
+    map.dragging?.disable();
+    map.scrollWheelZoom.disable();
+    return;
+  }
+  map.dragging?.enable();
+  map.scrollWheelZoom.enable();
+}
+
+function bindStackedPlanGestures(map: Leaflet.Map): ResizeInvalidation {
+  const media = window.matchMedia(STACKED_PLAN_MEDIA);
+  const sync = () => applyStackedPlanGestures(map, media.matches);
+  sync();
+  media.addEventListener('change', sync);
+  return {
+    disconnect: () => media.removeEventListener('change', sync),
+  };
 }
 
 function addDarkTileLayer(
