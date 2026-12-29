@@ -1,4 +1,5 @@
 import { clerkClient } from '@clerk/express';
+import { clerkFirstName } from '#/server/users/clerkFirstName';
 
 /**
  * Nest/Express Clerk Backend API helpers. The TanStack Start release path
@@ -46,11 +47,7 @@ export async function resolveExpressClerkFirstName(
   clerkUserId: string,
 ): Promise<string | null> {
   const user = await readClerkUser(clerkUserId);
-  const first = user.firstName?.trim();
-  if (first) return first;
-  const full = user.fullName?.trim();
-  if (full) return full.split(/\s+/)[0] ?? null;
-  return null;
+  return clerkFirstName(user);
 }
 
 export async function setExpressClerkUserFirstName(

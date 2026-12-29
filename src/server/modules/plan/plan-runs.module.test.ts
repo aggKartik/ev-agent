@@ -1,9 +1,11 @@
 import 'reflect-metadata';
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { env } from '#/lib/env';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
+import type { Driver } from '#/server/platform/http/driver';
+import {
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#/server/platform/http/nestTestApp';
 import { makePlanResult } from '#/shared/plan/testFactories';
 import { PlanRunsModule } from './plan-runs.module';
 import { claimedPlanRunEvents } from './planRunStream';
@@ -40,33 +42,14 @@ const events = vi.mocked(claimedPlanRunEvents);
 const requestCancel = vi.mocked(requestPlanCancellation);
 const waitCancel = vi.mocked(waitForPlanCancellation);
 
-async function createServer() {
-  const module = await Test.createTestingModule({
-    imports: [PlanRunsModule],
-  }).compile();
-  const app = module.createNestApplication({ bodyParser: false });
-  configureHttp(app);
-  // biome-ignore lint/correctness/useHookAtTopLevel: Nest application configuration
-  app.useGlobalGuards({
-    canActivate(context) {
-      context.switchToHttp().getRequest<DriverRequest>().driver = driver;
-      return true;
-    },
-  });
-  await app.listen(0, '127.0.0.1');
-  return app;
-}
-
-let app: Awaited<ReturnType<typeof createServer>>;
-let url: string;
-
-beforeAll(async () => {
-  app = await createServer();
-  url = `${await app.getUrl()}/api/plan-runs`;
-});
-afterAll(async () => {
-  await app?.close();
-});
+let url = '';
+registerNestHttpServer(
+  () => listenGuardedNestApp({ module: PlanRunsModule, driver }),
+  '/api/plan-runs',
+  (server) => {
+    url = server.url;
+  },
+);
 beforeEach(() => {
   vi.resetAllMocks();
   env.PLANNER_ENABLED = true;

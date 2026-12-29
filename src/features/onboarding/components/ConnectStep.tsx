@@ -9,7 +9,6 @@ import { OnboardingStepHeader } from '#/features/onboarding/components/StepHeade
 import { VisualPanel } from '#/features/onboarding/components/VisualPanel';
 import { getConnection, listOAuthProviders } from '#/lib/api';
 import { queryKeys } from '#/lib/queryKeys';
-import { trpc } from '#/lib/trpc';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 import { chip } from '#/styled-system/recipes/chip';
 import { connect } from '#/styled-system/recipes/connect';
@@ -17,7 +16,7 @@ import { step } from '#/styled-system/recipes/step';
 
 type TeslaFleetRow = TeslaVehicleClientRow;
 
-type ConnectStepProps = {
+export type ConnectStepProps = {
   value: string;
   onChange: (value: string) => void;
   /** Set when the OAuth callback redirected with `?connect=error&reason=…` */
@@ -34,7 +33,7 @@ type ConnectStepProps = {
   onTeslaVehicleIdChange: (teslaVehicleId: string) => void;
 };
 
-type ProviderTile = {
+export type ProviderTile = {
   slug: string;
   label: string;
   description: string;
@@ -66,7 +65,7 @@ function useReflectLinkedProvider(args: {
   }, [enabled, linked, label, currentValue, onChange]);
 }
 
-type ProviderOptionProps = {
+export type ProviderOptionProps = {
   tile: ProviderTile;
   selected: boolean;
   connectFieldValue: string;
@@ -77,7 +76,7 @@ type ProviderOptionProps = {
 
 type ProviderState = 'connected' | 'loading' | 'idle';
 
-type ProviderStatusQuery = {
+export type ProviderStatusQuery = {
   data: { linked: boolean } | undefined;
   isLoading: boolean;
 };
@@ -148,7 +147,7 @@ function ProviderStatusChip({
   );
 }
 
-function ProviderOptionView({
+export function ProviderOptionView({
   tile,
   selected,
   connectFieldValue,
@@ -230,18 +229,6 @@ function teslaVehicleOptionDetail(v: TeslaFleetRow): string | null {
   return parts.join(' ');
 }
 
-function ProviderOptionTrpc(props: ProviderOptionProps) {
-  const status = trpc.oauth.status.useQuery(
-    { provider: props.tile.slug },
-    {
-      enabled: props.tile.oauth,
-      staleTime: 0,
-      refetchOnWindowFocus: true,
-    },
-  );
-  return <ProviderOptionView {...props} status={status} />;
-}
-
 function ProviderOptionRest(props: ProviderOptionProps) {
   const { userId } = useBrowserApi();
   const status = useQuery({
@@ -260,26 +247,6 @@ function ProviderOptionRest(props: ProviderOptionProps) {
 }
 
 export default function ConnectStep(props: ConnectStepProps) {
-  const { mode } = useBrowserApi();
-  return mode === 'rest' ? (
-    <ConnectStepRest {...props} />
-  ) : (
-    <ConnectStepTrpc {...props} />
-  );
-}
-
-function ConnectStepTrpc(props: ConnectStepProps) {
-  const providers = trpc.oauth.list.useQuery(undefined, { staleTime: 60_000 });
-  return (
-    <ConnectStepView
-      {...props}
-      providers={providers.data ?? []}
-      Option={ProviderOptionTrpc}
-    />
-  );
-}
-
-function ConnectStepRest(props: ConnectStepProps) {
   const providers = useQuery({
     queryKey: queryKeys.providers(),
     queryFn: ({ signal }) => listOAuthProviders(signal),
@@ -294,7 +261,7 @@ function ConnectStepRest(props: ConnectStepProps) {
   );
 }
 
-function ConnectStepView({
+export function ConnectStepView({
   value,
   onChange,
   errorReason,

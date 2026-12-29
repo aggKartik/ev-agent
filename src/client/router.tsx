@@ -3,11 +3,12 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  Outlet,
 } from '@tanstack/react-router';
 import { parseOnboardingSearch } from '#/features/onboarding/utils/search';
 import { parsePlanSearch } from '#/features/plan/utils/navigation';
-import { ClerkSessionSync } from './ClerkSessionSync';
+import { CandidatePending } from './CandidatePending';
+import { CandidateRoot } from './CandidateRoot';
+import { waitForClerkReady } from './clerkSession';
 import { requireOnboarded, requireOnboardingAccess } from './guards';
 import { DashboardPage } from './pages/DashboardPage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -17,19 +18,18 @@ import { SignUpPage } from './pages/SignUpPage';
 import { SsoCallbackPage } from './pages/SsoCallbackPage';
 import { WelcomePage } from './pages/WelcomePage';
 
-export type CandidateRouterContext = {
+type CandidateRouterContext = {
   queryClient: QueryClient;
 };
 
 const rootRoute = createRootRouteWithContext<CandidateRouterContext>()({
-  component: function CandidateRoot() {
-    return (
-      <>
-        <ClerkSessionSync />
-        <Outlet />
-      </>
-    );
+  beforeLoad: async () => {
+    await waitForClerkReady();
   },
+  component: CandidateRoot,
+  pendingComponent: CandidatePending,
+  pendingMs: 0,
+  pendingMinMs: 0,
 });
 
 const indexRoute = createRoute({
@@ -100,7 +100,8 @@ export function createCandidateRouter(queryClient: QueryClient) {
     routeTree,
     context: { queryClient },
     defaultPreload: 'intent',
+    defaultPendingComponent: CandidatePending,
+    defaultPendingMs: 0,
+    defaultPendingMinMs: 0,
   });
 }
-
-export type CandidateRouter = ReturnType<typeof createCandidateRouter>;

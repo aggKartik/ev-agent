@@ -16,7 +16,7 @@ export function BrowserApiProvider({
   children,
 }: {
   value: BrowserApiValue;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return <BrowserApiContext value={value}>{children}</BrowserApiContext>;
 }

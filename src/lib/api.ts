@@ -20,16 +20,16 @@ import type {
   TeslaCurrentLocation,
   TeslaFleetSnapshot,
   TeslaNavigationCapability,
-  TeslaPrefillFromFleet,
+  TeslaVehicleSuggestion,
 } from '#/shared/tesla/client';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 
 /**
  * Candidate REST paths under `/api`. P1 froze profile, connection, patch,
- * lookup, cancel, and plan-run schemas. Paths for vehicle, fleet, Tesla,
- * and plan-runs follow P1 link examples plus Wave 1 sibling modules.
+ * lookup, cancel, and plan-run schemas. Vehicle, fleet, Tesla, planning,
+ * and plan-run paths match the Nest modules published on this stack.
  */
-export const apiPaths = {
+const apiPaths = {
   me: '/api/me',
   vehicle: '/api/me/vehicle',
   vehicleSelection: '/api/me/vehicle-selection',
@@ -37,9 +37,10 @@ export const apiPaths = {
   connection: (provider: string) => `/api/me/connections/${provider}`,
   teslaVehicles: (fresh = false) =>
     fresh ? '/api/me/tesla/vehicles?fresh=true' : '/api/me/tesla/vehicles',
-  teslaLocation: '/api/me/tesla/location',
-  teslaSuggestion: '/api/me/tesla/suggestion',
-  teslaNavigation: '/api/me/tesla/navigation',
+  teslaLocation: '/api/me/tesla/vehicle-location',
+  teslaSuggestion: '/api/me/tesla/vehicle-suggestion',
+  teslaNavigationCapabilities: '/api/me/tesla/navigation-capabilities',
+  teslaNavigationRequests: '/api/me/tesla/navigation-requests',
   planningContext: '/api/planning-context',
   addressSuggestions: '/api/address-suggestions',
   addressLookups: '/api/address-lookups',
@@ -92,7 +93,14 @@ export async function patchMe(
 }
 
 export async function getVehicle(signal?: AbortSignal): Promise<VehicleRead> {
-  return apiRequest<VehicleRead>(apiPaths.vehicle, { signal });
+  try {
+    return await apiRequest<VehicleRead>(apiPaths.vehicle, { signal });
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) {
+      return { vehicle: null, profile: null };
+    }
+    throw error;
+  }
 }
 
 export async function putVehicleSelection(
@@ -120,14 +128,6 @@ export async function patchVehicle(
   });
 }
 
-export async function resetVehicle(signal?: AbortSignal): Promise<void> {
-  await apiRequest<void>(apiPaths.vehicle, {
-    method: 'DELETE',
-    signal,
-    allowEmpty: true,
-  });
-}
-
 export async function listOAuthProviders(
   signal?: AbortSignal,
 ): Promise<OAuthProviderSummary[]> {
@@ -146,17 +146,6 @@ export async function getConnection(
     connectionSchema,
     await apiRequest(apiPaths.connection(provider), { signal }),
   );
-}
-
-export async function deleteConnection(
-  provider: string,
-  signal?: AbortSignal,
-): Promise<void> {
-  await apiRequest<void>(apiPaths.connection(provider), {
-    method: 'DELETE',
-    signal,
-    allowEmpty: true,
-  });
 }
 
 function asFleetSnapshot(value: unknown): TeslaFleetSnapshot {
@@ -191,8 +180,8 @@ export async function getTeslaLocation(
 
 export async function getTeslaSuggestion(
   signal?: AbortSignal,
-): Promise<TeslaPrefillFromFleet | null> {
-  return apiRequest<TeslaPrefillFromFleet | null>(apiPaths.teslaSuggestion, {
+): Promise<TeslaVehicleSuggestion> {
+  return apiRequest<TeslaVehicleSuggestion>(apiPaths.teslaSuggestion, {
     signal,
   });
 }
@@ -200,16 +189,17 @@ export async function getTeslaSuggestion(
 export async function getTeslaNavigationCapability(
   signal?: AbortSignal,
 ): Promise<TeslaNavigationCapability> {
-  return apiRequest<TeslaNavigationCapability>(apiPaths.teslaNavigation, {
-    signal,
-  });
+  return apiRequest<TeslaNavigationCapability>(
+    apiPaths.teslaNavigationCapabilities,
+    { signal },
+  );
 }
 
 export async function requestTeslaNavigation(
   body: { result: unknown; vehicleId?: string },
   signal?: AbortSignal,
 ): Promise<SendItineraryResult> {
-  return apiRequest<SendItineraryResult>(apiPaths.teslaNavigation, {
+  return apiRequest<SendItineraryResult>(apiPaths.teslaNavigationRequests, {
     method: 'POST',
     body,
     signal,
@@ -272,16 +262,6 @@ export async function reservePlanRun(
     });
   }
   return parse(planRunSchema, await response.json());
-}
-
-export async function getPlanRun(
-  runId: string,
-  signal?: AbortSignal,
-): Promise<PlanRun> {
-  return parse(
-    planRunSchema,
-    await apiRequest(apiPaths.planRun(runId), { signal }),
-  );
 }
 
 export async function cancelPlanRunRequest(

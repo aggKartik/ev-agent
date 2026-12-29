@@ -1,7 +1,5 @@
 import { Box, Stack } from 'styled-system/jsx';
 import Button from '#/components/ui/Button';
-import { useBrowserApi } from '#/features/api/browserApi';
-import { usePlanCancel } from '#/features/plan/hooks/usePlanCancel';
 import { usePlanCancelRest } from '#/features/plan/hooks/usePlanRunRest';
 import {
   type NarrationEntryKind,
@@ -118,25 +116,11 @@ function tokenForEntry(kind: NarrationEntryKind, status?: string): string {
 }
 
 export default function PlanningLog(props: PlanningLogProps) {
-  const { mode } = useBrowserApi();
-  return mode === 'rest' ? (
-    <PlanningLogRest {...props} />
-  ) : (
-    <PlanningLogTrpc {...props} />
-  );
-}
-
-function PlanningLogTrpc(props: PlanningLogProps) {
-  const cancelState = usePlanCancel();
-  return <PlanningLogView {...props} {...cancelState} />;
-}
-
-function PlanningLogRest(props: PlanningLogProps) {
   const cancelState = usePlanCancelRest();
   return <PlanningLogView {...props} {...cancelState} />;
 }
 
-function PlanningLogView({
+export function PlanningLogView({
   request,
   cancel,
   isCancelling,

@@ -295,6 +295,11 @@ it('returns unknown providers as 404 and unlinked connection status', async () =
     expect(await deleted.text()).toBe('');
   }
   expect(deleteLinkedAccount).toHaveBeenCalledWith(db, 'tesla', 42);
+  const localhostOrigin = await fetch(`${path}tesla`, {
+    method: 'DELETE',
+    headers: { cookie, origin: 'http://localhost:3000' }, // pragma: allowlist secret
+  });
+  expect(localhostOrigin.status).toBe(204);
 });
 
 it('isolates connection rows to the authenticated driver', async () => {

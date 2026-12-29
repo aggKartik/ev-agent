@@ -1,6 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
-import type { SendItineraryToTeslaState } from '#/features/plan/hooks/useSendItineraryToTesla';
+import { itinerarySendView } from '#/features/plan/hooks/itinerarySend';
+import {
+  useItinerarySend,
+  useItinerarySuccessState,
+} from '#/features/plan/hooks/useItinerarySendController';
 import {
   getTeslaNavigationCapability,
   requestTeslaNavigation,
@@ -12,7 +15,7 @@ export function useSendItineraryToTeslaRest(
   userId: string,
   result: PlanResult | null,
 ) {
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const success = useItinerarySuccessState();
   const capability = useQuery({
     queryKey: queryKeys.teslaNavigation(userId),
     queryFn: ({ signal }) => getTeslaNavigationCapability(signal),
@@ -22,44 +25,25 @@ export function useSendItineraryToTeslaRest(
     retry: false,
     mutationFn: (input: { result: PlanResult }) =>
       requestTeslaNavigation({ result: input.result }),
-    onMutate: () => {
-      setSuccessMessage(null);
-    },
-    onSuccess: (data) => {
-      setSuccessMessage(
-        `Sent ${data.stopCount} stops to ${data.vehicleDisplayName ?? 'Tesla'}.`,
-      );
-    },
+    onMutate: success.clearSuccess,
+    onSuccess: success.noteSuccess,
+  });
+  const send = useItinerarySend(result, mutation.isPending, (input) => {
+    mutation.mutate(input);
   });
 
-  const send = useCallback(() => {
-    if (!result || mutation.isPending) return;
-    mutation.mutate({ result });
-  }, [mutation, result]);
-
-  const state: SendItineraryToTeslaState = mutation.isPending
-    ? 'pending'
-    : mutation.isError
-      ? 'error'
-      : successMessage
-        ? 'success'
-        : 'idle';
-
-  const message =
-    (mutation.isError
-      ? mutation.error instanceof Error
-        ? mutation.error.message
-        : 'Could not send this itinerary.'
-      : null) ??
-    capability.data?.reason ??
-    successMessage ??
-    'Send this itinerary to your linked Tesla.';
-
-  return {
+  return itinerarySendView({
     send,
-    canSend: capability.data?.available === true,
-    state,
-    message,
-    isPending: mutation.isPending,
-  };
+    successMessage: success.successMessage,
+    pending: mutation.isPending,
+    failed: mutation.isError,
+    mutationErrorMessage:
+      mutation.error instanceof Error
+        ? mutation.error.message
+        : mutation.error
+          ? 'Could not send this itinerary.'
+          : null,
+    capabilityAvailable: capability.data?.available === true,
+    capabilityReason: capability.data?.reason ?? null,
+  });
 }

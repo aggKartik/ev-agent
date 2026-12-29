@@ -12,10 +12,6 @@ let snapshot: ClerkSessionSnapshot = {
 
 const waiters = new Set<() => void>();
 
-export function getClerkSession(): ClerkSessionSnapshot {
-  return snapshot;
-}
-
 export function setClerkSession(next: ClerkSessionSnapshot) {
   snapshot = next;
   if (!next.isLoaded) return;

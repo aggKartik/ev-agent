@@ -70,7 +70,7 @@ export async function invalidatePlanContext(
   });
 }
 
-export async function invalidateConnections(
+async function invalidateConnections(
   queryClient: QueryClient,
   userId: IdentityScope,
   provider?: string,

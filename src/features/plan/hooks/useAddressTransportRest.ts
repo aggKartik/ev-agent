@@ -4,18 +4,9 @@ import { useBrowserApi } from '#/features/api/browserApi';
 import { lookupAddress, suggestAddresses } from '#/lib/api';
 import type { Coordinate } from '#/lib/geoTypes';
 import { queryKeys } from '#/lib/queryKeys';
+import { generateSessionToken } from '#/lib/sessionToken';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';
-
-function generateSessionToken(): string {
-  if (
-    typeof globalThis !== 'undefined' &&
-    typeof globalThis.crypto?.randomUUID === 'function'
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-  return `s_${Math.random().toString(36).slice(2)}_${Date.now()}`;
-}
 
 export function useRetrieveAddressRest(
   onSelect: (address: PlanAddress) => void,

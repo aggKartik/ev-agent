@@ -4,6 +4,22 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const nestOrigin = 'http://127.0.0.1:3001';
 
+const ASSET_PREFIXES = [
+  '/src/',
+  '/@',
+  '/node_modules/',
+  '/api',
+  '/health',
+  '/.well-known',
+];
+
+function isCandidateHtmlNavigation(url: string, accept: string) {
+  return (
+    accept.includes('text/html') &&
+    ASSET_PREFIXES.every((prefix) => !url.startsWith(prefix))
+  );
+}
+
 function serveCandidateHtml(): Plugin {
   return {
     name: 'serve-candidate-html',
@@ -11,15 +27,7 @@ function serveCandidateHtml(): Plugin {
       server.middlewares.use((req, _res, next) => {
         const url = req.url ?? '/';
         const accept = req.headers.accept ?? '';
-        const isHtmlNav =
-          accept.includes('text/html') &&
-          !url.startsWith('/src/') &&
-          !url.startsWith('/@') &&
-          !url.startsWith('/node_modules/') &&
-          !url.startsWith('/api') &&
-          !url.startsWith('/health') &&
-          !url.startsWith('/.well-known');
-        if (isHtmlNav) {
+        if (isCandidateHtmlNavigation(url, accept)) {
           req.url = '/client.html';
         }
         next();
@@ -47,7 +55,9 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [serveCandidateHtml(), viteReact()],
     server: {
-      port: 5173,
+      port: 3000,
+      strictPort: true,
+      host: '127.0.0.1',
       proxy: {
         '/api': nestOrigin,
         '/health': nestOrigin,

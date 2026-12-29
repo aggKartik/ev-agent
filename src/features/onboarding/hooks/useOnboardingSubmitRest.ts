@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
+import { runOnboardingSubmit } from '#/features/onboarding/hooks/onboardingSubmitRun';
 import { clearPersisted } from '#/features/onboarding/utils/onboarding-storage';
 import { patchMe, putVehicleSelection } from '#/lib/api';
 import { invalidateOnboarding } from '#/lib/queryKeys';
@@ -13,29 +14,22 @@ export function useOnboardingSubmitRest(userId: string) {
 
   const submit = useCallback(
     async (firstNameRaw: string, formValues: { teslaVehicleId: string }) => {
-      setSubmitError(null);
       try {
-        const firstName = firstNameRaw.trim();
-        if (!firstName) return;
-
-        const tid = formValues.teslaVehicleId.trim();
-        if (!tid) {
-          setSubmitError('Pick a Tesla vehicle to continue.');
-          return;
-        }
-
-        setIsSubmitting(true);
-        await patchMe(firstName);
-        await putVehicleSelection(tid);
-        clearPersisted();
-        await invalidateOnboarding(queryClient, userId);
-        void navigate({ to: '/dashboard' });
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Could not finish setup. Try again.';
-        setSubmitError(message);
+        await runOnboardingSubmit({
+          firstNameRaw,
+          teslaVehicleId: formValues.teslaVehicleId,
+          setSubmitError,
+          write: async (firstName, teslaVehicleId) => {
+            setIsSubmitting(true);
+            await patchMe(firstName);
+            await putVehicleSelection(teslaVehicleId);
+          },
+          finish: async () => {
+            clearPersisted();
+            await invalidateOnboarding(queryClient, userId);
+            void navigate({ to: '/dashboard' });
+          },
+        });
       } finally {
         setIsSubmitting(false);
       }

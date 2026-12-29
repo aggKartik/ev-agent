@@ -1,47 +1,41 @@
 import 'reflect-metadata';
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { configureHttp } from '#/server/platform/http/configure';
-import type { Driver, DriverRequest } from '#/server/platform/http/driver';
+import { beforeEach, expect, it, vi } from 'vitest';
+import {
+  createNestHttpTestDriver,
+  listenGuardedNestApp,
+  registerNestHttpServer,
+} from '#/server/platform/http/nestTestApp';
 import { makePlanResult } from '#/shared/plan/testFactories';
 import { TeslaAccessError } from './accessError';
 import { TeslaModule } from './tesla.module';
 
 const mocks = vi.hoisted(() => ({
+  capability: vi.fn(),
   getVehicle: vi.fn(),
   readFleet: vi.fn(),
   readSnapshot: vi.fn(),
   sendItinerary: vi.fn(),
   sendWaypoints: vi.fn(),
-  capability: vi.fn(),
-}));
-
-vi.mock('#/server/capabilities/vehicles/store', () => ({
-  getVehicle: mocks.getVehicle,
-}));
-
-vi.mock('./fleetReader', () => ({
-  readTeslaFleetForDriver: mocks.readFleet,
-  readTeslaFleetSnapshot: mocks.readSnapshot,
-}));
-
-vi.mock('./sendItinerary/service', () => ({
-  sendItineraryToTesla: mocks.sendItinerary,
-}));
-
-vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
-  sendTeslaNavigationWaypoints: mocks.sendWaypoints,
 }));
 
 vi.mock('./sendItinerary/capability', () => ({
   getSendItineraryCapability: mocks.capability,
 }));
+vi.mock('./sendItinerary/service', () => ({
+  sendItineraryToTesla: mocks.sendItinerary,
+}));
+vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
+  sendTeslaNavigationWaypoints: mocks.sendWaypoints,
+}));
+vi.mock('./fleetReader', () => ({
+  readTeslaFleetSnapshot: mocks.readSnapshot,
+  readTeslaFleetForDriver: mocks.readFleet,
+}));
+vi.mock('#/server/capabilities/vehicles/store', () => ({
+  getVehicle: mocks.getVehicle,
+}));
 
-const driver: Driver = {
-  userId: 42,
-  clerkUserId: 'driver-a',
-  db: {} as Driver['db'],
-};
+const driver = createNestHttpTestDriver();
 
 const fleetCar = {
   id: '99',
@@ -66,34 +60,14 @@ const fleetCar = {
   },
 };
 
-async function createServer() {
-  const module = await Test.createTestingModule({
-    imports: [TeslaModule],
-  }).compile();
-  const app = module.createNestApplication({ bodyParser: false });
-  configureHttp(app);
-  // biome-ignore lint/correctness/useHookAtTopLevel: Nest application configuration
-  app.useGlobalGuards({
-    canActivate(context) {
-      context.switchToHttp().getRequest<DriverRequest>().driver = driver;
-      return true;
-    },
-  });
-  await app.listen(0, '127.0.0.1');
-  return app;
-}
-
-let app: Awaited<ReturnType<typeof createServer>>;
-let url: string;
-
-beforeAll(async () => {
-  app = await createServer();
-  url = `${await app.getUrl()}/api/me/tesla`;
-});
-
-afterAll(async () => {
-  await app?.close();
-});
+let url = '';
+registerNestHttpServer(
+  () => listenGuardedNestApp({ module: TeslaModule, driver }),
+  '/api/me/tesla',
+  (server) => {
+    url = server.url;
+  },
+);
 
 beforeEach(() => {
   driver.userId = 42;

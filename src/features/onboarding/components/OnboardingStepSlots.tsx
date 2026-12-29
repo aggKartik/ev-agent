@@ -1,12 +1,15 @@
-import ConnectStep from '#/features/onboarding/components/ConnectStep';
+import type { ComponentType } from 'react';
+import ConnectStep, {
+  type ConnectStepProps,
+} from '#/features/onboarding/components/ConnectStep';
 import NameStep from '#/features/onboarding/components/NameStep';
 import OnboardingConnectNotice from '#/features/onboarding/components/OnboardingConnectNotice';
 import SuccessStep from '#/features/onboarding/components/SuccessStep';
-import type { OnboardingFleetContext } from '#/features/onboarding/hooks/useOnboardingFleetContext';
 import type { OnboardingForm } from '#/features/onboarding/hooks/useOnboardingForm';
+import type { OnboardingWizardFleet } from '#/features/onboarding/types/fleet';
 import type { OnboardingFormValues } from '#/features/onboarding/types/steps';
 
-type WizardFleet = OnboardingFleetContext;
+type WizardFleet = OnboardingWizardFleet;
 
 export function NameStepSlot({
   visible,
@@ -40,12 +43,14 @@ export function ConnectStepSlot({
   formValues,
   fleet,
   connectErrorReason,
+  ConnectStepComponent = ConnectStep,
 }: {
   visible: boolean;
   form: OnboardingForm;
   formValues: OnboardingFormValues;
   fleet: WizardFleet;
   connectErrorReason: string | null;
+  ConnectStepComponent?: ComponentType<ConnectStepProps>;
 }) {
   if (!visible) return null;
   const noticeKind = pickConnectNoticeKind(fleet);
@@ -53,7 +58,7 @@ export function ConnectStepSlot({
     <>
       <form.Field name="connect">
         {(field) => (
-          <ConnectStep
+          <ConnectStepComponent
             value={field.state.value}
             onChange={field.handleChange}
             errorReason={connectErrorReason ?? undefined}

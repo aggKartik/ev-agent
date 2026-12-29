@@ -92,11 +92,7 @@ export async function throwIfNotOk(response: Response): Promise<void> {
  * Details, and fails closed on non-JSON error payloads. Callers pass
  * `AbortSignal` through to `fetch`. Mutations are never retried here.
  */
-export async function apiRequest<T>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<T> {
-  const method = (options.method ?? 'GET').toUpperCase();
+function requestHeaders(method: string, options: ApiRequestOptions): Headers {
   const headers = new Headers(options.headers);
   if (options.body !== undefined && !headers.has('Content-Type')) {
     headers.set(
@@ -107,10 +103,39 @@ export async function apiRequest<T>(
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json, application/problem+json');
   }
+  return headers;
+}
 
+function parseSuccessBody<T>(
+  status: number,
+  payload: { text: string; json: unknown; parsed: boolean },
+  allowEmpty: boolean | undefined,
+): T {
+  if (payload.text.length === 0) {
+    if (allowEmpty) return undefined as T;
+    throw new HttpError({
+      status,
+      message: 'Expected a JSON response body.',
+    });
+  }
+  if (!payload.parsed) {
+    throw new HttpError({
+      status,
+      body: payload.text,
+      message: 'Expected a JSON response body.',
+    });
+  }
+  return payload.json as T;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  const method = (options.method ?? 'GET').toUpperCase();
   const response = await fetch(path, {
     method,
-    headers,
+    headers: requestHeaders(method, options),
     credentials: 'include',
     signal: options.signal,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -121,26 +146,8 @@ export async function apiRequest<T>(
   }
 
   const payload = await readBody(response);
-
   if (!response.ok) {
     throw httpErrorFromPayload(response.status, payload);
   }
-
-  if (payload.text.length === 0) {
-    if (options.allowEmpty) return undefined as T;
-    throw new HttpError({
-      status: response.status,
-      message: 'Expected a JSON response body.',
-    });
-  }
-
-  if (!payload.parsed) {
-    throw new HttpError({
-      status: response.status,
-      body: payload.text,
-      message: 'Expected a JSON response body.',
-    });
-  }
-
-  return payload.json as T;
+  return parseSuccessBody(response.status, payload, options.allowEmpty);
 }

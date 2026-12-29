@@ -64,7 +64,7 @@ export function resolveOnboardingGate(args: {
   }
 }
 
-export async function requireSignedIn() {
+async function requireSignedIn() {
   const session = await waitForClerkReady();
   return resolveSignedInGate(session);
 }

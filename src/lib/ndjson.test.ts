@@ -57,6 +57,16 @@ describe('NDJSON reader', () => {
     );
   });
 
+  it('rejects a stream that is already aborted', async () => {
+    const encoder = new TextEncoder();
+    const body = streamFromChunks([encoder.encode('{"ok":true}\n')]);
+    const abort = new AbortController();
+    abort.abort();
+    await expect(
+      collect(readNdjsonLines(body, abort.signal)),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('accepts a final complete event without a trailing newline', async () => {
     const encoder = new TextEncoder();
     const body = streamFromChunks([

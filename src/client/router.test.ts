@@ -23,4 +23,13 @@ describe('candidate client router', () => {
     const client = createCandidateQueryClient();
     expect(client.getDefaultOptions().mutations?.retry).toBe(false);
   });
+
+  it('keeps a pending shell during route loads', () => {
+    const router = createCandidateRouter(createCandidateQueryClient());
+    expect(router.options.defaultPendingComponent).toBeTypeOf('function');
+    expect(router.options.defaultPendingMs).toBe(0);
+    expect(router.routesById.__root__.options.pendingComponent).toBeTypeOf(
+      'function',
+    );
+  });
 });

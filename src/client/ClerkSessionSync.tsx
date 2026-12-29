@@ -9,18 +9,42 @@ export function ClerkSessionSync() {
   const queryClient = useQueryClient();
   const previousUserId = useRef<string | null>(null);
 
+  // Publish during render so route beforeLoad cannot run against a stale
+  // unloaded snapshot while ClerkSessionSync's effect is still queued.
+  setClerkSession({
+    isLoaded,
+    isSignedIn: Boolean(isSignedIn),
+    userId: userId ?? null,
+  });
+
   useEffect(() => {
-    setClerkSession({
+    syncClerkSession({
       isLoaded,
       isSignedIn: Boolean(isSignedIn),
       userId: userId ?? null,
+      previousUserId,
+      queryClient,
     });
-    if (!isLoaded) return;
-    if (previousUserId.current && !userId) {
-      clearIdentityQueries(queryClient);
-    }
-    previousUserId.current = userId ?? null;
   }, [isLoaded, isSignedIn, queryClient, userId]);
 
   return null;
+}
+
+function syncClerkSession(args: {
+  isLoaded: boolean;
+  isSignedIn: boolean;
+  userId: string | null;
+  previousUserId: { current: string | null };
+  queryClient: ReturnType<typeof useQueryClient>;
+}) {
+  setClerkSession({
+    isLoaded: args.isLoaded,
+    isSignedIn: args.isSignedIn,
+    userId: args.userId,
+  });
+  if (!args.isLoaded) return;
+  if (args.previousUserId.current && !args.userId) {
+    clearIdentityQueries(args.queryClient);
+  }
+  args.previousUserId.current = args.userId;
 }

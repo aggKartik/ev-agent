@@ -1,8 +1,8 @@
 import { isTRPCClientError } from '@trpc/client';
-import { useCallback } from 'react';
-import { usePlanFlowStore, useStatus } from '#/features/plan/store';
+import { usePlanFlowStore } from '#/features/plan/store';
 import { trpcClient } from '#/lib/trpc';
 import type { PlanRequest } from '#/shared/plan/contracts';
+import { usePlanSubmitControls } from './planSubmitControls';
 import { cancelPlanRun, PLAN_CANCEL_FAILED_MESSAGE } from './usePlanCancel';
 
 function planStartErrorMessage(error: unknown) {
@@ -48,17 +48,5 @@ async function reservePlan(request: PlanRequest, attempt: symbol) {
 }
 
 export function usePlanSubmit() {
-  const status = useStatus();
-
-  const submit = useCallback((request: PlanRequest) => {
-    const attempt = usePlanFlowStore.getState().startPlanning(request);
-    if (!attempt) return false;
-    void reservePlan(request, attempt);
-    return true;
-  }, []);
-
-  return {
-    submit,
-    isSubmitting: status === 'planning' || status === 'cancelling',
-  };
+  return usePlanSubmitControls(reservePlan);
 }

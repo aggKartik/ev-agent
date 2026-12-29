@@ -4,6 +4,11 @@ import {
   cancelPlanRunRequest,
   getMe,
   getTeslaFleet,
+  getTeslaLocation,
+  getTeslaNavigationCapability,
+  getTeslaSuggestion,
+  getVehicle,
+  requestTeslaNavigation,
   reservePlanRun,
 } from './api';
 import { p1Fixtures } from './p1Fixtures';
@@ -26,6 +31,32 @@ describe('REST callers against P1 fixtures', () => {
     await expect(getMe()).resolves.toEqual(p1Fixtures.profile);
   });
 
+  it('maps a missing saved vehicle to an empty read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string) => {
+        expect(path).toBe('/api/me/vehicle');
+        return new Response(
+          JSON.stringify({
+            type: 'https://ev-agent.com/problems/vehicle-not-found',
+            title: 'Not Found',
+            status: 404,
+            detail: 'No vehicle is saved.',
+            code: 'VEHICLE_NOT_FOUND',
+          }),
+          {
+            status: 404,
+            headers: { 'content-type': 'application/problem+json' },
+          },
+        );
+      }),
+    );
+    await expect(getVehicle()).resolves.toEqual({
+      vehicle: null,
+      profile: null,
+    });
+  });
+
   it('refreshes Tesla fleet with fresh=true', async () => {
     const fetchMock = vi.fn(async (path: string) => {
       expect(path).toBe('/api/me/tesla/vehicles?fresh=true');
@@ -37,6 +68,63 @@ describe('REST callers against P1 fixtures', () => {
     await expect(getTeslaFleet({ fresh: true })).resolves.toEqual(
       p1Fixtures.fleet,
     );
+  });
+
+  it('calls the Nest Tesla location, suggestion, and navigation paths', async () => {
+    const seen: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string, init?: RequestInit) => {
+        seen.push(`${init?.method ?? 'GET'} ${path}`);
+        if (path === '/api/me/tesla/vehicle-location') {
+          return new Response(JSON.stringify(p1Fixtures.location), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (path === '/api/me/tesla/vehicle-suggestion') {
+          return new Response(
+            JSON.stringify({ linked: true, vehicle: p1Fixtures.suggestion }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (path === '/api/me/tesla/navigation-capabilities') {
+          return new Response(JSON.stringify(p1Fixtures.navigationCapability), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (path === '/api/me/tesla/navigation-requests') {
+          return new Response(
+            JSON.stringify({
+              sent: true,
+              vehicleDisplayName: 'Blue 3',
+              vinSuffix: '0001',
+              stopCount: 2,
+              command: 'navigation_waypoints_request',
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        return new Response('unexpected', { status: 500 });
+      }),
+    );
+
+    await expect(getTeslaLocation()).resolves.toEqual(p1Fixtures.location);
+    await expect(getTeslaSuggestion()).resolves.toEqual({
+      linked: true,
+      vehicle: p1Fixtures.suggestion,
+    });
+    await expect(getTeslaNavigationCapability()).resolves.toEqual(
+      p1Fixtures.navigationCapability,
+    );
+    await expect(
+      requestTeslaNavigation({ result: makePlanResult() }),
+    ).resolves.toMatchObject({ sent: true });
+    expect(seen).toEqual([
+      'GET /api/me/tesla/vehicle-location',
+      'GET /api/me/tesla/vehicle-suggestion',
+      'GET /api/me/tesla/navigation-capabilities',
+      'POST /api/me/tesla/navigation-requests',
+    ]);
   });
 
   it('reserves a plan run on 201', async () => {

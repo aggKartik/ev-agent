@@ -4,7 +4,6 @@ import ItineraryDrawer from '#/features/plan/components/ItineraryDrawer';
 import ItineraryTopBar from '#/features/plan/components/ItineraryTopBar';
 import RouteMap from '#/features/plan/components/RouteMap';
 import SendToTeslaCta from '#/features/plan/components/SendToTeslaCta';
-import { useSendItineraryToTesla } from '#/features/plan/hooks/useSendItineraryToTesla';
 import { useSendItineraryToTeslaRest } from '#/features/plan/hooks/useSendItineraryToTeslaRest';
 import {
   useActiveRequest,
@@ -42,17 +41,6 @@ const itineraryDrawerClass = css({
 });
 
 export default function ItineraryStage() {
-  const { mode } = useBrowserApi();
-  return mode === 'rest' ? <ItineraryStageRest /> : <ItineraryStageTrpc />;
-}
-
-function ItineraryStageTrpc() {
-  const result = useResult();
-  const sendToTesla = useSendItineraryToTesla(result);
-  return <ItineraryStageView result={result} sendToTesla={sendToTesla} />;
-}
-
-function ItineraryStageRest() {
   const result = useResult();
   const { userId } = useBrowserApi();
   const sendToTesla = useSendItineraryToTeslaRest(
@@ -62,12 +50,12 @@ function ItineraryStageRest() {
   return <ItineraryStageView result={result} sendToTesla={sendToTesla} />;
 }
 
-function ItineraryStageView({
+export function ItineraryStageView({
   result,
   sendToTesla,
 }: {
   result: ReturnType<typeof useResult>;
-  sendToTesla: ReturnType<typeof useSendItineraryToTesla>;
+  sendToTesla: ReturnType<typeof useSendItineraryToTeslaRest>;
 }) {
   const activeRequest = useActiveRequest();
   const selectedStopId = useSelectedStopId();

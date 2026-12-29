@@ -46,3 +46,8 @@ export type TeslaNavigationCapability = {
   available: boolean;
   reason: string | null;
 };
+
+export type TeslaVehicleSuggestion = {
+  linked: boolean;
+  vehicle?: TeslaPrefillFromFleet | null;
+};

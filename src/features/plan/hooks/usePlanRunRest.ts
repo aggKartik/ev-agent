@@ -13,28 +13,26 @@ import {
 } from '#/lib/api';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import { PLAN_CANCEL_FAILED_MESSAGE } from './planCancelMessage';
+import { usePlanSubmitControls } from './planSubmitControls';
 
 const STREAM_TIMEOUT_MS = 105_000;
 const INTERRUPTED_MESSAGE =
   'The planning connection was interrupted. Try again.';
 
+const PLAN_START_ERRORS: Record<number, string> = {
+  409: 'A trip is still planning. Wait a moment and try again.',
+  429: 'The planning limit has been reached. Try again later.',
+  503: 'Planning is temporarily unavailable. Try again later.',
+  401: 'Sign in again to plan your trip.',
+  400: 'Check your trip details and try again.',
+  422: 'Check your trip details and try again.',
+};
+
 function planStartErrorMessage(error: unknown) {
   if (error instanceof HttpError) {
-    switch (error.status) {
-      case 409:
-        return 'A trip is still planning. Wait a moment and try again.';
-      case 429:
-        return 'The planning limit has been reached. Try again later.';
-      case 503:
-        return 'Planning is temporarily unavailable. Try again later.';
-      case 401:
-        return 'Sign in again to plan your trip.';
-      case 400:
-      case 422:
-        return 'Check your trip details and try again.';
-      default:
-        return 'Could not start planning. Try again.';
-    }
+    return (
+      PLAN_START_ERRORS[error.status] ?? 'Could not start planning. Try again.'
+    );
   }
   return 'Could not start planning. Try again.';
 }
@@ -76,17 +74,7 @@ async function reservePlan(request: PlanRequest, attempt: symbol) {
 }
 
 export function usePlanSubmitRest() {
-  const status = useStatus();
-  const submit = useCallback((request: PlanRequest) => {
-    const attempt = usePlanFlowStore.getState().startPlanning(request);
-    if (!attempt) return false;
-    void reservePlan(request, attempt);
-    return true;
-  }, []);
-  return {
-    submit,
-    isSubmitting: status === 'planning' || status === 'cancelling',
-  };
+  return usePlanSubmitControls(reservePlan);
 }
 
 export function usePlanCancelRest() {
