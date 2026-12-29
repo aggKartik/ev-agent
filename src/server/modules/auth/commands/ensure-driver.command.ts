@@ -1,13 +1,50 @@
-import type { Kysely } from 'kysely';
+import { Injectable } from '@nestjs/common';
+import { Kysely } from 'kysely';
 import type { Database } from '#/server/common/database/types';
+import { ClerkClient } from '../clients/clerk.client';
 
 /**
- * The user directory owns Clerk linking for internal user rows.
- *
- * The `users` table is our internal source of truth; everything else (OAuth
- * accounts, vehicles, etc.) joins into `users.id`. External identity providers
- * (Clerk today, anything else tomorrow) resolve into a user row via helpers here.
+ * Look up the internal user for a given Clerk user id. If no row exists yet,
+ * tries to attach `clerkUserId` to an existing row matched by email (when
+ * `resolveEmail` returns a primary email). Otherwise inserts a new row.
+ * Race-safe for concurrent first requests.
  */
+@Injectable()
+export class EnsureDriverCommand {
+  constructor(
+    private readonly db: Kysely<Database>,
+    private readonly clerk: ClerkClient,
+  ) {}
+
+  async execute({
+    clerkUserId,
+    resolveEmail,
+  }: {
+    clerkUserId: string;
+    resolveEmail?: () => Promise<string | null>;
+  }): Promise<{ id: number }> {
+    const existing = await findUserByClerkId(this.db, clerkUserId);
+    if (existing) return existing;
+
+    const email = await (
+      resolveEmail ?? (() => this.clerk.primaryEmail(clerkUserId))
+    )();
+    let insertEmail: string | undefined;
+    if (email) {
+      const linked = await tryLinkExistingByEmail(this.db, clerkUserId, email);
+      if (linked) return linked;
+      insertEmail = (await resolveInsertEmail(this.db, email)) ?? undefined;
+    }
+
+    await insertNewClerkUser(this.db, clerkUserId, insertEmail);
+
+    return this.db
+      .selectFrom('users')
+      .select('id')
+      .where('clerkUserId', '=', clerkUserId)
+      .executeTakeFirstOrThrow();
+  }
+}
 
 async function findUserByClerkId(
   db: Kysely<Database>,
@@ -83,37 +120,6 @@ async function insertNewClerkUser(
       .onConflict((oc) => oc.column('clerkUserId').doNothing())
       .execute();
   }
-}
-
-/**
- * Look up the internal user for a given Clerk user id. If no row exists yet,
- * tries to attach `clerkUserId` to an existing row matched by email (when
- * `resolveEmail` returns a primary email). Otherwise inserts a new row.
- * Race-safe for concurrent first requests.
- */
-export async function getOrLinkUserByClerkId(
-  db: Kysely<Database>,
-  clerkUserId: string,
-  resolveEmail: () => Promise<string | null>,
-): Promise<{ id: number }> {
-  const existing = await findUserByClerkId(db, clerkUserId);
-  if (existing) return existing;
-
-  const email = await resolveEmail();
-  let insertEmail: string | undefined;
-  if (email) {
-    const linked = await tryLinkExistingByEmail(db, clerkUserId, email);
-    if (linked) return linked;
-    insertEmail = (await resolveInsertEmail(db, email)) ?? undefined;
-  }
-
-  await insertNewClerkUser(db, clerkUserId, insertEmail);
-
-  return db
-    .selectFrom('users')
-    .select('id')
-    .where('clerkUserId', '=', clerkUserId)
-    .executeTakeFirstOrThrow();
 }
 
 /** Postgres unique-violation (SQLSTATE 23505) on the `users_email_key` index. */

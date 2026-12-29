@@ -1,6 +1,10 @@
 import { InvalidStateError } from './errors';
-import { generateChallenge, generateState, generateVerifier } from './pkce';
-import { buildStateCookie, readStateCookie } from './state-cookie';
+import {
+  generateChallenge,
+  generateState,
+  generateVerifier,
+} from './helpers/pkce';
+import { buildStateCookie } from './helpers/state-cookie';
 import type {
   BeginAuthorizationArgs,
   BeginAuthorizationResult,
@@ -41,26 +45,23 @@ export function beginAuthorization(
 }
 
 /**
- * Verifies the state cookie and exchanges the authorization code for a
- * {@link TokenSet}. Throws {@link InvalidStateError} or {@link OAuthError}
- * — callers (HTTP handler / tRPC procedure) map those to user-facing
- * responses.
+ * Binds the callback to the signed state values and exchanges the
+ * authorization code for a {@link TokenSet}. Throws {@link InvalidStateError}
+ * or {@link OAuthError} — callers map those to user-facing responses.
  */
 export async function completeAuthorization(
   args: CompleteAuthorizationArgs,
 ): Promise<{ tokens: TokenSet }> {
-  const stored = readStateCookie(args.request, args.provider.slug);
-
-  if (stored.state !== args.state) {
+  if (args.cookieState !== args.state) {
     throw new InvalidStateError('state_mismatch');
   }
-  if (stored.clerkUserId !== args.clerkUserId) {
+  if (args.cookieClerkUserId !== args.clerkUserId) {
     throw new InvalidStateError('user_mismatch');
   }
 
   const tokens = await args.provider.exchangeCode({
     code: args.code,
-    codeVerifier: stored.codeVerifier,
+    codeVerifier: args.codeVerifier,
     redirectUri: args.redirectUri,
   });
 

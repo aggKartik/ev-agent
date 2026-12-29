@@ -8,9 +8,8 @@ import {
 import { db } from '#/server/common/database';
 import { ApiError } from '#/server/common/errors/problem';
 import { type DriverRequest, PUBLIC_ROUTE } from '#/server/common/http/driver';
-import { getOrLinkUserByClerkId } from '#/server/users';
-import { resolveExpressClerkPrimaryEmail } from '#/server/users/expressClerk';
-import { authorizedParties } from './authorizedParties';
+import { EnsureDriverCommand } from '../commands/ensure-driver.command';
+import { authorizedParties } from '../helpers/authorized-parties';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -41,6 +40,8 @@ function clerkUsesBearerCredential(
 
 @Injectable()
 export class DriverGuard implements CanActivate {
+  constructor(private readonly ensureDriver: EnsureDriverCommand) {}
+
   async canActivate(context: ExecutionContext) {
     if (isPublic(context)) return true;
 
@@ -65,9 +66,7 @@ export class DriverGuard implements CanActivate {
       );
     }
 
-    const user = await getOrLinkUserByClerkId(db, clerkUserId, () =>
-      resolveExpressClerkPrimaryEmail(clerkUserId),
-    );
+    const user = await this.ensureDriver.execute({ clerkUserId });
     request.driver = { userId: user.id, clerkUserId, db };
     return true;
   }

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { InvalidStateError } from '../errors';
 import { resolveMasterKey } from './crypto';
-import { InvalidStateError } from './errors';
 
 /**
  * Signed HttpOnly cookie carrying the OAuth state + PKCE verifier + Clerk
@@ -85,17 +85,17 @@ export function buildStateCookie(
 }
 
 /**
- * Parse and verify the state cookie from the incoming request.
+ * Parse and verify the state cookie from a Cookie header value.
  *
  * Throws {@link InvalidStateError} on missing / tampered / expired /
  * provider-mismatched cookies. The caller is responsible for further binding
  * checks (e.g. state param match, Clerk userId match).
  */
 export function readStateCookie(
-  request: Request,
+  cookieHeader: string | null,
   expectedProvider: string,
 ): StateCookiePayload {
-  const cookies = parseCookieHeader(request.headers.get('cookie'));
+  const cookies = parseCookieHeader(cookieHeader);
   const raw = cookies[COOKIE_NAME];
   if (!raw) {
     throw new InvalidStateError('missing');
