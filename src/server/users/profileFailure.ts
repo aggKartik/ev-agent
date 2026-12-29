@@ -1,4 +1,4 @@
-import { ApiError } from '#/server/platform/http/problem';
+import { ApiError } from '#/server/common/errors/problem';
 import { ClerkProfileError } from './expressClerk';
 
 export function profileFailure(error: unknown): never {

@@ -9,8 +9,8 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
-import { ZodPipe } from '#/server/platform/http/validation';
+import { CurrentDriver, type Driver } from '#/server/common/http/driver';
+import { ZodPipe } from '#/server/common/pipes/validation';
 import { sendItineraryInputSchema } from '#/shared/http/navigation';
 import { TeslaAccessError } from './accessError';
 import {

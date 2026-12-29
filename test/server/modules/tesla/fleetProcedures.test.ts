@@ -1,5 +1,6 @@
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Database } from '#/server/common/database/types';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
 import {
@@ -8,7 +9,6 @@ import {
   listTeslaVehicles,
   refreshTeslaVehicles,
 } from '#/server/modules/tesla/fleetProcedures';
-import type { Database } from '#/server/platform/db/types';
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),

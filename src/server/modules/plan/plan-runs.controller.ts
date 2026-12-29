@@ -9,15 +9,15 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 import {
   DomainError,
   domainErrorStatus,
-} from '#/server/platform/http/domainError';
-import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
-import { ApiError } from '#/server/platform/http/problem';
-import { ZodPipe } from '#/server/platform/http/validation';
-import { logPlan } from '#/server/platform/planLog';
+} from '#/server/common/errors/domainError';
+import { ApiError } from '#/server/common/errors/problem';
+import { CurrentDriver, type Driver } from '#/server/common/http/driver';
+import { logPlan } from '#/server/common/logging/planLog';
+import { ZodPipe } from '#/server/common/pipes/validation';
 import { cancelRunSchema, type PlanRun } from '#/shared/http/contracts';
 import { type PlanRequest, planRequestSchema } from '#/shared/plan/contracts';
 import { claimedPlanRunEvents } from './planRunStream';

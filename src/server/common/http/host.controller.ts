@@ -1,8 +1,8 @@
 import { Controller, Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { env } from '#/lib/env';
-import { healthResponse } from '../health';
+import { env } from '#/server/common/config/env';
 import { Public } from './driver';
+import { healthResponse } from './health';
 
 @Controller()
 export class HostController {

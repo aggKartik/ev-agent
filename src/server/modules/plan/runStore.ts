@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type Kysely, sql } from 'kysely';
-import type { Database, PlanRunTable } from '#/server/platform/db/types';
-import { DomainError } from '#/server/platform/http/domainError';
+import type { Database, PlanRunTable } from '#/server/common/database/types';
+import { DomainError } from '#/server/common/errors/domainError';
 import type { PlanRequest } from '#/shared/plan/contracts';
 
 const PENDING_LEASE_MS = 30_000;

@@ -1,5 +1,5 @@
-import { env } from '#/lib/env';
-import { logPlan } from '#/server/platform/planLog';
+import { env } from '#/server/common/config/env';
+import { logPlan } from '#/server/common/logging/planLog';
 
 export function requireMapboxToken(capability: string): string {
   if (env.MAPBOX_TOKEN) return env.MAPBOX_TOKEN;

@@ -1,5 +1,6 @@
 import type { Kysely } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Database } from '#/server/common/database/types';
 import { claimedPlanRunEvents } from '#/server/modules/plan/planRunStream';
 import {
   claimPlanRun,
@@ -7,7 +8,6 @@ import {
   getPlanRunStatus,
 } from '#/server/modules/plan/runStore';
 import { runPlanAgentWithProgress } from '#/server/modules/plan/streamProgress';
-import type { Database } from '#/server/platform/db/types';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#test/support/testFactories';
 

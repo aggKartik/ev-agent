@@ -1,5 +1,5 @@
 import { generateText, type NoObjectGeneratedError, Output } from 'ai';
-import { tracePlanStage } from '#/server/platform/planLog';
+import { tracePlanStage } from '#/server/common/logging/planLog';
 import {
   type PlanRequest,
   type PlanResult,

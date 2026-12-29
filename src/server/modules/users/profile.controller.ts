@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Header, Patch } from '@nestjs/common';
 import type { z } from 'zod';
 import { hasVehicle } from '#/server/capabilities/vehicles/store';
-import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
-import { ZodPipe } from '#/server/platform/http/validation';
+import { CurrentDriver, type Driver } from '#/server/common/http/driver';
+import { ZodPipe } from '#/server/common/pipes/validation';
 import {
   resolveExpressClerkFirstName,
   setExpressClerkUserFirstName,

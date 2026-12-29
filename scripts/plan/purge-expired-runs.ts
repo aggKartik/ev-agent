@@ -1,5 +1,5 @@
+import { migrationDb } from '#/server/common/database/migrationDb';
 import { purgeExpiredPlanRuns } from '#/server/modules/plan/runStore';
-import { migrationDb } from '#/server/platform/db/migrationDb';
 
 async function purgeExpiredRuns() {
   const db = migrationDb();

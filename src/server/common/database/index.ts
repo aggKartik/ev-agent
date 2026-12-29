@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 import { createDb } from './createDb';
 import type { Database } from './types';
 

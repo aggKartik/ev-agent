@@ -1,4 +1,4 @@
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 
 /** Browser origins allowed to present a Clerk session or cookie write. */
 export const authorizedParties =

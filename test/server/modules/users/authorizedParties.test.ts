@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 describe('authorizedParties', () => {
   it('allows local Start and Vite origins outside production', async () => {
     vi.resetModules();
-    vi.doMock('#/lib/env', () => ({
+    vi.doMock('#/server/common/config/env', () => ({
       env: { NODE_ENV: 'development' },
     }));
     const { authorizedParties } = await import(
@@ -17,7 +17,7 @@ describe('authorizedParties', () => {
 
   it('keeps production Clerk parties on the canonical origin', async () => {
     vi.resetModules();
-    vi.doMock('#/lib/env', () => ({
+    vi.doMock('#/server/common/config/env', () => ({
       env: { NODE_ENV: 'production' },
     }));
     const { authorizedParties } = await import(

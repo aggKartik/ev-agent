@@ -16,11 +16,11 @@ import {
   getVehicle,
   upsertOverrides,
 } from '#/server/capabilities/vehicles/store';
+import { ApiError } from '#/server/common/errors/problem';
+import { CurrentDriver, type Driver } from '#/server/common/http/driver';
+import { ZodPipe } from '#/server/common/pipes/validation';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
 import { teslaAccessToApiError } from '#/server/modules/tesla/mapTeslaError';
-import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
-import { ApiError } from '#/server/platform/http/problem';
-import { ZodPipe } from '#/server/platform/http/validation';
 import {
   vehiclePatchSchema,
   vehicleSelectionSchema,

@@ -1,6 +1,9 @@
 import type { Kysely, Selectable } from 'kysely';
 import { sql } from 'kysely';
-import type { Database, OAuthAccountTable } from '#/server/platform/db/types';
+import type {
+  Database,
+  OAuthAccountTable,
+} from '#/server/common/database/types';
 import { decryptToken, encryptToken } from './crypto';
 import { NotLinkedError, OAuthError } from './errors';
 import type { OAuthProvider, TokenSet } from './types';

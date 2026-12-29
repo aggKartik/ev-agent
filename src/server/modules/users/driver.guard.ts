@@ -5,12 +5,9 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { db } from '#/server/platform/db';
-import {
-  type DriverRequest,
-  PUBLIC_ROUTE,
-} from '#/server/platform/http/driver';
-import { ApiError } from '#/server/platform/http/problem';
+import { db } from '#/server/common/database';
+import { ApiError } from '#/server/common/errors/problem';
+import { type DriverRequest, PUBLIC_ROUTE } from '#/server/common/http/driver';
 import { getOrLinkUserByClerkId } from '#/server/users';
 import { resolveExpressClerkPrimaryEmail } from '#/server/users/expressClerk';
 import { authorizedParties } from './authorizedParties';

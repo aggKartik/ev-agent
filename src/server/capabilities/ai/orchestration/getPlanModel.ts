@@ -1,7 +1,7 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createVertex } from '@ai-sdk/google-vertex';
-import { env } from '#/lib/env';
-import { logPlan } from '#/server/platform/planLog';
+import { env } from '#/server/common/config/env';
+import { logPlan } from '#/server/common/logging/planLog';
 
 const DEFAULT_MODEL = 'gemini-2.5-pro';
 const DEFAULT_VERTEX_LOCATION = 'global';

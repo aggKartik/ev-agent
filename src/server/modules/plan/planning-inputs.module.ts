@@ -18,10 +18,10 @@ import {
 import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapters/mapbox/suggest';
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
+import { ApiError } from '#/server/common/errors/problem';
+import { CurrentDriver, type Driver } from '#/server/common/http/driver';
+import { ZodPipe } from '#/server/common/pipes/validation';
 import { readTeslaFleetForDriver } from '#/server/modules/tesla/fleetReader';
-import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
-import { ApiError } from '#/server/platform/http/problem';
-import { ZodPipe } from '#/server/platform/http/validation';
 import { addressLookupSchema } from '#/shared/http/contracts';
 import {
   addressSuggestSchema,

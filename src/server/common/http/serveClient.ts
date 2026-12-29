@@ -8,7 +8,7 @@ import express, {
   type Request,
   type Response,
 } from 'express';
-import { contentSecurityPolicy } from '../browserSecurity';
+import { contentSecurityPolicy } from './browserSecurity';
 
 const CLIENT_DIR = 'dist-client';
 const RESERVED_PREFIXES = ['/api', '/health', '/.well-known'];

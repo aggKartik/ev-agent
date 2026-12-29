@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
+import type { Driver } from '#/server/common/http/driver';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import {
   liveBatteryPercentForDriver,
   type PlanningFleetDriver,
   type PlanningFleetReader,
 } from '#/server/modules/plan/liveBatteryForContext';
-import type { Driver } from '#/server/platform/http/driver';
 
 function fakeVehicle(): VehicleRow {
   return {

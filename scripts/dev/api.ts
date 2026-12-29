@@ -5,4 +5,4 @@ process.env.PORT = '3001';
 
 export {};
 
-await import('../../src/main.ts');
+await import('../../src/server/main.ts');

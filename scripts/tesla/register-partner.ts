@@ -7,7 +7,7 @@
  *   npm run tesla:register-partner -- --domain=app.example.com
  */
 
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 import { readTeslaConfig } from '#/server/integrations/tesla/config';
 import {
   mintPartnerAccessToken,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 
 const createVertex = vi.fn(
   (settings: { project: string; location: string }) => {

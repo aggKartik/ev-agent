@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { env } from '#/lib/env';
+import { env } from '#/server/common/config/env';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
 
-vi.mock('#/lib/env', () => ({
+vi.mock('#/server/common/config/env', () => ({
   env: {
     TESLA_CLIENT_ID: 'client',
     TESLA_CLIENT_SECRET: 'secret',

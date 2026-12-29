@@ -11,6 +11,12 @@ import type {
   Request as ExpressRequest,
   Response as ExpressResponse,
 } from 'express';
+import { ApiError } from '#/server/common/errors/problem';
+import {
+  CurrentDriver,
+  type Driver,
+  Public,
+} from '#/server/common/http/driver';
 import { invalidate as invalidateTeslaFleetCache } from '#/server/integrations/tesla/fleet/cache';
 import {
   completeAuthorizationCallback,
@@ -24,12 +30,6 @@ import {
 import { listProviders, tryGetProviderBySlug } from '#/server/oauth/registry';
 import { deleteLinkedAccount, getLinkedStatus } from '#/server/oauth/store';
 import type { OAuthProvider } from '#/server/oauth/types';
-import {
-  CurrentDriver,
-  type Driver,
-  Public,
-} from '#/server/platform/http/driver';
-import { ApiError } from '#/server/platform/http/problem';
 
 function requireProvider(slug: string): OAuthProvider {
   const provider = tryGetProviderBySlug(slug);
