@@ -1,5 +1,5 @@
 import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
-import { InvalidStateError, OAuthError } from './errors';
+import { InvalidStateError, OAuthError } from '../errors';
 import { clearStateCookie } from './state-cookie';
 
 export function redirectToOnboarding(params: Record<string, string>): Response {

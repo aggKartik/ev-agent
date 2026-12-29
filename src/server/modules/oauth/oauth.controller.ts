@@ -17,27 +17,25 @@ import {
   type Driver,
   Public,
 } from '#/server/common/http/driver';
-import { invalidate as invalidateTeslaFleetCache } from '#/server/integrations/tesla/fleet/cache';
-import {
-  completeAuthorizationCallback,
-  connectAuthorization,
-} from '#/server/oauth/authorization';
-import { OAuthError } from '#/server/oauth/errors';
+import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
+import { CompleteAuthorizationCommand } from './commands/complete-authorization.command';
+import { DisconnectProviderCommand } from './commands/disconnect-provider.command';
+import { StartAuthorizationCommand } from './commands/start-authorization.command';
+import { OAuthError } from './errors';
 import {
   expressToFetchRequest,
   sendFetchRedirect,
-} from '#/server/oauth/expressRedirect';
-import { listProviders, tryGetProviderBySlug } from '#/server/oauth/registry';
-import { deleteLinkedAccount, getLinkedStatus } from '#/server/oauth/store';
-import type { OAuthProvider } from '#/server/oauth/types';
-
-function requireProvider(slug: string): OAuthProvider {
-  const provider = tryGetProviderBySlug(slug);
-  if (!provider) {
-    throw new ApiError(404, 'NOT_FOUND', `Unknown OAuth provider "${slug}".`);
-  }
-  return provider;
-}
+} from './helpers/express-redirect';
+import {
+  callbackErrorReason,
+  callbackErrorRedirect,
+  parseCallbackParams,
+  redirectToOnboarding,
+} from './helpers/onboarding-redirect';
+import { OAuthProviderRegistry } from './oauth-provider.registry';
+import { GetConnectionStatusQuery } from './queries/get-connection-status.query';
+import { ListOAuthProvidersQuery } from './queries/list-oauth-providers.query';
+import type { OAuthProvider } from './types';
 
 function connectionBody(status: {
   linked: boolean;
@@ -53,10 +51,28 @@ function connectionBody(status: {
 
 @Controller('api')
 export class OAuthController {
+  constructor(
+    private readonly registry: OAuthProviderRegistry,
+    private readonly listProviders: ListOAuthProvidersQuery,
+    private readonly getConnectionStatus: GetConnectionStatusQuery,
+    private readonly startAuthorization: StartAuthorizationCommand,
+    private readonly completeAuthorization: CompleteAuthorizationCommand,
+    private readonly disconnectProvider: DisconnectProviderCommand,
+  ) {}
+
+  private requireProvider(slug: string): OAuthProvider {
+    const provider = this.registry.tryGetBySlug(slug);
+    if (!provider) {
+      throw new ApiError(404, 'NOT_FOUND', `Unknown OAuth provider "${slug}".`);
+    }
+    return provider;
+  }
+
   @Public()
   @Get('oauth/providers')
-  providers() {
-    return listProviders().map(({ slug, label, description }) => ({
+  async providers() {
+    const providers = await this.listProviders.execute();
+    return providers.map(({ slug, label, description }) => ({
       slug,
       label,
       description,
@@ -68,9 +84,12 @@ export class OAuthController {
     @CurrentDriver() driver: Driver,
     @Param('provider') providerSlug: string,
   ) {
-    const provider = requireProvider(providerSlug);
+    const provider = this.requireProvider(providerSlug);
     return connectionBody(
-      await getLinkedStatus(driver.db, provider, driver.userId),
+      await this.getConnectionStatus.execute({
+        provider,
+        userId: driver.userId,
+      }),
     );
   }
 
@@ -80,24 +99,35 @@ export class OAuthController {
     @CurrentDriver() driver: Driver,
     @Param('provider') providerSlug: string,
   ) {
-    const provider = requireProvider(providerSlug);
-    await deleteLinkedAccount(driver.db, provider.slug, driver.userId);
-    if (provider.slug === 'tesla') {
-      invalidateTeslaFleetCache(driver.userId);
-    }
+    const provider = this.requireProvider(providerSlug);
+    await this.disconnectProvider.execute({
+      providerSlug: provider.slug,
+      userId: driver.userId,
+    });
   }
 
   @Get('oauth/:provider/connect')
-  connect(
+  async connect(
     @CurrentDriver() driver: Driver,
     @Param('provider') providerSlug: string,
     @Res() response: ExpressResponse,
   ) {
-    const provider = requireProvider(providerSlug);
+    const provider = this.requireProvider(providerSlug);
     try {
+      const { redirectUrl, setCookie } = await this.startAuthorization.execute({
+        provider,
+        clerkUserId: driver.clerkUserId,
+      });
       sendFetchRedirect(
         response,
-        connectAuthorization(provider, driver.clerkUserId),
+        new Response(null, {
+          status: 302,
+          headers: {
+            Location: redirectUrl,
+            'Set-Cookie': setCookie,
+            'Cache-Control': PRIVATE_NO_STORE,
+          },
+        }),
       );
     } catch (error) {
       if (error instanceof OAuthError && error.code === 'missing_config') {
@@ -114,14 +144,41 @@ export class OAuthController {
     @Req() request: ExpressRequest,
     @Res() response: ExpressResponse,
   ) {
-    const provider = requireProvider(providerSlug);
+    const provider = this.requireProvider(providerSlug);
+    const fetchRequest = expressToFetchRequest(request);
+    const params = parseCallbackParams(fetchRequest);
+    if (!params.ok) {
+      sendFetchRedirect(
+        response,
+        callbackErrorRedirect(provider.slug, params.reason),
+      );
+      return;
+    }
+
+    try {
+      await this.completeAuthorization.execute({
+        provider,
+        clerkUserId: driver.clerkUserId,
+        userId: driver.userId,
+        request: fetchRequest,
+        code: params.code,
+        state: params.state,
+      });
+    } catch (err) {
+      const reason = callbackErrorReason(err);
+      if (reason) {
+        sendFetchRedirect(
+          response,
+          callbackErrorRedirect(provider.slug, reason),
+        );
+        return;
+      }
+      throw err;
+    }
+
     sendFetchRedirect(
       response,
-      await completeAuthorizationCallback(
-        provider,
-        expressToFetchRequest(request),
-        driver,
-      ),
+      redirectToOnboarding({ connected: provider.slug }),
     );
   }
 }

@@ -1,5 +1,5 @@
 import { ApiError } from '#/server/common/errors/problem';
-import { ClerkProfileError } from './expressClerk';
+import { ClerkProfileError } from '#/server/modules/auth/clients/clerk.client';
 
 export function profileFailure(error: unknown): never {
   if (error instanceof ClerkProfileError) {

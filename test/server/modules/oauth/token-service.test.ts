@@ -1,10 +1,14 @@
 import type { Selectable } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OAuthAccountTable } from '#/server/common/database/types';
-import { decryptToken, encryptToken } from '#/server/oauth/crypto';
-import { NotLinkedError } from '#/server/oauth/errors';
-import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
-import type { OAuthProvider, TokenSet } from '#/server/oauth/types';
+import { NotLinkedError } from '#/server/modules/oauth/errors';
+import {
+  decryptToken,
+  encryptToken,
+} from '#/server/modules/oauth/helpers/crypto';
+import { OAuthTokenService } from '#/server/modules/oauth/oauth-token.service';
+import { GetConnectionStatusQuery } from '#/server/modules/oauth/queries/get-connection-status.query';
+import type { OAuthProvider, TokenSet } from '#/server/modules/oauth/types';
 
 const TEST_KEY = Buffer.alloc(32, 7).toString('base64');
 
@@ -76,8 +80,15 @@ function fakeDb(row: OAuthAccountRow | null) {
       select,
     }),
     updateTable: () => ({
-      set: (value: Record<string, unknown>) => {
-        update.set = value;
+      set: (
+        value:
+          | Record<string, unknown>
+          | ((eb: {
+              fn: (name: string) => unknown;
+            }) => Record<string, unknown>),
+      ) => {
+        update.set =
+          typeof value === 'function' ? value({ fn: (name) => name }) : value;
         return {
           where: (column: string, op: string, value: unknown) => {
             update.where = [column, op, value];
@@ -91,12 +102,12 @@ function fakeDb(row: OAuthAccountRow | null) {
   };
 
   return {
-    db: db as unknown as Parameters<typeof getFreshAccessToken>[0],
+    db: db as never,
     update,
   };
 }
 
-describe('getFreshAccessToken', () => {
+describe('OAuthTokenService', () => {
   beforeEach(() => {
     process.env.OAUTH_TOKEN_ENCRYPTION_KEY = TEST_KEY;
   });
@@ -104,9 +115,9 @@ describe('getFreshAccessToken', () => {
   it('throws NotLinkedError when the provider has no account row', async () => {
     const { db } = fakeDb(null);
 
-    await expect(getFreshAccessToken(db, provider(), 7)).rejects.toBeInstanceOf(
-      NotLinkedError,
-    );
+    await expect(
+      new OAuthTokenService(db).getFreshAccessToken(provider(), 7),
+    ).rejects.toBeInstanceOf(NotLinkedError);
   });
 
   it('returns the stored access token when it is still fresh', async () => {
@@ -116,7 +127,7 @@ describe('getFreshAccessToken', () => {
     );
 
     await expect(
-      getFreshAccessToken(db, provider(refreshTokens), 7),
+      new OAuthTokenService(db).getFreshAccessToken(provider(refreshTokens), 7),
     ).resolves.toBe('stored-access');
 
     expect(refreshTokens).not.toHaveBeenCalled();
@@ -137,13 +148,18 @@ describe('getFreshAccessToken', () => {
         expiresAt: new Date(Date.now() + ttl),
       }),
     );
-    await expect(getLinkedStatus(db, readOnlyProvider, 7)).resolves.toEqual({
+    await expect(
+      new GetConnectionStatusQuery(db).execute({
+        provider: readOnlyProvider,
+        userId: 7,
+      }),
+    ).resolves.toEqual({
       linked: false,
       scope: null,
       expiresAt: null,
     });
     await expect(
-      getFreshAccessToken(db, readOnlyProvider, 7),
+      new OAuthTokenService(db).getFreshAccessToken(readOnlyProvider, 7),
     ).rejects.toBeInstanceOf(NotLinkedError);
     expect(refreshTokens).not.toHaveBeenCalled();
   });
@@ -159,7 +175,11 @@ describe('getFreshAccessToken', () => {
       }),
     );
     await expect(
-      getFreshAccessToken(db, provider(refreshTokens), 7, 'vehicle_cmds'),
+      new OAuthTokenService(db).getFreshAccessToken(
+        provider(refreshTokens),
+        7,
+        'vehicle_cmds',
+      ),
     ).rejects.toMatchObject({ code: 'insufficient_scope' });
     expect(update.set?.scope).toBe('openid vehicle_device_data');
   });
@@ -179,7 +199,7 @@ describe('getFreshAccessToken', () => {
     );
 
     await expect(
-      getFreshAccessToken(db, provider(refreshTokens), 7),
+      new OAuthTokenService(db).getFreshAccessToken(provider(refreshTokens), 7),
     ).resolves.toBe('new-access');
 
     expect(refreshTokens).toHaveBeenCalledWith({

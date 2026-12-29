@@ -1,6 +1,10 @@
 import { InvalidStateError } from './errors';
-import { generateChallenge, generateState, generateVerifier } from './pkce';
-import { buildStateCookie, readStateCookie } from './state-cookie';
+import {
+  generateChallenge,
+  generateState,
+  generateVerifier,
+} from './helpers/pkce';
+import { buildStateCookie, readStateCookie } from './helpers/state-cookie';
 import type {
   BeginAuthorizationArgs,
   BeginAuthorizationResult,

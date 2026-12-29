@@ -1,5 +1,5 @@
 import { env } from '#/server/common/config/env';
-import { OAuthError } from './errors';
+import { OAuthError } from '../errors';
 
 /**
  * Derive the OAuth redirect URI from configured `OAUTH_BASE_URL`. Never

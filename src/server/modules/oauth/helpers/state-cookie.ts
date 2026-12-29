@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { InvalidStateError } from '../errors';
 import { resolveMasterKey } from './crypto';
-import { InvalidStateError } from './errors';
 
 /**
  * Signed HttpOnly cookie carrying the OAuth state + PKCE verifier + Clerk
