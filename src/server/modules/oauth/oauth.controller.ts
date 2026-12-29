@@ -32,6 +32,7 @@ import {
   parseCallbackParams,
   redirectToOnboarding,
 } from './helpers/onboarding-redirect';
+import { readStateCookie } from './helpers/state-cookie';
 import { OAuthProviderRegistry } from './oauth-provider.registry';
 import { GetConnectionStatusQuery } from './queries/get-connection-status.query';
 import { ListOAuthProvidersQuery } from './queries/list-oauth-providers.query';
@@ -156,13 +157,22 @@ export class OAuthController {
     }
 
     try {
+      const cookieHeader = request.headers.cookie;
+      const stored = readStateCookie(
+        Array.isArray(cookieHeader)
+          ? cookieHeader.join('; ')
+          : (cookieHeader ?? null),
+        provider.slug,
+      );
       await this.completeAuthorization.execute({
         provider,
         clerkUserId: driver.clerkUserId,
         userId: driver.userId,
-        request: fetchRequest,
         code: params.code,
         state: params.state,
+        codeVerifier: stored.codeVerifier,
+        cookieState: stored.state,
+        cookieClerkUserId: stored.clerkUserId,
       });
     } catch (err) {
       const reason = callbackErrorReason(err);

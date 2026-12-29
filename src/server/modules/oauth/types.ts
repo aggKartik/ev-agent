@@ -71,7 +71,9 @@ export type CompleteAuthorizationArgs = {
   provider: OAuthProvider;
   clerkUserId: string;
   redirectUri: string;
-  request: Request;
   code: string;
   state: string;
+  codeVerifier: string;
+  cookieState: string;
+  cookieClerkUserId: string;
 };

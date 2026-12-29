@@ -61,24 +61,30 @@ export class CompleteAuthorizationCommand {
     provider,
     clerkUserId,
     userId,
-    request,
     code,
     state,
+    codeVerifier,
+    cookieState,
+    cookieClerkUserId,
   }: {
     provider: OAuthProvider;
     clerkUserId: string;
     userId: number;
-    request: Request;
     code: string;
     state: string;
+    codeVerifier: string;
+    cookieState: string;
+    cookieClerkUserId: string;
   }): Promise<void> {
     const { tokens } = await completeAuthorization({
       provider,
       clerkUserId,
       redirectUri: resolveOAuthRedirectUri(provider.slug),
-      request,
       code,
       state,
+      codeVerifier,
+      cookieState,
+      cookieClerkUserId,
     });
     await writeLinkedOAuthAccount(this.db, provider.slug, userId, tokens);
   }
