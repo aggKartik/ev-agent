@@ -1,7 +1,9 @@
 import { TRPCError } from '@trpc/server';
 import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
+import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import { loadTeslaFleetVehiclesProtected } from '#/server/modules/tesla/loadFleetTrpc';
 import type { Context } from '#/server/platform/context';
+import type { Driver } from '#/server/platform/http/driver';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
 
 type AuthedCtx = Context & { userId: number };
@@ -11,6 +13,28 @@ const LIVE_BATTERY_TRPC_SILENT_CODES = new Set<string>([
   'PRECONDITION_REQUIRED',
   'BAD_GATEWAY',
 ]);
+
+/** Narrow Driver identity used to load Fleet telemetry for planning context. */
+export type PlanningFleetDriver = Pick<Driver, 'db' | 'userId'>;
+
+/**
+ * REST planning-context loads Fleet telemetry through this reader.
+ * Tests inject a mock; parent wiring can replace the default provider.
+ */
+export type PlanningFleetReader = (
+  driver: PlanningFleetDriver,
+) => Promise<TeslaVehicleSummary[]>;
+
+export const PLANNING_FLEET_READER = Symbol('PLANNING_FLEET_READER');
+
+function batteryPercentFromFleet(
+  fleet: TeslaVehicleSummary[],
+  vehicle: VehicleRow,
+): number | null {
+  const target =
+    pickTeslaVehicleForIdentity(fleet, vehicle) ?? fleet[0] ?? null;
+  return target?.usableBatteryLevel ?? target?.batteryLevel ?? null;
+}
 
 /**
  * Best-effort pack SOC % from Tesla Fleet for the Driver's persisted vehicle.
@@ -23,9 +47,7 @@ export async function liveBatteryPercentForPlanContext(args: {
   if (!args.vehicle) return null;
   try {
     const fleet = await loadTeslaFleetVehiclesProtected(args.ctx);
-    const target =
-      pickTeslaVehicleForIdentity(fleet, args.vehicle) ?? fleet[0] ?? null;
-    return target?.usableBatteryLevel ?? target?.batteryLevel ?? null;
+    return batteryPercentFromFleet(fleet, args.vehicle);
   } catch (err) {
     if (
       err instanceof TRPCError &&
@@ -34,5 +56,26 @@ export async function liveBatteryPercentForPlanContext(args: {
       return null;
     }
     throw err;
+  }
+}
+
+/**
+ * Driver-based live battery lookup for REST planning-context.
+ * Returns `null` when Tesla is unlinked, asleep, failing, or has no telemetry.
+ */
+export async function liveBatteryPercentForDriver(args: {
+  driver: PlanningFleetDriver;
+  vehicle: VehicleRow | null;
+  loadFleet: PlanningFleetReader;
+}): Promise<number | null> {
+  if (!args.vehicle) return null;
+  try {
+    const fleet = await args.loadFleet({
+      db: args.driver.db,
+      userId: args.driver.userId,
+    });
+    return batteryPercentFromFleet(fleet, args.vehicle);
+  } catch {
+    return null;
   }
 }
