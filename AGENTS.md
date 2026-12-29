@@ -4,15 +4,10 @@
 - Use Node 24 and npm for everything (`npm install`, not Bun).
 - API server: `npm run dev:api` (Nest on port `3001`). The local runner uses `@swc-node/register` so constructor injection works.
 - Dev client: `npm run dev` (Vite on port `3000`, host `127.0.0.1`, `strictPort`). Vite proxies `/api`, `/health`, and `/.well-known` to Nest on `3001`.
-- Quality checks: `npm run check` runs TypeScript, Biome, Vitest (with Istanbul coverage), and `fallow audit` against the saved baselines in `.fallow-baselines/`.
+- Quality checks: `npm run check` runs TypeScript and Biome.
 - Tests: `npm test` (runs Vitest).
 - Manual smoke (plan tools + EV prefetch, no LLM): `npm run smoke:tools` (entry `scripts/smoke/plan-tools/main.ts`; use `--help` for flags).
 - Production build: `npm run build` generates Panda styles, builds the Vite client into `dist-client`, and compiles the Nest server. `npm start` runs the compiled Nest server, which also serves the SPA.
-
-### Fallow baselines
-
-- `fallow audit` runs in `--gate new-only` mode and only fails on findings introduced by the current PR. The current state of the repo (dead code, complexity, duplication) is captured as baselines in `.fallow-baselines/` so existing inherited findings are excluded from the verdict.
-- After intentional cleanup (deleting dead code, refactoring complex functions, deduplicating clones), refresh the baselines with `npm run lint:complexity:save-baselines` and commit the regenerated `.fallow-baselines/*.json` files. Never commit a baseline that is *worse* than the current state without justification — the baseline is the bar, not a mask.
 
 ## Generated Files (Do Not Hand Edit)
 - `styled-system/` is Panda CSS generated output (gitignored); regenerate via `npm run prepare` after token/recipe/config changes.

@@ -73,14 +73,6 @@ export const p1Fixtures = {
     refreshedAt: '2026-12-28T18:00:00.000Z',
   },
   location: { lat: 37.77, lng: -122.42, asOf: '2026-12-28T18:00:00.000Z' },
-  suggestion: {
-    id: 'car-1',
-    vin: '5YJ3E1EA0KF000001',
-    displayName: 'Blue 3',
-    make: 'Tesla' as const,
-    model: '3',
-    year: '2019',
-  },
   navigationCapability: { available: true, reason: null },
   planningContext: {
     activities: getPlanActivityCatalog(),

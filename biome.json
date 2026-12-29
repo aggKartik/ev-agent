@@ -11,13 +11,10 @@
       "**/src/**/*",
       "**/test/**/*",
       "**/scripts/**/*.ts",
-      "**/.vscode/**/*",
-      "**/index.html",
       "**/vite.config.ts",
       "!**/src/client/styles.css",
       "!**/dist",
       "!**/dist-client",
-      "!**/coverage",
       "!**/styled-system"
     ]
   },

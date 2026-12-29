@@ -26,7 +26,7 @@ function FieldHarness() {
   const [value, setValue] = useState('Sa');
   return createElement(
     BrowserApiProvider,
-    { value: { mode: 'rest', userId: 'user_a' } },
+    { value: { userId: 'user_a' } },
     createElement(PlanAddressField, {
       label: 'Start',
       value,

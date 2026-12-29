@@ -50,7 +50,7 @@ function FormProbe({ children }: { children?: ReactNode }) {
   const fromLocked = useStore(form.store, (state) => state.values.fromLocked);
 
   return (
-    <BrowserApiProvider value={{ mode: 'rest', userId: 'user_a' }}>
+    <BrowserApiProvider value={{ userId: 'user_a' }}>
       <PlanForm context={context} form={form} />
       <output data-testid="from-json">{JSON.stringify(from)}</output>
       <output data-testid="from-locked">{String(fromLocked)}</output>

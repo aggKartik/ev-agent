@@ -5,7 +5,6 @@ import {
   getTeslaFleet,
   getTeslaLocation,
   getTeslaNavigationCapability,
-  getTeslaSuggestion,
   getVehicle,
   requestTeslaNavigation,
   reservePlanRun,
@@ -70,7 +69,7 @@ describe('REST callers against P1 fixtures', () => {
     );
   });
 
-  it('calls the Nest Tesla location, suggestion, and navigation paths', async () => {
+  it('calls the Nest Tesla location and navigation paths', async () => {
     const seen: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -80,12 +79,6 @@ describe('REST callers against P1 fixtures', () => {
           return new Response(JSON.stringify(p1Fixtures.location), {
             headers: { 'content-type': 'application/json' },
           });
-        }
-        if (path === '/api/me/tesla/vehicle-suggestion') {
-          return new Response(
-            JSON.stringify({ linked: true, vehicle: p1Fixtures.suggestion }),
-            { headers: { 'content-type': 'application/json' } },
-          );
         }
         if (path === '/api/me/tesla/navigation-capabilities') {
           return new Response(JSON.stringify(p1Fixtures.navigationCapability), {
@@ -109,10 +102,6 @@ describe('REST callers against P1 fixtures', () => {
     );
 
     await expect(getTeslaLocation()).resolves.toEqual(p1Fixtures.location);
-    await expect(getTeslaSuggestion()).resolves.toEqual({
-      linked: true,
-      vehicle: p1Fixtures.suggestion,
-    });
     await expect(getTeslaNavigationCapability()).resolves.toEqual(
       p1Fixtures.navigationCapability,
     );
@@ -121,7 +110,6 @@ describe('REST callers against P1 fixtures', () => {
     ).resolves.toMatchObject({ sent: true });
     expect(seen).toEqual([
       'GET /api/me/tesla/vehicle-location',
-      'GET /api/me/tesla/vehicle-suggestion',
       'GET /api/me/tesla/navigation-capabilities',
       'POST /api/me/tesla/navigation-requests',
     ]);

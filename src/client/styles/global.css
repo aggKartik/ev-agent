@@ -138,8 +138,4 @@
       radial-gradient(1px 1px at 22% 28%, rgba(245, 234, 208, 0.6), transparent),
       radial-gradient(1px 1px at 45% 4%, rgba(245, 234, 208, 0.7), transparent);
   }
-
-  .step-enter {
-    animation: stepIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
 }

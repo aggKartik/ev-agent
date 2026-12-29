@@ -5,29 +5,12 @@ dist-client
 dist-ssr
 *.local
 .env
-.nitro
-.tanstack
-.wrangler
-.output
-.vinxi
-__unconfig*
-todos.json
 
 ## Panda
 styled-system
-styled-system-studio
-.fallow/
-coverage/
 
 ## Local Tesla command proxy secrets/certs
 tesla-proxy-config/
 
-# Terraform state and local credentials
-.terraform/
-*.tfstate*
-*.tfplan
-*.tfvars
-*.tfvars.json
-crash.log
 .env.*
 !.env.example

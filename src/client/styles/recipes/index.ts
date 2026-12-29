@@ -1,5 +1,4 @@
 export { buttonRecipe } from './button';
-export { cardRecipe } from './card';
 export { chipRecipe } from './chip';
 export { connectRecipe } from './connect';
 export { dashboardRecipe } from './dashboard';
@@ -7,7 +6,6 @@ export { iconRecipe } from './icon';
 export { inputRecipe } from './input';
 export { mapChromeRecipe } from './mapChrome';
 export { onboardingRecipe } from './onboarding';
-export { optionRecipe } from './option';
 export { panelRecipe } from './panel';
 export { progressRecipe } from './progress';
 export { sectionHeaderRecipe } from './sectionHeader';

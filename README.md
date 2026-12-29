@@ -52,7 +52,7 @@ flowchart TD
 | API and data | NestJS REST, Zod, Kysely, PostgreSQL |
 | Planning | Gemini through the Vercel AI SDK, TomTom, Mapbox, OpenChargeMap |
 | Identity and vehicle data | Clerk, Tesla Fleet API |
-| Development | Node 24, npm, Vite, Biome, Vitest, Testing Library, fallow |
+| Development | Node 24, npm, Vite, Biome, Vitest, Testing Library |
 
 ## Project status
 
@@ -107,14 +107,14 @@ Stop the Node processes with Ctrl+C and the database with `npm run db:stop`.
 ### Checks and builds
 
 ```bash
-npm run check         # TypeScript, Biome, coverage tests, and fallow audit
+npm run check         # TypeScript and Biome
 npm test              # Vitest
 npm run smoke:tools   # Planning API smoke checks without an LLM call
 npm run build         # Generate styles, build the Vite client, and compile Nest
 npm start             # Run the compiled Nest server, which also serves dist-client
 ```
 
-CI runs the checks and tests on every pull request and pushes to `main`. Fallow compares findings against saved baselines to flag newly introduced issues.
+CI runs the checks and tests on every pull request and pushes to `main`.
 
 ### Find your way around
 

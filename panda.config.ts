@@ -28,7 +28,6 @@ import {
 import { 
   buttonRecipe, 
   iconRecipe, 
-  cardRecipe, 
   inputRecipe, 
   chipRecipe, 
   panelRecipe,
@@ -39,7 +38,6 @@ import {
   selectableCardRecipe,
   selectableRowRecipe,
   stepRecipe, 
-  optionRecipe, 
   connectRecipe, 
   welcomeRecipe,
   dashboardRecipe
@@ -83,7 +81,6 @@ export default defineConfig({
       recipes: {
         button: buttonRecipe,
         icon: iconRecipe,
-        card: cardRecipe,
         input: inputRecipe,
         chip: chipRecipe,
         panel: panelRecipe,
@@ -96,7 +93,6 @@ export default defineConfig({
         selectableCard: selectableCardRecipe,
         selectableRow: selectableRowRecipe,
         step: stepRecipe,
-        option: optionRecipe,
         connect: connectRecipe,
         welcome: welcomeRecipe,
         dashboard: dashboardRecipe,

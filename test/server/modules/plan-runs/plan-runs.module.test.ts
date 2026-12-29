@@ -4,7 +4,6 @@ import { Kysely } from 'kysely';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { CommonModule } from '#/server/common/common.module';
 import { env } from '#/server/common/config/env';
-import type { Driver } from '#/server/common/http/driver';
 import { CancelPlanRunCommand } from '#/server/modules/plan-runs/commands/cancel-plan-run.command';
 import { ClaimPlanRunCommand } from '#/server/modules/plan-runs/commands/claim-plan-run.command';
 import { CreatePlanRunCommand } from '#/server/modules/plan-runs/commands/create-plan-run.command';
@@ -34,7 +33,7 @@ const mocks = vi.hoisted(() => ({
 })
 class PlanRunsHttpTestModule {}
 
-const driver = { userId: 7, clerkUserId: 'driver', db: {} as Driver['db'] };
+const driver = { userId: 7, clerkUserId: 'driver' };
 const result = makePlanResult();
 const runId = '11111111-1111-4111-8111-111111111111';
 

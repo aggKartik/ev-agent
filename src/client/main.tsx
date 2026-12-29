@@ -45,7 +45,7 @@ function CandidateApp({
   return (
     <QueryClientProvider client={queryClient}>
       <ClerkSessionSync />
-      <BrowserApiProvider value={{ mode: 'rest', userId: userId ?? null }}>
+      <BrowserApiProvider value={{ userId: userId ?? null }}>
         <main className={`${bodyClass} ${mainClass}`}>
           <RouterProvider router={router} />
         </main>
