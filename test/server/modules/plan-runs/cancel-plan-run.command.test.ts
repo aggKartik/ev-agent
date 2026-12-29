@@ -5,10 +5,7 @@ import {
   cancelPlanRun,
   stopWhenRunCanceled,
 } from '#/server/modules/plan/runCancellation';
-import {
-  getPlanRunStatus,
-  requestPlanCancellation,
-} from '#/server/modules/plan/runStore';
+import { getPlanRunStatus } from '#/server/modules/plan/runStore';
 
 vi.mock('node:timers/promises', () => ({
   setTimeout: (
@@ -36,13 +33,44 @@ vi.mock('node:timers/promises', () => ({
 
 vi.mock('#/server/modules/plan/runStore', () => ({
   getPlanRunStatus: vi.fn(),
-  requestPlanCancellation: vi.fn(),
 }));
 
-const db = {} as Kysely<Database>;
+const { getStatusQuery, requestCancel } = vi.hoisted(() => ({
+  getStatusQuery: vi.fn(),
+  requestCancel: vi.fn(),
+}));
+
+vi.mock(
+  '#/server/modules/plan-runs/queries/get-plan-run-status.query',
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import('#/server/modules/plan-runs/queries/get-plan-run-status.query')
+      >();
+    return {
+      ...actual,
+      GetPlanRunStatusQuery: class {
+        execute = getStatusQuery;
+      },
+    };
+  },
+);
+
+function cancellationDb() {
+  const chain = {
+    set: () => chain,
+    where: () => chain,
+    returning: () => chain,
+    executeTakeFirst: requestCancel,
+  };
+  return {
+    updateTable: () => chain,
+  } as unknown as Kysely<Database>;
+}
+
+const db = cancellationDb();
 const identity = { userId: 1, runId: '11111111-1111-4111-8111-111111111111' };
 const getStatus = vi.mocked(getPlanRunStatus);
-const requestCancel = vi.mocked(requestPlanCancellation);
 
 describe('stopWhenRunCanceled', () => {
   beforeEach(() => {
@@ -122,7 +150,7 @@ describe('stopWhenRunCanceled', () => {
 describe('cancelPlanRun', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    getStatus.mockReset();
+    getStatusQuery.mockReset();
     requestCancel.mockReset();
   });
 
@@ -132,15 +160,15 @@ describe('cancelPlanRun', () => {
   });
 
   it('returns as soon as a pending run is marked canceled', async () => {
-    requestCancel.mockResolvedValue('canceled');
+    requestCancel.mockResolvedValue({ status: 'canceled' });
 
     await expect(cancelPlanRun(db, identity)).resolves.toBeUndefined();
-    expect(getStatus).not.toHaveBeenCalled();
+    expect(getStatusQuery).not.toHaveBeenCalled();
   });
 
   it('waits until a running run acknowledges cancellation', async () => {
-    requestCancel.mockResolvedValue('canceling');
-    getStatus
+    requestCancel.mockResolvedValue({ status: 'canceling' });
+    getStatusQuery
       .mockResolvedValueOnce('canceling')
       .mockResolvedValueOnce('canceled');
     const done = cancelPlanRun(db, identity);
@@ -148,7 +176,7 @@ describe('cancelPlanRun', () => {
     await vi.advanceTimersByTimeAsync(250);
     await vi.advanceTimersByTimeAsync(250);
     await expect(done).resolves.toBeUndefined();
-    expect(getStatus).toHaveBeenCalledTimes(2);
+    expect(getStatusQuery).toHaveBeenCalledTimes(2);
   });
 
   it('times out when cancellation stays unconfirmed', async () => {
@@ -156,8 +184,8 @@ describe('cancelPlanRun', () => {
     const timer = vi
       .spyOn(AbortSignal, 'timeout')
       .mockReturnValue(timeout.signal);
-    requestCancel.mockResolvedValue('canceling');
-    getStatus.mockResolvedValue('canceling');
+    requestCancel.mockResolvedValue({ status: 'canceling' });
+    getStatusQuery.mockResolvedValue('canceling');
     const done = cancelPlanRun(db, identity);
     const assertion = expect(done).rejects.toMatchObject({
       code: 'TIMEOUT',
@@ -171,7 +199,7 @@ describe('cancelPlanRun', () => {
   });
 
   it('times out when the request signal is already aborted', async () => {
-    requestCancel.mockResolvedValue('canceling');
+    requestCancel.mockResolvedValue({ status: 'canceling' });
     const requestSignal = new AbortController();
     requestSignal.abort();
 
@@ -181,12 +209,12 @@ describe('cancelPlanRun', () => {
       code: 'TIMEOUT',
       message: 'Trip cancellation could not be confirmed. Try again.',
     });
-    expect(getStatus).not.toHaveBeenCalled();
+    expect(getStatusQuery).not.toHaveBeenCalled();
   });
 
   it('times out when the request signal aborts before confirmation', async () => {
-    requestCancel.mockResolvedValue('canceling');
-    getStatus.mockResolvedValue('canceling');
+    requestCancel.mockResolvedValue({ status: 'canceling' });
+    getStatusQuery.mockResolvedValue('canceling');
     const requestSignal = new AbortController();
     const done = cancelPlanRun(db, identity, requestSignal.signal);
     const assertion = expect(done).rejects.toMatchObject({

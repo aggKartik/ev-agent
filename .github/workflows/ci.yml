@@ -54,7 +54,7 @@ jobs:
       - name: Run PostgreSQL planner tests
         env:
           PLANNER_TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
-        run: npm test -- test/server/modules/plan
+        run: npm test -- test/server/modules/plan test/server/modules/plan-runs test/server/modules/planner
       - name: Build the Node server and Vite client
         run: |
           npm run build

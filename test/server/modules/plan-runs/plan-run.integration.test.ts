@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Test } from '@nestjs/testing';
-import { type Kysely, sql } from 'kysely';
+import { Kysely, sql } from 'kysely';
 import {
   afterAll,
   beforeAll,
@@ -14,6 +14,7 @@ import {
 } from 'vitest';
 import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
 import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
+import { CommonModule } from '#/server/common/common.module';
 import { env } from '#/server/common/config/env';
 import { createDb } from '#/server/common/database/createDb';
 import { up as createUsers } from '#/server/common/database/migrations/001_initial_tables';
@@ -22,8 +23,9 @@ import { up as createPlanRuns } from '#/server/common/database/migrations/006_pl
 import type { Database } from '#/server/common/database/types';
 import { configureHttp } from '#/server/common/http/configure';
 import type { Driver, DriverRequest } from '#/server/common/http/driver';
-import { PlanRunsModule } from '#/server/modules/plan/plan-runs.module';
-import { claimPlanRun, reservePlanRun } from '#/server/modules/plan/runStore';
+import { ClaimPlanRunCommand } from '#/server/modules/plan-runs/commands/claim-plan-run.command';
+import { CreatePlanRunCommand } from '#/server/modules/plan-runs/commands/create-plan-run.command';
+import { PlanRunsModule } from '#/server/modules/plan-runs/plan-runs.module';
 import { planRunSchema } from '#/shared/http/contracts';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#test/support/testFactories';
@@ -45,11 +47,14 @@ const schema = `planner_test_${randomUUID().replaceAll('-', '')}`;
 type TestDriver = Driver & { pool?: 'a' | 'b' };
 
 async function createServer(
+  db: Kysely<Database>,
   resolve: (request: DriverRequest) => TestDriver | undefined,
 ) {
-  const module = await Test.createTestingModule({
-    imports: [PlanRunsModule],
-  }).compile();
+  const builder = Test.createTestingModule({
+    imports: [CommonModule, PlanRunsModule],
+  });
+  // biome-ignore lint/correctness/useHookAtTopLevel: Nest testing override, not a React hook
+  const module = await builder.overrideProvider(Kysely).useValue(db).compile();
   const app = module.createNestApplication({ bodyParser: false });
   configureHttp(app);
   // biome-ignore lint/correctness/useHookAtTopLevel: Nest application configuration
@@ -196,8 +201,8 @@ describe.skipIf(!databaseUrl)(
             db: db as unknown as Driver['db'],
           };
         };
-      appA = await createServer(driverFor(dbA));
-      appB = await createServer(driverFor(dbB));
+      appA = await createServer(dbA, driverFor(dbA));
+      appB = await createServer(dbB, driverFor(dbB));
       urlA = `${await appA.getUrl()}/api/plan-runs`;
       urlB = `${await appB.getUrl()}/api/plan-runs`;
     });
@@ -423,8 +428,16 @@ describe.skipIf(!databaseUrl)(
 
     it('serializes the daily budget across different users', async () => {
       const attempts = await Promise.allSettled([
-        reservePlanRun(dbA, userId, input, 1),
-        reservePlanRun(dbB, otherUserId, input, 1),
+        new CreatePlanRunCommand(dbA).execute({
+          userId,
+          request: input,
+          dailyLimit: 1,
+        }),
+        new CreatePlanRunCommand(dbB).execute({
+          userId: otherUserId,
+          request: input,
+          dailyLimit: 1,
+        }),
       ]);
       expect(
         attempts.filter((attempt) => attempt.status === 'fulfilled'),
@@ -574,7 +587,10 @@ describe.skipIf(!databaseUrl)(
         .mockImplementation((ms) => originalTimeout(ms === 4_000 ? 100 : ms));
       try {
         const pending = planRunSchema.parse((await reserve(urlA, userId)).body);
-        await claimPlanRun(dbA, { runId: pending.runId, userId });
+        await new ClaimPlanRunCommand(dbA).execute({
+          runId: pending.runId,
+          userId,
+        });
         const canceled = await fetch(`${urlB}/${pending.runId}`, {
           method: 'PATCH',
           headers: headers(userId, true),
