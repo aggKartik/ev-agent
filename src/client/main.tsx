@@ -7,6 +7,7 @@ import { BrowserApiProvider } from '#/features/api/browserApi';
 import { css } from '#/styled-system/css';
 import '../styles/global.css';
 import '../styles.css';
+import { hideBootShellWhenRootHasContent } from './bootShell';
 import { ClerkSessionSync } from './ClerkSessionSync';
 import { createCandidateQueryClient } from './queryClient';
 import { createCandidateRouter } from './router';
@@ -76,4 +77,5 @@ const root = document.getElementById('root');
 if (!root) {
   throw new Error('Candidate root element #root is missing.');
 }
+hideBootShellWhenRootHasContent(root);
 createRoot(root).render(<Root />);

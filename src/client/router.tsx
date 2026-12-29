@@ -28,7 +28,7 @@ const rootRoute = createRootRouteWithContext<CandidateRouterContext>()({
   },
   component: CandidateRoot,
   pendingComponent: CandidatePending,
-  pendingMs: 200,
+  pendingMs: 0,
   pendingMinMs: 0,
 });
 
@@ -101,7 +101,7 @@ export function createCandidateRouter(queryClient: QueryClient) {
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPendingComponent: CandidatePending,
-    defaultPendingMs: 200,
+    defaultPendingMs: 0,
     defaultPendingMinMs: 0,
   });
 }
