@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "vite --port 3000 --host 127.0.0.1 --strictPort",
-    "dev:api": "node --watch --import tsx --env-file-if-exists=.env scripts/dev/api.ts",
+    "dev:api": "node --watch --import @swc-node/register/esm-register --env-file-if-exists=.env scripts/dev/api.ts",
     "prepare": "panda codegen",
     "build": "NODE_ENV=production EV_AGENT_ENV_MODE=build npm run prepare && NODE_ENV=production EV_AGENT_ENV_MODE=build vite build && npm run build:api && node scripts/build/copyClientIndex.mjs",
     "preview": "vite preview",
@@ -72,6 +72,8 @@
     "@nestjs/cli": "11",
     "@nestjs/testing": "11",
     "@pandacss/dev": "^1.12.3",
+    "@swc-node/register": "^1.12.1",
+    "@swc/core": "^1.16.32",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.0",
     "@types/express": "5",

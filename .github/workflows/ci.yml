@@ -92,3 +92,31 @@ jobs:
           grep -i 'cache-control: private, no-store' /tmp/render-health-headers.txt
           node --import tsx scripts/render/assertSecurityHeaders.ts
           kill "$(cat /tmp/render-node.pid)"
+      - name: Start the local API and call a constructor-injected route
+        env:
+          NODE_ENV: development
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
+          GEMINI_API_KEY: test-gemini-key
+          MAPBOX_TOKEN: test-mapbox-token
+          TOMTOM_API_KEY: test-tomtom-key
+          CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZHVtbXkuY2xlcmsuYWNjb3VudHMuZGV2JA # pragma: allowlist secret
+          CLERK_SECRET_KEY: sk_test_ci_dummy_secret_key_value # pragma: allowlist secret
+        run: |
+          set -euo pipefail
+          npm run dev:api > /tmp/dev-api.log 2>&1 &
+          echo $! > /tmp/dev-api.pid
+          ok=0
+          for i in $(seq 1 40); do
+            if curl -fsS -o /tmp/dev-api-health.json http://127.0.0.1:3001/health; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo 'npm run dev:api did not return HTTP 200 for /health'
+            cat /tmp/dev-api.log
+            exit 1
+          fi
+          grep -F '"ok":true' /tmp/dev-api-health.json
+          kill "$(cat /tmp/dev-api.pid)"

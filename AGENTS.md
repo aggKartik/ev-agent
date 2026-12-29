@@ -2,7 +2,7 @@
 
 ## Quick Start Commands
 - Use Node 24 and npm for everything (`npm install`, not Bun).
-- API server: `npm run dev:api` (Nest on port `3001`).
+- API server: `npm run dev:api` (Nest on port `3001`). The local runner uses `@swc-node/register` so constructor injection works.
 - Dev client: `npm run dev` (Vite on port `3000`, host `127.0.0.1`, `strictPort`). Vite proxies `/api`, `/health`, and `/.well-known` to Nest on `3001`.
 - Quality checks: `npm run check` runs TypeScript, Biome, Vitest (with Istanbul coverage), and `fallow audit` against the saved baselines in `.fallow-baselines/`.
 - Tests: `npm test` (runs Vitest).

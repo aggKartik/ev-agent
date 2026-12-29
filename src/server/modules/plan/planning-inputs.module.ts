@@ -90,10 +90,7 @@ export class PlanningInputsService {
 
 @Controller('api')
 class PlanningInputsController {
-  constructor(
-    @Inject(PlanningInputsService)
-    private readonly planningInputs: PlanningInputsService,
-  ) {}
+  constructor(private readonly planningInputs: PlanningInputsService) {}
 
   @Get('planning-context')
   context(@CurrentDriver() driver: Driver) {

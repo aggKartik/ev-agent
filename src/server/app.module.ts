@@ -1,4 +1,5 @@
 import { Module, type OnApplicationShutdown } from '@nestjs/common';
+import { CommonModule } from './common/common.module';
 import { db } from './common/database';
 import { HostController } from './common/http/host.controller';
 import { PlanRunsModule } from './modules/plan/plan-runs.module';
@@ -9,6 +10,7 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module';
 
 @Module({
   imports: [
+    CommonModule,
     IdentityModule,
     VehiclesModule,
     TeslaModule,

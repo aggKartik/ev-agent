@@ -1,15 +1,18 @@
-import { sql } from 'kysely';
+import { type Kysely, sql } from 'kysely';
 import { db } from '#/server/common/database';
+import type { Database } from '#/server/common/database/types';
 import { PRIVATE_NO_STORE } from '#/server/common/http/privateCache';
 
 /** Render HTTP health checks fail if the handler takes longer than 5 seconds. */
 const HEALTH_TIMEOUT_MS = 4_000;
 
-async function pingDatabase(): Promise<void> {
+export async function pingDatabase(
+  database: Kysely<Database> = db,
+): Promise<void> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
-      sql`select 1`.execute(db),
+      sql`select 1`.execute(database),
       new Promise<never>((_, reject) => {
         timeoutId = setTimeout(() => {
           reject(new Error('database health check timed out'));
