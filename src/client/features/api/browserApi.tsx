@@ -1,13 +1,10 @@
 import { createContext, type ReactNode, use } from 'react';
 
-export type BrowserApiMode = 'trpc' | 'rest';
-
 export type BrowserApiValue = {
-  mode: BrowserApiMode;
   userId: string | null;
 };
 
-const defaultApi: BrowserApiValue = { mode: 'trpc', userId: null };
+const defaultApi: BrowserApiValue = { userId: null };
 
 const BrowserApiContext = createContext<BrowserApiValue>(defaultApi);
 

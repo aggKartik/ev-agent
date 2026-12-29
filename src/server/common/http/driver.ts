@@ -5,12 +5,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import type { db } from '../database';
 
 export interface Driver {
   userId: number;
   clerkUserId: string;
-  db: typeof db;
 }
 export type DriverRequest = Request & { driver?: Driver };
 export const PUBLIC_ROUTE = Symbol('public');

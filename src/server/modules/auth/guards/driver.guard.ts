@@ -5,7 +5,6 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { db } from '#/server/common/database';
 import { ApiError } from '#/server/common/errors/problem';
 import { type DriverRequest, PUBLIC_ROUTE } from '#/server/common/http/driver';
 import { EnsureDriverCommand } from '../commands/ensure-driver.command';
@@ -67,7 +66,7 @@ export class DriverGuard implements CanActivate {
     }
 
     const user = await this.ensureDriver.execute({ clerkUserId });
-    request.driver = { userId: user.id, clerkUserId, db };
+    request.driver = { userId: user.id, clerkUserId };
     return true;
   }
 }

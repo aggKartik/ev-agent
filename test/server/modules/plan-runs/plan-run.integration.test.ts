@@ -194,19 +194,16 @@ describe.skipIf(!databaseUrl)(
       userId = user.id;
       otherUserId = otherUser.id;
 
-      const driverFor =
-        (db: Kysely<Database>) =>
-        (request: DriverRequest): TestDriver | undefined => {
-          const header = request.header('x-test-user');
-          if (!header) return undefined;
-          return {
-            userId: Number(header),
-            clerkUserId: `clerk_${header}`,
-            db: db as unknown as Driver['db'],
-          };
+      const driverFor = (request: DriverRequest): TestDriver | undefined => {
+        const header = request.header('x-test-user');
+        if (!header) return undefined;
+        return {
+          userId: Number(header),
+          clerkUserId: `clerk_${header}`,
         };
-      appA = await createServer(dbA, driverFor(dbA));
-      appB = await createServer(dbB, driverFor(dbB));
+      };
+      appA = await createServer(dbA, driverFor);
+      appB = await createServer(dbB, driverFor);
       urlA = `${await appA.getUrl()}/api/plan-runs`;
       urlB = `${await appB.getUrl()}/api/plan-runs`;
     });

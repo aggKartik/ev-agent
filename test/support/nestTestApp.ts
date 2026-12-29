@@ -8,7 +8,6 @@ export function createNestHttpTestDriver(): Driver {
   return {
     userId: 42,
     clerkUserId: 'driver-a',
-    db: {} as Driver['db'],
   };
 }
 

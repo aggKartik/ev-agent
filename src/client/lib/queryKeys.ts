@@ -11,8 +11,6 @@ export const queryKeys = {
   fleet: (userId: IdentityScope) => ['identity', userId, 'fleet'] as const,
   teslaLocation: (userId: IdentityScope) =>
     ['identity', userId, 'tesla', 'location'] as const,
-  teslaSuggestion: (userId: IdentityScope) =>
-    ['identity', userId, 'tesla', 'suggestion'] as const,
   teslaNavigation: (userId: IdentityScope) =>
     ['identity', userId, 'tesla', 'navigation'] as const,
   planningContext: (userId: IdentityScope) =>
@@ -90,9 +88,6 @@ export async function invalidateFleet(
     queryClient.invalidateQueries({ queryKey: queryKeys.fleet(userId) }),
     queryClient.invalidateQueries({
       queryKey: queryKeys.teslaLocation(userId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.teslaSuggestion(userId),
     }),
   ]);
 }

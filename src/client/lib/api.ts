@@ -20,7 +20,6 @@ import type {
   TeslaCurrentLocation,
   TeslaFleetSnapshot,
   TeslaNavigationCapability,
-  TeslaVehicleSuggestion,
 } from '#/shared/tesla/client';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 
@@ -38,7 +37,6 @@ const apiPaths = {
   teslaVehicles: (fresh = false) =>
     fresh ? '/api/me/tesla/vehicles?fresh=true' : '/api/me/tesla/vehicles',
   teslaLocation: '/api/me/tesla/vehicle-location',
-  teslaSuggestion: '/api/me/tesla/vehicle-suggestion',
   teslaNavigationCapabilities: '/api/me/tesla/navigation-capabilities',
   teslaNavigationRequests: '/api/me/tesla/navigation-requests',
   planningContext: '/api/planning-context',
@@ -176,14 +174,6 @@ export async function getTeslaLocation(
   signal?: AbortSignal,
 ): Promise<TeslaCurrentLocation> {
   return apiRequest<TeslaCurrentLocation>(apiPaths.teslaLocation, { signal });
-}
-
-export async function getTeslaSuggestion(
-  signal?: AbortSignal,
-): Promise<TeslaVehicleSuggestion> {
-  return apiRequest<TeslaVehicleSuggestion>(apiPaths.teslaSuggestion, {
-    signal,
-  });
 }
 
 export async function getTeslaNavigationCapability(
