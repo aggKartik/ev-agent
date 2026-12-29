@@ -277,7 +277,7 @@
         "count": 1
       }
     },
-    "src/server/integrations/mapbox/searchbox.ts": {
+    "src/server/modules/addresses/clients/mapbox-search.client.ts": {
       "crap_critical": {
         "count": 1
       },
