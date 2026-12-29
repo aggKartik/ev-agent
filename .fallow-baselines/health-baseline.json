@@ -221,37 +221,37 @@
         "count": 1
       }
     },
-    "src/server/capabilities/ai/orchestration/getPlanModel.ts": {
+    "src/server/modules/planner/clients/plan-model.client.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/orchestration/planAgent.ts": {
+    "src/server/modules/planner/trip-planner.service.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/parsing/planAgentRecovery.ts": {
+    "src/server/modules/planner/agent/plan-agent-recovery.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/tools/findChargingStations.ts": {
+    "src/server/modules/planner/tools/find-charging-stations.ts": {
       "crap_critical": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/tools/getDirections.ts": {
+    "src/server/modules/planner/tools/get-directions.ts": {
       "crap_critical": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/tools/narrateProgress.ts": {
+    "src/server/modules/planner/tools/narrate-progress.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "src/server/capabilities/ai/tools/searchPlaces.ts": {
+    "src/server/modules/planner/tools/search-places.ts": {
       "crap_high": {
         "count": 2
       },
@@ -259,7 +259,7 @@
         "count": 3
       }
     },
-    "src/server/capabilities/evRouting/adapters/tomtom/longDistanceEv.ts": {
+    "src/server/modules/ev-routing/clients/tomtom/long-distance-ev.client.ts": {
       "crap_critical": {
         "count": 1
       },
@@ -267,7 +267,7 @@
         "count": 4
       }
     },
-    "src/server/capabilities/evRouting/domain/computeEvRoute.ts": {
+    "src/server/modules/ev-routing/queries/get-ev-route.query.ts": {
       "crap_moderate": {
         "count": 1
       }
