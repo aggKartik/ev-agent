@@ -11,11 +11,6 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
-import {
-  deleteVehicle,
-  getVehicle,
-  upsertOverrides,
-} from '#/server/capabilities/vehicles/store';
 import { ApiError } from '#/server/common/errors/problem';
 import { CurrentDriver, type Driver } from '#/server/common/http/driver';
 import { ZodPipe } from '#/server/common/pipes/validation';
@@ -26,6 +21,9 @@ import {
   vehicleSelectionSchema,
 } from '#/shared/http/contracts';
 import type { UpsertOverridesInput } from '#/shared/vehicles/contracts';
+import { DeleteVehicleCommand } from './commands/delete-vehicle.command';
+import { UpdateVehicleCommand } from './commands/update-vehicle.command';
+import { GetVehicleQuery } from './queries/get-vehicle.query';
 import { VehicleSelectionError } from './selectionError';
 import { selectVehicleFromTesla } from './selectVehicle';
 
@@ -75,9 +73,17 @@ function mapVehicleHttpError(error: unknown): never {
 
 @Controller('api/me')
 export class VehicleController {
+  constructor(
+    private readonly getVehicleQuery: GetVehicleQuery,
+    private readonly updateVehicleCommand: UpdateVehicleCommand,
+    private readonly deleteVehicleCommand: DeleteVehicleCommand,
+  ) {}
+
   @Get('vehicle')
   async getVehicle(@CurrentDriver() driver: Driver) {
-    const vehicle = await getVehicle(driver.db, driver.userId);
+    const vehicle = await this.getVehicleQuery.execute({
+      userId: driver.userId,
+    });
     if (!vehicle) {
       throw new ApiError(404, 'VEHICLE_NOT_FOUND', 'No vehicle is saved.');
     }
@@ -119,15 +125,16 @@ export class VehicleController {
     @Body(new ZodPipe(vehiclePatchSchema))
     input: ReturnType<typeof vehiclePatchSchema.parse>,
   ) {
-    const existing = await getVehicle(driver.db, driver.userId);
+    const existing = await this.getVehicleQuery.execute({
+      userId: driver.userId,
+    });
     if (!existing) {
       throw new ApiError(404, 'VEHICLE_NOT_FOUND', 'No vehicle is saved.');
     }
-    const vehicle = await upsertOverrides(
-      driver.db,
-      driver.userId,
-      mergePatchFromRawBody(input, request.body),
-    );
+    const vehicle = await this.updateVehicleCommand.execute({
+      userId: driver.userId,
+      input: mergePatchFromRawBody(input, request.body),
+    });
     if (!vehicle) {
       throw new ApiError(404, 'VEHICLE_NOT_FOUND', 'No vehicle is saved.');
     }
@@ -137,6 +144,6 @@ export class VehicleController {
   @Delete('vehicle')
   @HttpCode(204)
   async deleteVehicle(@CurrentDriver() driver: Driver) {
-    await deleteVehicle(driver.db, driver.userId);
+    await this.deleteVehicleCommand.execute({ userId: driver.userId });
   }
 }

@@ -19,29 +19,43 @@ function vehicleRow() {
   };
 }
 
-describe('upsertOverrides', () => {
-  it('binds connector overrides as JSON for the jsonb column', async () => {
-    const captured: Record<string, unknown>[] = [];
-    const row = vehicleRow();
-    const db = {
-      updateTable: () => ({
-        set: (update: Record<string, unknown>) => {
-          captured.push(update);
-          return {
-            where: () => ({
-              execute: async () => undefined,
-            }),
-          };
-        },
-      }),
-      selectFrom: () => ({
-        select: () => ({
+function captureUpdate(
+  row: ReturnType<typeof vehicleRow> | Record<string, unknown>,
+) {
+  const captured: Record<string, unknown>[] = [];
+  const db = {
+    updateTable: () => ({
+      set: (
+        update:
+          | Record<string, unknown>
+          | ((eb: { fn: (name: string) => string }) => Record<string, unknown>),
+      ) => {
+        captured.push(
+          typeof update === 'function'
+            ? update({ fn: (name) => `${name}()` })
+            : update,
+        );
+        return {
           where: () => ({
-            executeTakeFirst: async () => row,
+            execute: async () => undefined,
           }),
+        };
+      },
+    }),
+    selectFrom: () => ({
+      select: () => ({
+        where: () => ({
+          executeTakeFirst: async () => row,
         }),
       }),
-    };
+    }),
+  };
+  return { captured, db };
+}
+
+describe('upsertOverrides', () => {
+  it('binds connector overrides as JSON for the jsonb column', async () => {
+    const { captured, db } = captureUpdate(vehicleRow());
 
     await upsertOverrides(db as never, 42, {
       overrides: { connectorTypes: ['CCS1'], usableRangeMiles: 210 },
@@ -53,29 +67,10 @@ describe('upsertOverrides', () => {
   });
 
   it('clears connector overrides with SQL null', async () => {
-    const captured: Record<string, unknown>[] = [];
-    const db = {
-      updateTable: () => ({
-        set: (update: Record<string, unknown>) => {
-          captured.push(update);
-          return {
-            where: () => ({
-              execute: async () => undefined,
-            }),
-          };
-        },
-      }),
-      selectFrom: () => ({
-        select: () => ({
-          where: () => ({
-            executeTakeFirst: async () => ({
-              ...vehicleRow(),
-              overrideConnectorTypes: null,
-            }),
-          }),
-        }),
-      }),
-    };
+    const { captured, db } = captureUpdate({
+      ...vehicleRow(),
+      overrideConnectorTypes: null,
+    });
 
     await upsertOverrides(db as never, 42, {
       overrides: { connectorTypes: null },
