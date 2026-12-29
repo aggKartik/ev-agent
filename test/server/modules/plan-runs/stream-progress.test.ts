@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createProgressEmitter } from '#/server/modules/plan/streamProgressEvents';
+import { createProgressEmitter } from '#/server/modules/plan-runs/helpers/stream-progress-events';
 import type {
   PlanResult,
   PlanStop,
