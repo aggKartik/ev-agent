@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { envSchema, isBuildPhase, loadEnv } from './env';
 
 const baseEnv = {
-  DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/ev_agent',
+  DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/ev_agent', // pragma: allowlist secret
   GEMINI_API_KEY: 'gemini-test',
   MAPBOX_TOKEN: 'pk.test',
   TOMTOM_API_KEY: 'tomtom-test',
@@ -84,7 +84,7 @@ describe('envSchema', () => {
     const parsed = envSchema.parse({
       ...baseEnv,
       DATABASE_URL:
-        'postgresql://ev_agent_app:secret@10.8.0.3:5432/ev_agent?sslmode=require',
+        'postgresql://ev_agent_app:secret@10.8.0.3:5432/ev_agent?sslmode=require', // pragma: allowlist secret
     });
     expect(parsed.DATABASE_URL).toContain('10.8.0.3');
     expect(parsed.DATABASE_URL).toContain('sslmode=require');
