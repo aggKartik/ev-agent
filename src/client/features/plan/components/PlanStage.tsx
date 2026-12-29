@@ -6,6 +6,10 @@ import PlanForm, {
 } from '#/client/features/plan/components/PlanForm';
 import PlanningLog from '#/client/features/plan/components/PlanningLog';
 import RouteMap from '#/client/features/plan/components/RouteMap';
+import {
+  navigateBackToDashboard,
+  parsePlanSearch,
+} from '#/client/features/plan/helpers/navigation';
 import { useDraftRequest } from '#/client/features/plan/hooks/useDraftRequest';
 import type { PlanForm as PlanFormApi } from '#/client/features/plan/hooks/usePlanForm';
 import {
@@ -17,10 +21,6 @@ import {
   useStatus,
   useStreamedStops,
 } from '#/client/features/plan/store';
-import {
-  navigateBackToDashboard,
-  parsePlanSearch,
-} from '#/client/features/plan/utils/navigation';
 import type { PlanContextResponse, PlanRequest } from '#/shared/plan/contracts';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import { css } from '#/styled-system/css';

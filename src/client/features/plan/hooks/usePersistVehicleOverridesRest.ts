@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { vehicleOverridePatch } from '#/client/features/plan/hooks/vehicleOverridePatch';
+import { vehicleOverridePatch } from '#/client/features/plan/helpers/vehicleOverridePatch';
 import { patchVehicle } from '#/client/lib/api';
 import {
   invalidatePlanContext,

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
 import AppShell from '#/client/components/layout/AppShell';
+import { planSessionLabel } from '#/client/features/plan/helpers/planSessionLabel';
 import { useStatus } from '#/client/features/plan/store';
-import { planSessionLabel } from '#/client/features/plan/utils/planSessionLabel';
 import { css, cx } from '#/styled-system/css';
 
 const stageClass = css({

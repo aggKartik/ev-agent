@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import { completeOnboardingInputFromFleetSummary } from '#/server/modules/tesla/helpers/onboarding-identity';
 import { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
 import { SaveVehicleIdentityCommand } from '#/server/modules/vehicles/commands/save-vehicle-identity.command';
+import { resolveEnergyProfile } from '#/server/modules/vehicles/helpers/resolve-energy-profile';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 import { selectFleetVehicleForOnboarding } from '../helpers/select-fleet-vehicle';
 import {

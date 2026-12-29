@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
 import AppShell from '#/client/components/layout/AppShell';
 import OnboardingWizard from '#/client/features/onboarding/components/OnboardingWizard';
+import type { OnboardingSearch } from '#/client/features/onboarding/helpers/search';
 import type { OnboardingWizardProps } from '#/client/features/onboarding/types/fleet';
 import type {
   OnboardingFormValues,
   Step,
 } from '#/client/features/onboarding/types/steps';
-import type { OnboardingSearch } from '#/client/features/onboarding/utils/search';
 import { onboarding } from '#/styled-system/recipes';
 
 function onboardingDefaultValues(

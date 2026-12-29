@@ -8,12 +8,12 @@
  */
 
 import { env } from '#/server/common/config/env';
-import { readTeslaConfig } from '#/server/integrations/tesla/config';
+import { OAuthError } from '#/server/modules/oauth/errors';
 import {
   mintPartnerAccessToken,
   registerPartnerDomain,
-} from '#/server/integrations/tesla/fleet/partner';
-import { OAuthError } from '#/server/oauth/errors';
+} from '#/server/modules/tesla/clients/tesla-partner.client';
+import { readTeslaConfig } from '#/server/modules/tesla/tesla.config';
 
 function printHelp(): void {
   console.log(`Tesla Fleet — register partner domain

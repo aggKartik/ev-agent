@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
+import { registerProvider } from '../oauth/oauth-provider.registry';
 import { OAuthTokenService } from '../oauth/oauth-token.service';
 import { GetConnectionStatusQuery } from '../oauth/queries/get-connection-status.query';
 import { VehiclesModule } from '../vehicles/vehicles.module';
+import { teslaProvider } from './clients/tesla-oauth.client';
 import { SendItineraryCommand } from './commands/send-itinerary.command';
 import { GetNavigationCapabilityQuery } from './queries/get-navigation-capability.query';
 import { GetTeslaFleetQuery } from './queries/get-tesla-fleet.query';
@@ -33,4 +35,8 @@ import { TeslaPublicKeyController } from './tesla-public-key.controller';
     SendItineraryCommand,
   ],
 })
-export class TeslaModule {}
+export class TeslaModule {
+  constructor() {
+    registerProvider(teslaProvider);
+  }
+}

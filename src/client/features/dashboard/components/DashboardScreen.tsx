@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import AppShell, { StageInner } from '#/client/components/layout/AppShell';
 import DashboardStage from '#/client/features/dashboard/components/DashboardStage';
 import type { DashboardSummary } from '#/client/features/dashboard/types/contracts';
-import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
-import { dashboardPlanSearch } from '#/client/features/plan/utils/navigation';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/helpers/search';
+import { dashboardPlanSearch } from '#/client/features/plan/helpers/navigation';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 
 export default function DashboardScreen({

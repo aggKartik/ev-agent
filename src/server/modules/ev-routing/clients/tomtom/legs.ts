@@ -1,4 +1,4 @@
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import { decodeGoogleEncodedPolyline } from '../../helpers/decode-polyline';
 import type { EvChargeStopCandidate } from '../../types';
 

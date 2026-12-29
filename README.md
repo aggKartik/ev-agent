@@ -122,10 +122,7 @@ CI runs the checks and tests on every pull request and pushes to `main`. Fallow 
 src/
 ├── client/                 Vite SPA, features, shared UI, styles, and API client
 ├── server/
-│   ├── modules/            Nest REST controllers
-│   ├── capabilities/       Planning, EV routing, addresses, and vehicles
-│   ├── integrations/       Vendor clients, including Tesla Fleet
-│   ├── oauth/              Shared OAuth and token storage
+│   ├── modules/            Nest modules, commands, queries, and vendor clients
 │   └── common/             Config, database, HTTP, errors, pipes, logging
 └── shared/                 Request/result schemas and pure helpers
 ```

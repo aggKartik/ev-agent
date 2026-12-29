@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { type Coordinate, coordinateSchema } from '#/lib/geoTypes';
+import { type Coordinate, coordinateSchema } from '#/shared/geo/coordinate';
 import {
   PLAN_ACTIVITY_IDS,
   PLAN_DEFAULT_BATTERY_CAPACITY_KWH,

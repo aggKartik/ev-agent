@@ -1,11 +1,11 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { Box, Flex } from 'styled-system/jsx';
 import Button from '#/client/components/ui/Button';
-import { cleanPlanAddress } from '#/client/features/plan/utils/helpers';
+import { cleanPlanAddress } from '#/client/features/plan/helpers/helpers';
 import {
   navigateBackToDashboard,
   parsePlanSearch,
-} from '#/client/features/plan/utils/navigation';
+} from '#/client/features/plan/helpers/navigation';
 import type { PlanResult } from '#/shared/plan/contracts';
 import { css } from '#/styled-system/css';
 

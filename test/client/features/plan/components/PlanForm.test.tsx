@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserApiProvider } from '#/client/features/api/browserApi';
 import PlanForm from '#/client/features/plan/components/PlanForm';
-import type { CurrentLocation } from '#/client/features/plan/hooks/currentLocation';
+import type { CurrentLocation } from '#/client/features/plan/helpers/currentLocation';
 import { usePlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { PLAN_ACTIVITY_CATALOG } from '#/shared/plan/data';

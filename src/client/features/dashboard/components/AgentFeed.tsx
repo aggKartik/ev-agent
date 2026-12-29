@@ -1,6 +1,6 @@
 import { Box } from 'styled-system/jsx';
+import { toneStyle } from '#/client/features/dashboard/helpers/tone';
 import type { DashboardActivityEvent } from '#/client/features/dashboard/types/contracts';
-import { toneStyle } from '#/client/features/dashboard/utils/tone';
 import { cx } from '#/styled-system/css';
 import { chip } from '#/styled-system/recipes/chip';
 import { dashboard } from '#/styled-system/recipes/dashboard';

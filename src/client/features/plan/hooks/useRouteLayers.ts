@@ -1,5 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { type RefObject, useEffect, useRef } from 'react';
+import { cleanPlanAddress } from '#/client/features/plan/helpers/helpers';
 import {
   type LeafletModule,
   makePinIcon,
@@ -7,7 +8,6 @@ import {
   PLAN_COLORS,
   toLatLngs,
 } from '#/client/features/plan/map/icons';
-import { cleanPlanAddress } from '#/client/features/plan/utils/helpers';
 import type {
   Coordinate,
   PlanRequest,

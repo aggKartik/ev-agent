@@ -1,4 +1,4 @@
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 
 export type EvRoutePlanSource = 'tomtom_ld_ev' | 'straight_line_fallback';
 

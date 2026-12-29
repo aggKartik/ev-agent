@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import { GetPlanningContextQuery } from '#/server/modules/planning-context/queries/get-planning-context.query';
 import type { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
 import type { GetVehicleQuery } from '#/server/modules/vehicles/queries/get-vehicle.query';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
 
 function fakeVehicle(): VehicleRow {

@@ -1,6 +1,6 @@
 import { Box } from 'styled-system/jsx';
+import { toneStyle } from '#/client/features/dashboard/helpers/tone';
 import type { DashboardUtilityTile } from '#/client/features/dashboard/types/contracts';
-import { toneStyle } from '#/client/features/dashboard/utils/tone';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 
 type UtilityTilesProps = {

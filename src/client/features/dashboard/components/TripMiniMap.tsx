@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
+import { DASHBOARD_TONE_HEX } from '#/client/features/dashboard/helpers/tone';
 import type { DashboardRecentTrip } from '#/client/features/dashboard/types/contracts';
-import { DASHBOARD_TONE_HEX } from '#/client/features/dashboard/utils/tone';
 
 type TripMiniMapProps = {
   trip: DashboardRecentTrip;

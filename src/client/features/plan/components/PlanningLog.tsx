@@ -1,5 +1,6 @@
 import { Box, Stack } from 'styled-system/jsx';
 import Button from '#/client/components/ui/Button';
+import { cleanPlanAddress } from '#/client/features/plan/helpers/helpers';
 import { usePlanCancelRest } from '#/client/features/plan/hooks/usePlanRunRest';
 import {
   type NarrationEntryKind,
@@ -7,7 +8,6 @@ import {
   useNarration,
   useProgressPercent,
 } from '#/client/features/plan/store';
-import { cleanPlanAddress } from '#/client/features/plan/utils/helpers';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import { css, cx } from '#/styled-system/css';
 import { panel } from '#/styled-system/recipes/panel';

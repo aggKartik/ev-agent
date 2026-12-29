@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 
 import { type RefObject, useMemo, useRef } from 'react';
 import { Box } from 'styled-system/jsx';
+import { cleanPlanAddress } from '#/client/features/plan/helpers/helpers';
 import { useLeafletMap } from '#/client/features/plan/hooks/useLeafletMap';
 import { useMapInvalidateOnMode } from '#/client/features/plan/hooks/useMapInvalidateOnMode';
 import { useRouteLayers } from '#/client/features/plan/hooks/useRouteLayers';
@@ -9,7 +10,6 @@ import {
   type PlanMapMode,
   usePlanFlowStore,
 } from '#/client/features/plan/store';
-import { cleanPlanAddress } from '#/client/features/plan/utils/helpers';
 import type {
   PlanRequest,
   PlanResult,

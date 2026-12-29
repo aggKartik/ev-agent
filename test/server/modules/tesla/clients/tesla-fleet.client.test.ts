@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { OAuthError } from '#/server/modules/oauth/errors';
 import { isPerVehicleUnavailableFleetError } from '#/server/modules/tesla/clients/tesla-fleet.client';
-import { OAuthError } from '#/server/oauth/errors';
 
 describe('isPerVehicleUnavailableFleetError', () => {
   it('returns true for HTTP 408 style fleet errors', () => {

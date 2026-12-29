@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
+import { startingSocPercentFromLiveBattery } from '#/client/features/plan/helpers/vehicleStartingSoc';
 import type { PlanForm } from '#/client/features/plan/hooks/usePlanForm';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
-import { startingSocPercentFromLiveBattery } from '#/shared/plan/vehicleStartingSoc';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';
 
 /**

@@ -1,10 +1,10 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { ConnectStepProps } from '#/client/features/onboarding/components/ConnectStep';
+import type { OnboardingSearch } from '#/client/features/onboarding/helpers/search';
 import type {
   OnboardingFormValues,
   Step,
 } from '#/client/features/onboarding/types/steps';
-import type { OnboardingSearch } from '#/client/features/onboarding/utils/search';
 import type { TeslaVehicleClientRow } from '#/shared/tesla/client';
 
 export type OnboardingSubmitApi = {

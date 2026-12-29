@@ -6,8 +6,8 @@ import {
   locationSource,
   locationStillPending,
   toTeslaCoordinate,
-  useDeviceCoordinate,
-} from '#/client/features/plan/hooks/currentLocation';
+} from '#/client/features/plan/helpers/currentLocation';
+import { useDeviceCoordinate } from '#/client/features/plan/hooks/currentLocation';
 import { getTeslaLocation, lookupAddress } from '#/client/lib/api';
 import { queryKeys } from '#/client/lib/queryKeys';
 

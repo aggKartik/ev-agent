@@ -14,7 +14,7 @@ import {
   useAddressSuggestionsRest,
   useRetrieveAddressRest,
 } from '#/client/features/plan/hooks/useAddressTransportRest';
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import type { AddressSuggestion } from '#/shared/http/addresses';
 import type { PlanAddress } from '#/shared/plan/contracts';
 import { css, cx } from '#/styled-system/css';

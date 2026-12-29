@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 
 vi.mock('#/server/modules/ev-routing/helpers/decode-polyline', () => ({
   decodeGoogleEncodedPolyline: vi.fn<() => Coordinate[]>(() => {

@@ -5,7 +5,7 @@ import type {
   EmailCodeStage,
   UseEmailCodeAuthResult,
 } from '#/client/features/auth/types/auth-flows';
-import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/helpers/search';
 
 type ClerkIssue =
   | string

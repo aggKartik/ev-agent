@@ -1,7 +1,6 @@
 /**
- * Generic, provider-agnostic OAuth 2.0 types. Every integration under
- * `src/server/integrations/<slug>/` must implement {@link OAuthProvider};
- * the `src/server/oauth/` core knows nothing else about them.
+ * Generic, provider-agnostic OAuth 2.0 types. Each provider client implements
+ * {@link OAuthProvider}; the OAuth module knows nothing else about them.
  */
 
 export type TokenSet = {

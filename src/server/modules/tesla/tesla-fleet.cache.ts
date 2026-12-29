@@ -23,7 +23,7 @@ type Entry = {
 
 const cache = new Map<number, Entry>();
 
-export function getCachedEntry(
+function getCachedEntry(
   userId: number,
 ): { fetchedAt: number; value: TeslaVehicleSummary[] } | null {
   const entry = cache.get(userId);

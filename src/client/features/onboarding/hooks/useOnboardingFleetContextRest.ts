@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { composeOnboardingFleet } from '#/client/features/onboarding/hooks/composeOnboardingFleet';
+import { composeOnboardingFleet } from '#/client/features/onboarding/helpers/composeOnboardingFleet';
 import {
   getConnection,
   getTeslaFleet,

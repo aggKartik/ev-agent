@@ -1,10 +1,10 @@
 import { migrationDb } from '#/server/common/database/migrationDb';
-import { purgeExpiredPlanRuns } from '#/server/modules/plan/runStore';
+import { ExpireStalePlanRunsCommand } from '#/server/modules/plan-runs/commands/expire-stale-plan-runs.command';
 
 async function purgeExpiredRuns() {
   const db = migrationDb();
   try {
-    await purgeExpiredPlanRuns(db);
+    await new ExpireStalePlanRunsCommand(db).execute();
     console.log('Expired trip reservations cleared.');
   } finally {
     await db.destroy();

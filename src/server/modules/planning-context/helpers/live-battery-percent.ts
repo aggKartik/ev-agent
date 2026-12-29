@@ -1,4 +1,4 @@
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import type { TeslaVehicleSummary } from '#/shared/tesla/client';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
 

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { composeDashboardSummary } from '#/client/features/dashboard/hooks/composeDashboardSummary';
+import { composeDashboardSummary } from '#/client/features/dashboard/helpers/composeDashboardSummary';
 import type { DashboardSummary } from '#/client/features/dashboard/types/contracts';
 import {
   getConnection,

@@ -10,7 +10,7 @@ const CANCEL_RESPONSE_TIMEOUT_MS = 4_000;
 const CANCEL_RESPONSE_CHECK_MS = 250;
 
 /** Request cancellation without waiting. Pending runs finish immediately. */
-export async function requestCancellation(
+async function requestCancellation(
   db: Kysely<Database>,
   { userId, runId }: PlanRunIdentity,
 ): Promise<PlanRunStatus | undefined> {
@@ -34,7 +34,7 @@ export async function requestCancellation(
   return run?.status;
 }
 
-export async function waitForCancellation(
+async function waitForCancellation(
   getPlanRunStatus: GetPlanRunStatusQuery,
   identity: PlanRunIdentity,
   requestSignal?: AbortSignal,

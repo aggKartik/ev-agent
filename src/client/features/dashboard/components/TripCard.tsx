@@ -1,8 +1,8 @@
 import { Box } from 'styled-system/jsx';
 import { Text } from '#/client/components/ui/Text';
 import TripMiniMap from '#/client/features/dashboard/components/TripMiniMap';
+import { toneStyle } from '#/client/features/dashboard/helpers/tone';
 import type { DashboardRecentTrip } from '#/client/features/dashboard/types/contracts';
-import { toneStyle } from '#/client/features/dashboard/utils/tone';
 import { chip } from '#/styled-system/recipes/chip';
 import { dashboard } from '#/styled-system/recipes/dashboard';
 

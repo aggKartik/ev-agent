@@ -1,7 +1,7 @@
-import { runPlanAgent } from '#/server/capabilities/ai/orchestration/planAgent';
-import { computeEvRoute } from '#/server/capabilities/evRouting/domain/computeEvRoute';
-import type { EvRoutePlan } from '#/server/capabilities/evRouting/domain/types';
 import { logPlan, tracePlanStage } from '#/server/common/logging/planLog';
+import { GetEvRouteQuery } from '#/server/modules/ev-routing/queries/get-ev-route.query';
+import type { EvRoutePlan } from '#/server/modules/ev-routing/types';
+import { TripPlannerService } from '#/server/modules/planner/trip-planner.service';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { ProgressEmitter } from './helpers/stream-progress-events';
 
@@ -19,7 +19,7 @@ export async function runPlanAgentWithProgress({
   try {
     evRoutePlan = await tracePlanStage(
       'prefetch',
-      () => computeEvRoute(request, signal),
+      () => new GetEvRouteQuery().execute({ request, signal }),
       signal,
     );
     signal.throwIfAborted();
@@ -39,7 +39,11 @@ export async function runPlanAgentWithProgress({
   emitProgress(40, 'Agent started', 'Searching stops and chargers.');
   return tracePlanStage(
     'agent',
-    () => runPlanAgent(request, emitAgentEvent, { signal, evRoutePlan }),
+    () =>
+      new TripPlannerService().run(request, emitAgentEvent, {
+        signal,
+        evRoutePlan,
+      }),
     signal,
   );
 }

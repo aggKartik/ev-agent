@@ -1,6 +1,6 @@
-import type { Coordinate } from '#/lib/geoTypes';
 import { env } from '#/server/common/config/env';
 import { logPlan } from '#/server/common/logging/planLog';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import type { EvChargeStopCandidate } from '../../types';
 import {

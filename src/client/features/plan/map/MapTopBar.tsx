@@ -3,7 +3,7 @@ import Button from '#/client/components/ui/Button';
 import {
   cleanPlanAddress,
   formatPlanMinutes,
-} from '#/client/features/plan/utils/helpers';
+} from '#/client/features/plan/helpers/helpers';
 import type { PlanResult } from '#/shared/plan/contracts';
 
 type MapTopBarClasses = {

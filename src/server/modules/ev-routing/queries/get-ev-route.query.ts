@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Coordinate } from '#/lib/geoTypes';
+import type { Coordinate } from '#/shared/geo/coordinate';
 import type { PlanRequest } from '#/shared/plan/contracts';
 import { resolvePlanCoordinate } from '#/shared/plan/helpers';
 import { tryTomTomLongDistanceEvRoute } from '../clients/tomtom/long-distance-ev.client';

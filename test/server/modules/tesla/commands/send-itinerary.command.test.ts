@@ -1,9 +1,14 @@
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Database } from '#/server/common/database/types';
-import type { TeslaAccessError } from '#/server/modules/tesla/accessError';
-import { sendItineraryToTesla } from '#/server/modules/tesla/sendItinerary/service';
-import { OAuthError } from '#/server/oauth/errors';
+import { OAuthError } from '#/server/modules/oauth/errors';
+import { OAuthTokenService } from '#/server/modules/oauth/oauth-token.service';
+import { GetConnectionStatusQuery } from '#/server/modules/oauth/queries/get-connection-status.query';
+import { SendItineraryCommand } from '#/server/modules/tesla/commands/send-itinerary.command';
+import { GetNavigationCapabilityQuery } from '#/server/modules/tesla/queries/get-navigation-capability.query';
+import { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
+import type { TeslaAccessError } from '#/server/modules/tesla/tesla-access.error';
+import { GetVehicleQuery } from '#/server/modules/vehicles/queries/get-vehicle.query';
 import { makePlanResult } from '#test/support/testFactories';
 
 const mocks = vi.hoisted(() => ({
@@ -52,14 +57,23 @@ vi.mock(
   }),
 );
 
-function ctx() {
-  return {
-    clerkUserId: 'clerk_123',
-    db: {} as Kysely<Database>,
-    getUserId: async () => 42,
-    headers: new Headers(),
-    userId: 42,
-  };
+function command() {
+  const db = {} as Kysely<Database>;
+  return new SendItineraryCommand(
+    new GetNavigationCapabilityQuery(),
+    new GetConnectionStatusQuery(db),
+    new GetTeslaFleetQuery(
+      new GetConnectionStatusQuery(db),
+      new OAuthTokenService(db),
+      {} as never,
+    ),
+    new GetVehicleQuery(db),
+    new OAuthTokenService(db),
+  );
+}
+
+function send(input: { result: ReturnType<typeof makePlanResult> }) {
+  return command().execute({ userId: 42, input });
 }
 
 function fleetSnapshot(
@@ -75,7 +89,7 @@ function fleetSnapshot(
   };
 }
 
-describe('sendItineraryToTesla', () => {
+describe('SendItineraryCommand', () => {
   beforeEach(() => {
     mocks.getVehicle.mockReset();
     mocks.fleetExecute.mockReset();
@@ -119,9 +133,7 @@ describe('sendItineraryToTesla', () => {
         'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
     });
 
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
       code: 'precondition_failed',
       message:
         'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
@@ -138,9 +150,7 @@ describe('sendItineraryToTesla', () => {
       expiresAt: null,
     });
 
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
       code: 'precondition_failed',
       message: 'Tesla account not linked.',
     } satisfies Partial<TeslaAccessError>);
@@ -153,9 +163,7 @@ describe('sendItineraryToTesla', () => {
       expiresAt: new Date(),
     });
 
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
       code: 'precondition_failed',
       message:
         'Tesla account must be reconnected with vehicle command access before sending navigation.',
@@ -169,18 +177,14 @@ describe('sendItineraryToTesla', () => {
       ]),
     );
 
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
       code: 'precondition_failed',
       message: 'Selected Tesla vehicle is missing a VIN.',
     } satisfies Partial<TeslaAccessError>);
   });
 
   it('sends ordered waypoints to the selected Tesla', async () => {
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).resolves.toEqual({
+    await expect(send({ result: makePlanResult() })).resolves.toEqual({
       sent: true,
       vehicleDisplayName: 'Roadtrip Car',
       vinSuffix: '000001',
@@ -207,9 +211,9 @@ describe('sendItineraryToTesla', () => {
     mocks.getFreshAccessToken.mockRejectedValue(
       new OAuthError('insufficient_scope', 'Reconnect your account.'),
     );
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({ code: 'precondition_failed' });
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
+      code: 'precondition_failed',
+    });
     expect(mocks.sendWaypoints).not.toHaveBeenCalled();
   });
 
@@ -218,9 +222,7 @@ describe('sendItineraryToTesla', () => {
       new OAuthError('vehicle_offline', 'Vehicle is offline.'),
     );
 
-    await expect(
-      sendItineraryToTesla(ctx(), { result: makePlanResult() }),
-    ).rejects.toMatchObject({
+    await expect(send({ result: makePlanResult() })).rejects.toMatchObject({
       code: 'bad_gateway',
       message: 'Vehicle is offline.',
     } satisfies Partial<TeslaAccessError>);

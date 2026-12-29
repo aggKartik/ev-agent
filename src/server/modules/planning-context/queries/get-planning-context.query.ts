@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
+import { resolveEnergyProfile } from '#/server/modules/vehicles/helpers/resolve-energy-profile';
 import { GetVehicleQuery } from '#/server/modules/vehicles/queries/get-vehicle.query';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import type { PlanContextResponse } from '#/shared/plan/contracts';
 import { getPlanActivityCatalog } from '#/shared/plan/helpers';
 import type { VehicleEnergyProfile } from '#/shared/vehicles/contracts';

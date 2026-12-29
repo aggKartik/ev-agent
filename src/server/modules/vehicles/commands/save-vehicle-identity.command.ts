@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Kysely, type Transaction } from 'kysely';
-import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import type { Database } from '#/server/common/database/types';
+import type { VehicleRow } from '#/server/modules/vehicles/types/vehicle-row';
 import {
   PLAN_DEFAULT_POST_CHARGE_SOC_PERCENT,
   PLAN_DEFAULT_TARGET_ARRIVAL_SOC_PERCENT,

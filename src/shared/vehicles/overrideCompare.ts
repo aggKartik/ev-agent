@@ -3,7 +3,7 @@ import type { EvConnectorSlug } from '#/shared/plan/contracts';
 /**
  * Tolerance for comparing numeric vehicle fields when deciding if a Driver
  * value should persist as an override. Used by `usePersistVehicleOverrides`
- * (diff vs resolved profile) and `diffOverrides` (diff vs catalog baseline).
+ * (diff vs resolved profile).
  */
 export const VEHICLE_NUMERIC_OVERRIDE_EPSILON = 0.5;
 
@@ -13,7 +13,7 @@ export function numericValuesDifferForOverride(a: number, b: number): boolean {
 
 /**
  * Connector lists are compared as sets (order ignored), matching
- * `diffOverrides` / upsert semantics.
+ * upsert semantics.
  */
 export function connectorSetsDifferForOverride(
   value: EvConnectorSlug[],

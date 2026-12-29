@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
+import {
+  clearPersisted,
+  writePersisted,
+} from '#/client/features/onboarding/helpers/onboarding-storage';
 import type {
   OnboardingFormValues,
   Step,
 } from '#/client/features/onboarding/types/steps';
-import {
-  clearPersisted,
-  writePersisted,
-} from '#/client/features/onboarding/utils/onboarding-storage';
 
 type FormLike = {
   state: { values: OnboardingFormValues };

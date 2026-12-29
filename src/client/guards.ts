@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import { emptyOnboardingSearch } from '#/client/features/onboarding/utils/search';
+import { emptyOnboardingSearch } from '#/client/features/onboarding/helpers/search';
 import { getMe, type Profile } from '#/client/lib/api';
 import { HttpError } from '#/client/lib/http';
 import { queryKeys } from '#/client/lib/queryKeys';

@@ -5,9 +5,8 @@ import type { OAuthProvider } from './types';
 /**
  * Process-global OAuth provider registry.
  *
- * Each integration calls {@link registerProvider} at import time (see
- * `src/server/integrations/<slug>/index.ts`). The Nest module registers
- * every provider once so the registry is populated before any request arrives.
+ * Tesla registers its provider when `TeslaModule` starts so the registry is
+ * populated before any request arrives.
  */
 
 const providers = new Map<string, OAuthProvider>();

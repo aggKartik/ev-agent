@@ -6,11 +6,14 @@ import { Kysely } from 'kysely';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { CommonModule } from '#/server/common/common.module';
 import { configureHttp } from '#/server/common/http/configure';
-import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
+import { AuthModule } from '#/server/modules/auth/auth.module';
 import { EnsureDriverCommand } from '#/server/modules/auth/commands/ensure-driver.command';
 import { authorizedParties } from '#/server/modules/auth/helpers/authorized-parties';
 import { generateChallenge } from '#/server/modules/oauth/helpers/pkce';
-import { IdentityModule } from '#/server/modules/users/identity.module';
+import { OAuthModule } from '#/server/modules/oauth/oauth.module';
+import { ProfileModule } from '#/server/modules/profile/profile.module';
+import { teslaProvider } from '#/server/modules/tesla/clients/tesla-oauth.client';
+import { TeslaModule } from '#/server/modules/tesla/tesla.module';
 import { HasVehicleQuery } from '#/server/modules/vehicles/queries/has-vehicle.query';
 
 const clerk = vi.hoisted(() => ({
@@ -159,7 +162,13 @@ beforeAll(async () => {
     Buffer.alloc(32, 1).toString('base64'),
   );
   const module = await Test.createTestingModule({
-    imports: [CommonModule, IdentityModule],
+    imports: [
+      CommonModule,
+      AuthModule,
+      ProfileModule,
+      OAuthModule,
+      TeslaModule,
+    ],
   })
     .overrideProvider(Kysely)
     .useValue(fakeDb())

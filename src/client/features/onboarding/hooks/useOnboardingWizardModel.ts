@@ -1,5 +1,6 @@
 import { useStore } from '@tanstack/react-form';
 import { useCallback } from 'react';
+import type { OnboardingSearch } from '#/client/features/onboarding/helpers/search';
 import { useKeyboardStepNavigation } from '#/client/features/onboarding/hooks/useKeyboardStepNavigation';
 import { useOAuthCallbackResult } from '#/client/features/onboarding/hooks/useOAuthCallbackResult';
 import { useOnboardingAutofillSingleTeslaVehicle } from '#/client/features/onboarding/hooks/useOnboardingAutofillSingleTeslaVehicle';
@@ -15,7 +16,6 @@ import type {
   OnboardingWizardProps,
 } from '#/client/features/onboarding/types/fleet';
 import { type Step, steps } from '#/client/features/onboarding/types/steps';
-import type { OnboardingSearch } from '#/client/features/onboarding/utils/search';
 
 export function onboardingSessionLabel(stepIndex: number) {
   return `SESSION · ${String(stepIndex + 1).padStart(2, '0')}/${String(steps.length).padStart(2, '0')}`;

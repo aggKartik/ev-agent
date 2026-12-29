@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { OAuthError } from '#/server/modules/oauth/errors';
 import { mapTeslaCommandError } from '#/server/modules/tesla/helpers/map-tesla-command-error';
-import { OAuthError } from '#/server/oauth/errors';
+import type { TeslaAccessError } from '#/server/modules/tesla/tesla-access.error';
 
 describe('mapTeslaCommandError', () => {
   it('maps known command precondition codes to precondition_failed', () => {

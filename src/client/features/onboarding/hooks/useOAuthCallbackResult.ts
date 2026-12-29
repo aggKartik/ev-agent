@@ -1,10 +1,10 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import type { Step } from '#/client/features/onboarding/types/steps';
 import {
   emptyOnboardingSearch,
   type OnboardingSearch,
-} from '#/client/features/onboarding/utils/search';
+} from '#/client/features/onboarding/helpers/search';
+import type { Step } from '#/client/features/onboarding/types/steps';
 
 /**
  * Consumes the one-shot `?connected=` / `?connect=error&reason=` search params

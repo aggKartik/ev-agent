@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { Coordinate } from '#/lib/geoTypes';
 import {
   cumulativeMilesAlong,
   interpolateAtMiles,
@@ -9,6 +8,7 @@ import {
   subsampleCorridor,
   totalPolylineMiles,
 } from '#/server/modules/ev-routing/helpers/geo';
+import type { Coordinate } from '#/shared/geo/coordinate';
 
 const SAN_FRANCISCO: Coordinate = { lat: 37.7749, lng: -122.4194 };
 const LOS_ANGELES: Coordinate = { lat: 34.0522, lng: -118.2437 };
