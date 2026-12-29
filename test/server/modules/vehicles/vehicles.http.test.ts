@@ -1,6 +1,11 @@
 import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { DeleteVehicleCommand } from '#/server/modules/vehicles/commands/delete-vehicle.command';
+import { SaveVehicleIdentityCommand } from '#/server/modules/vehicles/commands/save-vehicle-identity.command';
+import { UpdateVehicleCommand } from '#/server/modules/vehicles/commands/update-vehicle.command';
+import { GetVehicleQuery } from '#/server/modules/vehicles/queries/get-vehicle.query';
+import { HasVehicleQuery } from '#/server/modules/vehicles/queries/has-vehicle.query';
 import { VehiclesModule } from '#/server/modules/vehicles/vehicles.module';
 import {
   createNestHttpTestDriver,
@@ -10,16 +15,13 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
-  upsertOverrides: vi.fn(),
+  updateVehicle: vi.fn(),
   deleteVehicle: vi.fn(),
   completeOnboardingAtomic: vi.fn(),
   readFleet: vi.fn(),
 }));
 
 vi.mock('#/server/capabilities/vehicles/store', () => ({
-  getVehicle: mocks.getVehicle,
-  upsertOverrides: mocks.upsertOverrides,
-  deleteVehicle: mocks.deleteVehicle,
   completeOnboardingAtomic: mocks.completeOnboardingAtomic,
 }));
 
@@ -62,7 +64,23 @@ const fleetCar = {
 
 let url = '';
 registerNestHttpServer(
-  () => listenGuardedNestApp({ driver, module: VehiclesModule }),
+  () =>
+    listenGuardedNestApp({
+      driver,
+      module: VehiclesModule,
+      configureBuilder: (builder) =>
+        builder
+          .overrideProvider(GetVehicleQuery)
+          .useValue({ execute: mocks.getVehicle })
+          .overrideProvider(HasVehicleQuery)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(UpdateVehicleCommand)
+          .useValue({ execute: mocks.updateVehicle })
+          .overrideProvider(DeleteVehicleCommand)
+          .useValue({ execute: mocks.deleteVehicle })
+          .overrideProvider(SaveVehicleIdentityCommand)
+          .useValue({ execute: vi.fn() }),
+    }),
   '/api/me',
   (server) => {
     url = server.url;
@@ -79,7 +97,7 @@ beforeEach(() => {
     vehicle: savedVehicle,
     created: true,
   });
-  mocks.upsertOverrides.mockResolvedValue(savedVehicle);
+  mocks.updateVehicle.mockResolvedValue(savedVehicle);
   mocks.deleteVehicle.mockResolvedValue(undefined);
 });
 
@@ -90,7 +108,7 @@ it('returns the saved vehicle and resolved energy profile for the current driver
     vehicle: { teslaVehicleId: '99', userId: 42 },
     profile: { identity: { teslaVehicleId: '99' }, usableRangeMiles: 210 },
   });
-  expect(mocks.getVehicle).toHaveBeenCalledWith(driver.db, 42);
+  expect(mocks.getVehicle).toHaveBeenCalledWith({ userId: 42 });
 });
 
 it('maps a missing vehicle to 404', async () => {
@@ -107,8 +125,8 @@ it('reads only the injected driver id', async () => {
   mocks.getVehicle.mockResolvedValue({ ...savedVehicle, userId: 7 });
   const response = await fetch(`${url}/vehicle`);
   expect(response.status).toBe(200);
-  expect(mocks.getVehicle).toHaveBeenCalledWith(driver.db, 7);
-  expect(mocks.getVehicle).not.toHaveBeenCalledWith(driver.db, 42);
+  expect(mocks.getVehicle).toHaveBeenCalledWith({ userId: 7 });
+  expect(mocks.getVehicle).not.toHaveBeenCalledWith({ userId: 42 });
 });
 
 it('creates a vehicle selection with 201 and Location', async () => {
@@ -153,7 +171,7 @@ it('replaces a vehicle selection with 200 and keeps stored preferences', async (
     },
   });
   expect(mocks.deleteVehicle).not.toHaveBeenCalled();
-  expect(mocks.upsertOverrides).not.toHaveBeenCalled();
+  expect(mocks.updateVehicle).not.toHaveBeenCalled();
 });
 
 it('serializes concurrent first-time selections so only one create wins', async () => {
@@ -214,7 +232,7 @@ it('merge-patches overrides, including null removal, and rejects unknown fields'
     overrideUsableRangeMiles: null,
     targetArrivalSocPercent: 18,
   };
-  mocks.upsertOverrides.mockResolvedValue(patched);
+  mocks.updateVehicle.mockResolvedValue(patched);
 
   const ok = await fetch(`${url}/vehicle`, {
     method: 'PATCH',
@@ -228,9 +246,12 @@ it('merge-patches overrides, including null removal, and rejects unknown fields'
   expect(await ok.json()).toMatchObject({
     vehicle: { overrideUsableRangeMiles: null, targetArrivalSocPercent: 18 },
   });
-  expect(mocks.upsertOverrides).toHaveBeenCalledWith(driver.db, 42, {
-    overrides: { usableRangeMiles: null },
-    preferences: { targetArrivalSocPercent: 18 },
+  expect(mocks.updateVehicle).toHaveBeenCalledWith({
+    userId: 42,
+    input: {
+      overrides: { usableRangeMiles: null },
+      preferences: { targetArrivalSocPercent: 18 },
+    },
   });
 
   const unknown = await fetch(`${url}/vehicle`, {
@@ -249,13 +270,13 @@ it('returns 404 when patching a missing vehicle', async () => {
     body: JSON.stringify({ preferences: { targetArrivalSocPercent: 18 } }),
   });
   expect(response.status).toBe(404);
-  expect(mocks.upsertOverrides).not.toHaveBeenCalled();
+  expect(mocks.updateVehicle).not.toHaveBeenCalled();
 });
 
 it('deletes the current driver vehicle with an empty 204', async () => {
   const response = await fetch(`${url}/vehicle`, { method: 'DELETE' });
   expect(response.status).toBe(204);
   expect(await response.text()).toBe('');
-  expect(mocks.deleteVehicle).toHaveBeenCalledWith(driver.db, 42);
+  expect(mocks.deleteVehicle).toHaveBeenCalledWith({ userId: 42 });
   expect(mocks.completeOnboardingAtomic).not.toHaveBeenCalled();
 });
