@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "vite --port 3000 --host 127.0.0.1 --strictPort",
-    "dev:api": "node --watch --import tsx --env-file-if-exists=.env src/main.ts",
+    "dev:api": "PORT=3001 node --watch --import tsx --env-file-if-exists=.env src/main.ts",
     "prepare": "panda codegen",
     "build": "NODE_ENV=production EV_AGENT_ENV_MODE=build npm run prepare && NODE_ENV=production EV_AGENT_ENV_MODE=build vite build && npm run build:api && node scripts/build/copyClientIndex.mjs",
     "preview": "vite preview",

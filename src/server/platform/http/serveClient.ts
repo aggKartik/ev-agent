@@ -65,6 +65,14 @@ export function serveClientApp(app: INestApplication, root = clientRoot()) {
       res.redirect(302, '/');
       return;
     }
+    // Direct /index.html must use the SPA document path so CSP and nonce apply.
+    if (
+      req.path === '/index.html' &&
+      (req.method === 'GET' || req.method === 'HEAD')
+    ) {
+      sendSpaDocument(res, indexHtml);
+      return;
+    }
     next();
   });
 
