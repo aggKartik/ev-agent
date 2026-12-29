@@ -14,7 +14,7 @@ import { ProfileController } from './profile.controller';
 
 /**
  * Nest identity, profile, and OAuth REST. Export this module from AppModule
- * and remove the P2 default-deny `APP_GUARD` in `src/app.module.ts`. This
+ * and remove the P2 default-deny `APP_GUARD` in `src/server/app.module.ts`. This
  * module registers the real `DriverGuard` globally once imported.
  */
 @Module({

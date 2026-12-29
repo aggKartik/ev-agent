@@ -4,10 +4,10 @@
     "noEmit": false,
     "allowImportingTsExtensions": false,
     "rootDir": "./src",
-    "outDir": "./dist/server",
+    "outDir": "./dist",
     "types": ["node"],
     "sourceMap": true
   },
-  "include": ["src/main.ts", "src/server/platform/db/migrate*.ts", "src/server/platform/db/migrations/**/*.ts"],
+  "include": ["src/server/main.ts", "src/server/platform/db/migrate*.ts", "src/server/platform/db/migrations/**/*.ts"],
   "exclude": ["**/*.test.ts", "test"]
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { AppModule } from '#/app.module';
+import { AppModule } from '#/server/app.module';
 import { configureHttp } from '#/server/platform/http/configure';
 import { serveClientApp } from '#/server/platform/http/serveClient';
 

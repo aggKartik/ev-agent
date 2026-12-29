@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { configureHttp } from './server/platform/http/configure';
-import { serveClientApp } from './server/platform/http/serveClient';
+import { configureHttp } from './platform/http/configure';
+import { serveClientApp } from './platform/http/serveClient';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: false });

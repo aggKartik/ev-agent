@@ -33,7 +33,7 @@
     "lint:complexity:save-baselines": "npm run test:coverage && npx fallow health --coverage coverage/coverage-final.json --save-baseline .fallow-baselines/health-baseline.json && npx fallow dead-code --save-baseline .fallow-baselines/dead-code-baseline.json && npx fallow dupes --save-baseline .fallow-baselines/dupes-baseline.json",
     "check": "npm run typecheck && biome check && npm run lint:complexity",
     "build:api": "nest build && tsc-alias -p tsconfig.build.json --resolve-full-paths",
-    "db:migrate:node": "node --env-file-if-exists=.env dist/server/server/platform/db/migrate.js"
+    "db:migrate:node": "node --env-file-if-exists=.env dist/server/platform/db/migrate.js"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.156",

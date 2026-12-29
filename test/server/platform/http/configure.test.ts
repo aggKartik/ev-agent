@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { AppModule } from '#/app.module';
+import { AppModule } from '#/server/app.module';
 import { configureHttp } from '#/server/platform/http/configure';
 import { Public } from '#/server/platform/http/driver';
 import { ZodPipe } from '#/server/platform/http/validation';
