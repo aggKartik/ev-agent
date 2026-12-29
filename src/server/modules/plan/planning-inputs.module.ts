@@ -18,7 +18,7 @@ import {
 import { suggestAddressesViaMapbox } from '#/server/capabilities/addresses/adapters/mapbox/suggest';
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
-import { loadTeslaFleetVehiclesForInternalUser } from '#/server/integrations/tesla/fleet/loadUserFleet';
+import { readTeslaFleetForDriver } from '#/server/modules/tesla/fleetReader';
 import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
 import { ApiError } from '#/server/platform/http/problem';
 import { ZodPipe } from '#/server/platform/http/validation';
@@ -136,9 +136,7 @@ class PlanningInputsController {
     {
       provide: PLANNING_FLEET_READER,
       useValue: ((driver) =>
-        loadTeslaFleetVehiclesForInternalUser(
-          driver,
-        )) satisfies PlanningFleetReader,
+        readTeslaFleetForDriver(driver)) satisfies PlanningFleetReader,
     },
   ],
 })
