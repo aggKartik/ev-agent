@@ -8,33 +8,49 @@ import { makePlanResult } from '#test/support/testFactories';
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
-  loadFleet: vi.fn(),
-  getLinkedStatus: vi.fn(),
+  fleetExecute: vi.fn(),
+  connectionStatus: vi.fn(),
   getFreshAccessToken: vi.fn(),
   sendWaypoints: vi.fn(),
   getCapability: vi.fn(),
 }));
 
-vi.mock('#/server/capabilities/vehicles/store', () => ({
-  getVehicle: mocks.getVehicle,
+vi.mock('#/server/modules/vehicles/queries/get-vehicle.query', () => ({
+  GetVehicleQuery: class {
+    execute = mocks.getVehicle;
+  },
 }));
 
-vi.mock('#/server/modules/tesla/fleetReader', () => ({
-  readTeslaFleetForDriver: mocks.loadFleet,
+vi.mock('#/server/modules/tesla/queries/get-tesla-fleet.query', () => ({
+  GetTeslaFleetQuery: class {
+    execute = mocks.fleetExecute;
+  },
 }));
 
-vi.mock('#/server/oauth/store', () => ({
-  getLinkedStatus: mocks.getLinkedStatus,
-  getFreshAccessToken: mocks.getFreshAccessToken,
+vi.mock('#/server/modules/oauth/queries/get-connection-status.query', () => ({
+  GetConnectionStatusQuery: class {
+    execute = mocks.connectionStatus;
+  },
 }));
 
-vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
+vi.mock('#/server/modules/oauth/oauth-token.service', () => ({
+  OAuthTokenService: class {
+    getFreshAccessToken = mocks.getFreshAccessToken;
+  },
+}));
+
+vi.mock('#/server/modules/tesla/clients/tesla-navigation.client', () => ({
   sendTeslaNavigationWaypoints: mocks.sendWaypoints,
 }));
 
-vi.mock('#/server/modules/tesla/sendItinerary/capability', () => ({
-  getSendItineraryCapability: mocks.getCapability,
-}));
+vi.mock(
+  '#/server/modules/tesla/queries/get-navigation-capability.query',
+  () => ({
+    GetNavigationCapabilityQuery: class {
+      execute = mocks.getCapability;
+    },
+  }),
+);
 
 function ctx() {
   return {
@@ -46,20 +62,33 @@ function ctx() {
   };
 }
 
+function fleetSnapshot(
+  vehicles: Array<{
+    id: string;
+    vin: string | null;
+    displayName: string | null;
+  }>,
+) {
+  return {
+    vehicles,
+    refreshedAt: '2026-05-17T12:00:00.000Z',
+  };
+}
+
 describe('sendItineraryToTesla', () => {
   beforeEach(() => {
     mocks.getVehicle.mockReset();
-    mocks.loadFleet.mockReset();
-    mocks.getLinkedStatus.mockReset();
+    mocks.fleetExecute.mockReset();
+    mocks.connectionStatus.mockReset();
     mocks.getFreshAccessToken.mockReset();
     mocks.sendWaypoints.mockReset();
     mocks.getCapability.mockReset();
 
-    mocks.getCapability.mockReturnValue({
+    mocks.getCapability.mockResolvedValue({
       available: true,
       reason: null,
     });
-    mocks.getLinkedStatus.mockResolvedValue({
+    mocks.connectionStatus.mockResolvedValue({
       linked: true,
       scope: 'openid offline_access vehicle_device_data vehicle_cmds',
       expiresAt: new Date(),
@@ -68,13 +97,15 @@ describe('sendItineraryToTesla', () => {
       teslaVehicleId: 'vehicle-1',
       vin: '5YJ3E1EA7PF000001',
     });
-    mocks.loadFleet.mockResolvedValue([
-      {
-        id: 'vehicle-1',
-        vin: '5YJ3E1EA7PF000001',
-        displayName: 'Roadtrip Car',
-      },
-    ]);
+    mocks.fleetExecute.mockResolvedValue(
+      fleetSnapshot([
+        {
+          id: 'vehicle-1',
+          vin: '5YJ3E1EA7PF000001',
+          displayName: 'Roadtrip Car',
+        },
+      ]),
+    );
     mocks.getFreshAccessToken.mockResolvedValue('fresh-token');
     mocks.sendWaypoints.mockResolvedValue({
       command: 'navigation_waypoints_request',
@@ -82,7 +113,7 @@ describe('sendItineraryToTesla', () => {
   });
 
   it('rejects before dispatch when Send to Tesla is disabled', async () => {
-    mocks.getCapability.mockReturnValue({
+    mocks.getCapability.mockResolvedValue({
       available: false,
       reason:
         'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
@@ -96,12 +127,12 @@ describe('sendItineraryToTesla', () => {
         'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
     } satisfies Partial<TeslaAccessError>);
 
-    expect(mocks.getLinkedStatus).not.toHaveBeenCalled();
+    expect(mocks.connectionStatus).not.toHaveBeenCalled();
     expect(mocks.sendWaypoints).not.toHaveBeenCalled();
   });
 
   it('rejects unlinked Tesla accounts', async () => {
-    mocks.getLinkedStatus.mockResolvedValue({
+    mocks.connectionStatus.mockResolvedValue({
       linked: false,
       scope: null,
       expiresAt: null,
@@ -116,7 +147,7 @@ describe('sendItineraryToTesla', () => {
   });
 
   it('requires the vehicle_cmds OAuth scope', async () => {
-    mocks.getLinkedStatus.mockResolvedValue({
+    mocks.connectionStatus.mockResolvedValue({
       linked: true,
       scope: 'openid offline_access vehicle_device_data',
       expiresAt: new Date(),
@@ -132,9 +163,11 @@ describe('sendItineraryToTesla', () => {
   });
 
   it('requires a VIN for the selected vehicle', async () => {
-    mocks.loadFleet.mockResolvedValue([
-      { id: 'vehicle-1', vin: null, displayName: 'Roadtrip Car' },
-    ]);
+    mocks.fleetExecute.mockResolvedValue(
+      fleetSnapshot([
+        { id: 'vehicle-1', vin: null, displayName: 'Roadtrip Car' },
+      ]),
+    );
 
     await expect(
       sendItineraryToTesla(ctx(), { result: makePlanResult() }),
@@ -156,7 +189,6 @@ describe('sendItineraryToTesla', () => {
     });
 
     expect(mocks.getFreshAccessToken).toHaveBeenCalledWith(
-      {},
       expect.objectContaining({ slug: 'tesla' }),
       42,
       'vehicle_cmds',

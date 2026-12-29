@@ -5,29 +5,18 @@ import {
   Get,
   HttpCode,
   Patch,
-  Put,
   Req,
-  Res,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import { resolveEnergyProfile } from '#/server/capabilities/vehicles/domain/resolveEnergyProfile';
 import { ApiError } from '#/server/common/errors/problem';
 import { CurrentDriver, type Driver } from '#/server/common/http/driver';
 import { ZodPipe } from '#/server/common/pipes/validation';
-import { TeslaAccessError } from '#/server/modules/tesla/accessError';
-import { teslaAccessToApiError } from '#/server/modules/tesla/mapTeslaError';
-import {
-  vehiclePatchSchema,
-  vehicleSelectionSchema,
-} from '#/shared/http/contracts';
+import { vehiclePatchSchema } from '#/shared/http/contracts';
 import type { UpsertOverridesInput } from '#/shared/vehicles/contracts';
 import { DeleteVehicleCommand } from './commands/delete-vehicle.command';
 import { UpdateVehicleCommand } from './commands/update-vehicle.command';
 import { GetVehicleQuery } from './queries/get-vehicle.query';
-import { VehicleSelectionError } from './selectionError';
-import { selectVehicleFromTesla } from './selectVehicle';
-
-const VEHICLE_HREF = '/api/me/vehicle';
 
 function mergePatchFromRawBody(
   parsed: ReturnType<typeof vehiclePatchSchema.parse>,
@@ -61,16 +50,6 @@ function mergePatchFromRawBody(
   };
 }
 
-function mapVehicleHttpError(error: unknown): never {
-  if (error instanceof VehicleSelectionError) {
-    throw new ApiError(400, 'BAD_REQUEST', error.message);
-  }
-  if (error instanceof TeslaAccessError) {
-    throw teslaAccessToApiError(error);
-  }
-  throw error;
-}
-
 @Controller('api/me')
 export class VehicleController {
   constructor(
@@ -88,34 +67,6 @@ export class VehicleController {
       throw new ApiError(404, 'VEHICLE_NOT_FOUND', 'No vehicle is saved.');
     }
     return { vehicle, profile: resolveEnergyProfile(vehicle) };
-  }
-
-  @Put('vehicle-selection')
-  async selectVehicle(
-    @CurrentDriver() driver: Driver,
-    @Body(new ZodPipe(vehicleSelectionSchema))
-    input: { teslaVehicleId: string },
-    @Res({ passthrough: true }) response: Response,
-  ) {
-    try {
-      const selected = await selectVehicleFromTesla(
-        { db: driver.db, userId: driver.userId },
-        input.teslaVehicleId,
-      );
-      if (selected.created) {
-        response.status(201).set('Location', VEHICLE_HREF);
-      }
-      return {
-        teslaVehicleId: selected.teslaVehicleId,
-        vehicle: selected.vehicle,
-        profile: selected.profile,
-        links: {
-          vehicle: { href: VEHICLE_HREF, method: 'GET' as const },
-        },
-      };
-    } catch (error) {
-      mapVehicleHttpError(error);
-    }
   }
 
   @Patch('vehicle')

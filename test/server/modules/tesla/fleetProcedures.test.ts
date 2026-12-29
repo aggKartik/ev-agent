@@ -12,17 +12,19 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
-  readFleet: vi.fn(),
-  readSnapshot: vi.fn(),
+  fleetExecute: vi.fn(),
 }));
 
-vi.mock('#/server/capabilities/vehicles/store', () => ({
-  getVehicle: mocks.getVehicle,
+vi.mock('#/server/modules/vehicles/queries/get-vehicle.query', () => ({
+  GetVehicleQuery: class {
+    execute = mocks.getVehicle;
+  },
 }));
 
-vi.mock('#/server/modules/tesla/fleetReader', () => ({
-  readTeslaFleetForDriver: mocks.readFleet,
-  readTeslaFleetSnapshot: mocks.readSnapshot,
+vi.mock('#/server/modules/tesla/queries/get-tesla-fleet.query', () => ({
+  GetTeslaFleetQuery: class {
+    execute = mocks.fleetExecute;
+  },
 }));
 
 const vehicleOne: TeslaVehicleSummary = {
@@ -50,6 +52,23 @@ const vehicleTwo: TeslaVehicleSummary = {
   gpsAsOf: '2026-05-17T12:05:00.000Z',
 };
 
+function snapshot(vehicles: TeslaVehicleSummary[]) {
+  return {
+    vehicles: vehicles.map((vehicle) => ({
+      ...vehicle,
+      onboardingIdentity: {
+        id: vehicle.id,
+        vin: vehicle.vin,
+        displayName: vehicle.displayName,
+        make: 'Tesla' as const,
+        model: null,
+        year: null,
+      },
+    })),
+    refreshedAt: '2026-05-17T12:00:00.000Z',
+  };
+}
+
 function ctx() {
   return {
     clerkUserId: 'clerk_123',
@@ -63,11 +82,10 @@ function ctx() {
 describe('tesla fleet procedures', () => {
   beforeEach(() => {
     mocks.getVehicle.mockReset();
-    mocks.readFleet.mockReset();
-    mocks.readSnapshot.mockReset();
+    mocks.fleetExecute.mockReset();
 
     mocks.getVehicle.mockResolvedValue(null);
-    mocks.readFleet.mockResolvedValue([vehicleOne, vehicleTwo]);
+    mocks.fleetExecute.mockResolvedValue(snapshot([vehicleOne, vehicleTwo]));
   });
 
   it('decorates vehicles for the client list', async () => {
@@ -90,7 +108,7 @@ describe('tesla fleet procedures', () => {
   });
 
   it('reloads a fresh snapshot when refreshing vehicles', async () => {
-    mocks.readSnapshot.mockResolvedValue({
+    mocks.fleetExecute.mockResolvedValue({
       vehicles: [{ id: 'vehicle-1' }, { id: 'vehicle-2' }],
       refreshedAt: '2026-05-17T12:00:00.000Z',
     });
@@ -100,14 +118,13 @@ describe('tesla fleet procedures', () => {
       refreshedAt: expect.any(String),
     });
 
-    expect(mocks.readSnapshot).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 42 }),
-      { fresh: true },
+    expect(mocks.fleetExecute).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 42, fresh: true }),
     );
   });
 
   it('returns null current location when Tesla is not linked', async () => {
-    mocks.readFleet.mockRejectedValue(
+    mocks.fleetExecute.mockRejectedValue(
       new TeslaAccessError('precondition_failed', 'Tesla account not linked.'),
     );
 
@@ -115,7 +132,7 @@ describe('tesla fleet procedures', () => {
   });
 
   it('rethrows current location upstream errors', async () => {
-    mocks.readFleet.mockRejectedValue(
+    mocks.fleetExecute.mockRejectedValue(
       new TeslaAccessError('bad_gateway', 'Fleet API failed.'),
     );
 
@@ -138,15 +155,15 @@ describe('tesla fleet procedures', () => {
   });
 
   it('returns null current location when the selected vehicle has no GPS fix', async () => {
-    mocks.readFleet.mockResolvedValue([
-      { ...vehicleOne, latitude: null, longitude: -122.1 },
-    ]);
+    mocks.fleetExecute.mockResolvedValue(
+      snapshot([{ ...vehicleOne, latitude: null, longitude: -122.1 }]),
+    );
 
     await expect(getTeslaCurrentLocation(ctx())).resolves.toBeNull();
   });
 
   it('reports vehicle prefill as unlinked for unlinked Tesla accounts', async () => {
-    mocks.readFleet.mockRejectedValue(
+    mocks.fleetExecute.mockRejectedValue(
       new TeslaAccessError('precondition_failed', 'Tesla account not linked.'),
     );
 
@@ -156,7 +173,7 @@ describe('tesla fleet procedures', () => {
   });
 
   it('returns linked prefill with no vehicle when Fleet has no vehicles', async () => {
-    mocks.readFleet.mockResolvedValue([]);
+    mocks.fleetExecute.mockResolvedValue(snapshot([]));
 
     await expect(getTeslaVehiclePrefill(ctx())).resolves.toEqual({
       linked: true,

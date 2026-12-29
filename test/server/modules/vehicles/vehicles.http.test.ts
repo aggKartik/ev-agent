@@ -1,6 +1,14 @@
 import 'reflect-metadata';
+import { Module } from '@nestjs/common';
+import { Kysely } from 'kysely';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { CommonModule } from '#/server/common/common.module';
+import { OAuthTokenService } from '#/server/modules/oauth/oauth-token.service';
+import { GetConnectionStatusQuery } from '#/server/modules/oauth/queries/get-connection-status.query';
+import { OnboardingModule } from '#/server/modules/onboarding/onboarding.module';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
+import { TeslaFleetCache } from '#/server/modules/tesla/tesla-fleet.cache';
 import { DeleteVehicleCommand } from '#/server/modules/vehicles/commands/delete-vehicle.command';
 import { SaveVehicleIdentityCommand } from '#/server/modules/vehicles/commands/save-vehicle-identity.command';
 import { UpdateVehicleCommand } from '#/server/modules/vehicles/commands/update-vehicle.command';
@@ -19,14 +27,6 @@ const mocks = vi.hoisted(() => ({
   deleteVehicle: vi.fn(),
   completeOnboardingAtomic: vi.fn(),
   readFleet: vi.fn(),
-}));
-
-vi.mock('#/server/capabilities/vehicles/store', () => ({
-  completeOnboardingAtomic: mocks.completeOnboardingAtomic,
-}));
-
-vi.mock('#/server/modules/tesla/fleetReader', () => ({
-  readTeslaFleetForDriver: mocks.readFleet,
 }));
 
 const driver = createNestHttpTestDriver();
@@ -62,14 +62,21 @@ const fleetCar = {
   gpsAsOf: null,
 };
 
+@Module({
+  imports: [CommonModule, VehiclesModule, OnboardingModule],
+})
+class VehicleHttpTestModule {}
+
 let url = '';
 registerNestHttpServer(
   () =>
     listenGuardedNestApp({
       driver,
-      module: VehiclesModule,
+      module: VehicleHttpTestModule,
       configureBuilder: (builder) =>
         builder
+          .overrideProvider(Kysely)
+          .useValue({})
           .overrideProvider(GetVehicleQuery)
           .useValue({ execute: mocks.getVehicle })
           .overrideProvider(HasVehicleQuery)
@@ -79,7 +86,23 @@ registerNestHttpServer(
           .overrideProvider(DeleteVehicleCommand)
           .useValue({ execute: mocks.deleteVehicle })
           .overrideProvider(SaveVehicleIdentityCommand)
-          .useValue({ execute: vi.fn() }),
+          .useValue({ execute: mocks.completeOnboardingAtomic })
+          .overrideProvider(GetTeslaFleetQuery)
+          .useValue({
+            execute: async () => {
+              const vehicles = await mocks.readFleet();
+              return {
+                vehicles,
+                refreshedAt: '2026-05-17T12:00:00.000Z',
+              };
+            },
+          })
+          .overrideProvider(OAuthTokenService)
+          .useValue({ getFreshAccessToken: vi.fn() })
+          .overrideProvider(GetConnectionStatusQuery)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(TeslaFleetCache)
+          .useValue({}),
     }),
   '/api/me',
   (server) => {
@@ -141,11 +164,10 @@ it('creates a vehicle selection with 201 and Location', async () => {
     teslaVehicleId: '99',
     links: { vehicle: { href: '/api/me/vehicle', method: 'GET' } },
   });
-  expect(mocks.completeOnboardingAtomic).toHaveBeenCalledWith(
-    driver.db,
-    42,
-    expect.objectContaining({ teslaVehicleId: '99', model: 'Model Y' }),
-  );
+  expect(mocks.completeOnboardingAtomic).toHaveBeenCalledWith({
+    userId: 42,
+    input: expect.objectContaining({ teslaVehicleId: '99', model: 'Model Y' }),
+  });
 });
 
 it('replaces a vehicle selection with 200 and keeps stored preferences', async () => {

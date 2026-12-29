@@ -35,7 +35,7 @@ const envFields = {
   OAUTH_TOKEN_ENCRYPTION_KEY: z.string().optional(),
   OAUTH_BASE_URL: z.string().url().optional(),
 
-  // Tesla integration (namespaced; read only by integrations/tesla/config.ts).
+  // Tesla integration (namespaced; read only by modules/tesla/tesla.config.ts).
   TESLA_CLIENT_ID: z.string().optional(),
   TESLA_CLIENT_SECRET: z.string().optional(),
   TESLA_REGION: z.enum(['na', 'eu']).default('na'),

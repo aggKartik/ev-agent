@@ -3,7 +3,7 @@ import {
   sendTeslaNavigationWaypoints,
   TESLA_COMMAND_PROXY_TIMEOUT_MS,
   TESLA_NAVIGATION_WAYPOINTS_COMMAND,
-} from '#/server/integrations/tesla/commands/navigation';
+} from '#/server/modules/tesla/clients/tesla-navigation.client';
 import type { OAuthError } from '#/server/oauth/errors';
 
 const fetchMock = vi.fn();

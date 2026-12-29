@@ -51,6 +51,8 @@ export type OAuthProvider = {
   buildAuthorizeUrl(args: BuildAuthorizeUrlArgs): string;
   exchangeCode(args: ExchangeCodeArgs): Promise<TokenSet>;
   refreshTokens(args: RefreshTokensArgs): Promise<TokenSet>;
+  /** Clear provider-local state after the linked account is deleted. */
+  onDisconnect?(userId: number): void | Promise<void>;
 };
 
 /** Arguments to {@link beginAuthorization}. */

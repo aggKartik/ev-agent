@@ -15,9 +15,8 @@ import { NotLinkedError } from '#/server/oauth/errors';
 import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
 
 /**
- * Loads the linked Driver's Fleet vehicle list using the OAuth access token,
- * honoring the shared in-memory cache. Propagates token / HTTP errors from
- * `getFreshAccessToken` / `fetchVehiclesWithState`.
+ * Thin wrapper that keeps the previous Fleet load contract for unconverted
+ * callers and tests. Throws {@link NotLinkedError} when Tesla is unlinked.
  */
 export async function loadTeslaFleetVehiclesForInternalUser(args: {
   db: Kysely<Database>;

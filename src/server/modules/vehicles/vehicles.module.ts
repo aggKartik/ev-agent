@@ -4,7 +4,7 @@ import { SaveVehicleIdentityCommand } from './commands/save-vehicle-identity.com
 import { UpdateVehicleCommand } from './commands/update-vehicle.command';
 import { GetVehicleQuery } from './queries/get-vehicle.query';
 import { HasVehicleQuery } from './queries/has-vehicle.query';
-import { VehicleController } from './vehicle.controller';
+import { VehicleController } from './vehicles.controller';
 
 @Module({
   controllers: [VehicleController],

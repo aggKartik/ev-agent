@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPerVehicleUnavailableFleetError } from '#/server/integrations/tesla/fleet/fleet-api';
+import { isPerVehicleUnavailableFleetError } from '#/server/modules/tesla/clients/tesla-fleet.client';
 import { OAuthError } from '#/server/oauth/errors';
 
 describe('isPerVehicleUnavailableFleetError', () => {
