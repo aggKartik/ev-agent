@@ -1,4 +1,4 @@
-import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
+import type { TeslaVehicleSummary } from '#/server/modules/tesla/clients/tesla-fleet.client';
 
 /** Resolves the Fleet API row the user picked during onboarding. */
 export function selectFleetVehicleForOnboarding(

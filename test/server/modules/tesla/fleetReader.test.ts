@@ -6,18 +6,46 @@ import {
 import { NotLinkedError, OAuthError } from '#/server/oauth/errors';
 
 const mocks = vi.hoisted(() => ({
-  loadFleet: vi.fn(),
+  connectionStatus: vi.fn(),
+  getFreshAccessToken: vi.fn(),
+  fetchVehiclesWithState: vi.fn(),
+  getCached: vi.fn(),
   getCachedEntry: vi.fn(),
   invalidate: vi.fn(),
+  setCached: vi.fn(),
 }));
 
-vi.mock('#/server/integrations/tesla/fleet/loadUserFleet', () => ({
-  loadTeslaFleetVehiclesForInternalUser: mocks.loadFleet,
+vi.mock('#/server/modules/oauth/queries/get-connection-status.query', () => ({
+  GetConnectionStatusQuery: class {
+    execute = mocks.connectionStatus;
+  },
 }));
 
-vi.mock('#/server/integrations/tesla/fleet/cache', () => ({
+vi.mock('#/server/modules/oauth/oauth-token.service', () => ({
+  OAuthTokenService: class {
+    getFreshAccessToken = mocks.getFreshAccessToken;
+  },
+}));
+
+vi.mock('#/server/modules/tesla/clients/tesla-fleet.client', () => ({
+  fetchVehiclesWithState: mocks.fetchVehiclesWithState,
+}));
+
+vi.mock('#/server/modules/tesla/tesla.config', () => ({
+  teslaRegion: () => 'na',
+}));
+
+vi.mock('#/server/modules/tesla/tesla-fleet.cache', () => ({
+  TeslaFleetCache: class {
+    getCached = mocks.getCached;
+    getCachedEntry = mocks.getCachedEntry;
+    invalidate = mocks.invalidate;
+    setCached = mocks.setCached;
+  },
+  getCached: mocks.getCached,
   getCachedEntry: mocks.getCachedEntry,
   invalidate: mocks.invalidate,
+  setCached: mocks.setCached,
 }));
 
 const driver = { db: {} as never, userId: 42 };
@@ -39,10 +67,19 @@ const car = {
 
 describe('tesla fleet reader', () => {
   beforeEach(() => {
-    mocks.loadFleet.mockReset();
+    mocks.connectionStatus.mockReset();
+    mocks.getFreshAccessToken.mockReset();
+    mocks.fetchVehiclesWithState.mockReset();
+    mocks.getCached.mockReset();
     mocks.getCachedEntry.mockReset();
     mocks.invalidate.mockReset();
-    mocks.loadFleet.mockResolvedValue([car]);
+    mocks.setCached.mockReset();
+    mocks.connectionStatus.mockResolvedValue({
+      linked: true,
+      scope: 'openid',
+      expiresAt: new Date(),
+    });
+    mocks.getCached.mockReturnValue([car]);
     mocks.getCachedEntry.mockReturnValue({
       fetchedAt: Date.parse('2026-05-17T12:00:00.000Z'),
       value: [car],
@@ -51,15 +88,23 @@ describe('tesla fleet reader', () => {
 
   it('returns vehicles without wrapping them in tRPC errors', async () => {
     await expect(readTeslaFleetForDriver(driver)).resolves.toEqual([car]);
-    expect(mocks.loadFleet).toHaveBeenCalledWith({ db: driver.db, userId: 42 });
+    expect(mocks.connectionStatus).toHaveBeenCalledWith({
+      provider: expect.objectContaining({ slug: 'tesla' }),
+      userId: 42,
+    });
   });
 
   it('maps an unlinked account to a protocol-agnostic precondition', async () => {
-    mocks.loadFleet.mockRejectedValue(new NotLinkedError('tesla'));
+    mocks.connectionStatus.mockResolvedValue({
+      linked: false,
+      scope: null,
+      expiresAt: null,
+    });
     await expect(readTeslaFleetForDriver(driver)).rejects.toMatchObject({
       name: 'TeslaAccessError',
       code: 'precondition_failed',
     });
+    expect(NotLinkedError).toBeDefined();
   });
 
   it('uses the cache fetch time and reloads when fresh is requested', async () => {
@@ -74,7 +119,10 @@ describe('tesla fleet reader', () => {
   });
 
   it('maps partner registration failures', async () => {
-    mocks.loadFleet.mockRejectedValue(new OAuthError('http_412', 'nope'));
+    mocks.getCached.mockReturnValue(null);
+    mocks.getFreshAccessToken.mockRejectedValue(
+      new OAuthError('http_412', 'nope'),
+    );
     await expect(readTeslaFleetForDriver(driver)).rejects.toMatchObject({
       code: 'precondition_required',
     });

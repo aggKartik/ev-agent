@@ -5,6 +5,7 @@ import { HostController } from './common/http/host.controller';
 import { AuthModule } from './modules/auth/auth.module';
 import { EvRoutingModule } from './modules/ev-routing/ev-routing.module';
 import { OAuthModule } from './modules/oauth/oauth.module';
+import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { PlanRunsModule } from './modules/plan/plan-runs.module';
 import { PlanningInputsModule } from './modules/plan/planning-inputs.module';
 import { PlannerModule } from './modules/planner/planner.module';
@@ -20,6 +21,7 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module';
     OAuthModule,
     VehiclesModule,
     TeslaModule,
+    OnboardingModule,
     PlanningInputsModule,
     EvRoutingModule,
     PlannerModule,

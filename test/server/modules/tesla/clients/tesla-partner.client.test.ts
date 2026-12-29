@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   mintPartnerAccessToken,
   registerPartnerDomain,
-} from '#/server/integrations/tesla/fleet/partner';
+} from '#/server/modules/tesla/clients/tesla-partner.client';
 import { OAuthError } from '#/server/oauth/errors';
 
 describe('mintPartnerAccessToken', () => {

@@ -288,7 +288,7 @@
         "count": 2
       }
     },
-    "src/server/integrations/tesla/auth/provider.ts": {
+    "src/server/modules/tesla/clients/tesla-oauth.client.ts": {
       "crap_high": {
         "count": 1
       },
@@ -296,7 +296,7 @@
         "count": 1
       }
     },
-    "src/server/integrations/tesla/fleet/fleet-api.ts": {
+    "src/server/modules/tesla/clients/tesla-fleet.client.ts": {
       "crap_critical": {
         "count": 1
       },
@@ -304,7 +304,7 @@
         "count": 1
       }
     },
-    "src/server/integrations/tesla/vehicle/vin.ts": {
+    "src/server/modules/tesla/helpers/decode-vin.ts": {
       "crap_moderate": {
         "count": 1
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itineraryStopsToTeslaWaypoints } from '#/server/modules/tesla/sendItinerary/waypoints';
+import { itineraryStopsToTeslaWaypoints } from '#/server/modules/tesla/helpers/itinerary-waypoints';
 import {
   makePlanResult,
   makePlanStop,

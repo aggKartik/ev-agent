@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TeslaAccessError } from '#/server/modules/tesla/accessError';
-import { mapTeslaCommandError } from '#/server/modules/tesla/sendItinerary/errors';
+import { mapTeslaCommandError } from '#/server/modules/tesla/helpers/map-tesla-command-error';
 import { OAuthError } from '#/server/oauth/errors';
 
 describe('mapTeslaCommandError', () => {

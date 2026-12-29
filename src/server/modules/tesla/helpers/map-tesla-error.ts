@@ -1,5 +1,5 @@
 import { ApiError } from '#/server/common/errors/problem';
-import type { TeslaAccessCode, TeslaAccessError } from './accessError';
+import type { TeslaAccessCode, TeslaAccessError } from '../tesla-access.error';
 
 const HTTP_STATUS: Record<TeslaAccessCode, number> = {
   bad_request: 400,

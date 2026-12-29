@@ -3,14 +3,14 @@ import {
   getSendItineraryCapability,
   SEND_ITINERARY_MISSING_PROXY_MESSAGE,
   SEND_ITINERARY_UNVERIFIED_PROXY_MESSAGE,
-} from '#/server/modules/tesla/sendItinerary/capability';
+} from '#/server/modules/tesla/helpers/send-itinerary-capability';
 
 const mocks = vi.hoisted(() => ({
   proxyUrl: vi.fn(),
   enabled: vi.fn(),
 }));
 
-vi.mock('#/server/integrations/tesla/config', () => ({
+vi.mock('#/server/modules/tesla/tesla.config', () => ({
   teslaCommandProxyUrl: mocks.proxyUrl,
   teslaSendItineraryEnabled: mocks.enabled,
 }));

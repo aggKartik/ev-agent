@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
-import { selectFleetVehicleForOnboarding } from '#/server/modules/vehicles/selectFleetVehicleForOnboarding';
+import { selectFleetVehicleForOnboarding } from '#/server/modules/onboarding/helpers/select-fleet-vehicle';
+import type { TeslaVehicleSummary } from '#/server/modules/tesla/clients/tesla-fleet.client';
 
 function mockVehicle(id: string): TeslaVehicleSummary {
   return {

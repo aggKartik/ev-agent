@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
+import type { TeslaVehicleSummary } from '#/server/modules/tesla/clients/tesla-fleet.client';
 import {
   completeOnboardingInputFromFleetSummary,
   teslaPrefillVehicleFromFleetSummary,
-} from '#/server/integrations/tesla/onboardingIdentity';
+} from '#/server/modules/tesla/helpers/onboarding-identity';
 
 function summary(overrides: Partial<TeslaVehicleSummary>): TeslaVehicleSummary {
   return {

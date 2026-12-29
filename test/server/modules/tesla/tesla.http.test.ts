@@ -1,7 +1,23 @@
 import 'reflect-metadata';
+import { Module } from '@nestjs/common';
+import { Kysely } from 'kysely';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { CommonModule } from '#/server/common/common.module';
+import { OAuthTokenService } from '#/server/modules/oauth/oauth-token.service';
+import { GetConnectionStatusQuery } from '#/server/modules/oauth/queries/get-connection-status.query';
 import { TeslaAccessError } from '#/server/modules/tesla/accessError';
+import { SendItineraryCommand } from '#/server/modules/tesla/commands/send-itinerary.command';
+import { GetNavigationCapabilityQuery } from '#/server/modules/tesla/queries/get-navigation-capability.query';
+import { GetTeslaFleetQuery } from '#/server/modules/tesla/queries/get-tesla-fleet.query';
+import { GetTeslaLocationQuery } from '#/server/modules/tesla/queries/get-tesla-location.query';
+import { GetTeslaVehicleSuggestionQuery } from '#/server/modules/tesla/queries/get-tesla-vehicle-suggestion.query';
 import { TeslaModule } from '#/server/modules/tesla/tesla.module';
+import { TeslaFleetCache } from '#/server/modules/tesla/tesla-fleet.cache';
+import { DeleteVehicleCommand } from '#/server/modules/vehicles/commands/delete-vehicle.command';
+import { SaveVehicleIdentityCommand } from '#/server/modules/vehicles/commands/save-vehicle-identity.command';
+import { UpdateVehicleCommand } from '#/server/modules/vehicles/commands/update-vehicle.command';
+import { GetVehicleQuery } from '#/server/modules/vehicles/queries/get-vehicle.query';
+import { HasVehicleQuery } from '#/server/modules/vehicles/queries/has-vehicle.query';
 import {
   createNestHttpTestDriver,
   listenGuardedNestApp,
@@ -16,23 +32,12 @@ const mocks = vi.hoisted(() => ({
   readSnapshot: vi.fn(),
   sendItinerary: vi.fn(),
   sendWaypoints: vi.fn(),
+  location: vi.fn(),
+  suggestion: vi.fn(),
 }));
 
-vi.mock('#/server/modules/tesla/sendItinerary/capability', () => ({
-  getSendItineraryCapability: mocks.capability,
-}));
-vi.mock('#/server/modules/tesla/sendItinerary/service', () => ({
-  sendItineraryToTesla: mocks.sendItinerary,
-}));
-vi.mock('#/server/integrations/tesla/commands/navigation', () => ({
+vi.mock('#/server/modules/tesla/clients/tesla-navigation.client', () => ({
   sendTeslaNavigationWaypoints: mocks.sendWaypoints,
-}));
-vi.mock('#/server/modules/tesla/fleetReader', () => ({
-  readTeslaFleetSnapshot: mocks.readSnapshot,
-  readTeslaFleetForDriver: mocks.readFleet,
-}));
-vi.mock('#/server/capabilities/vehicles/store', () => ({
-  getVehicle: mocks.getVehicle,
 }));
 
 const driver = createNestHttpTestDriver();
@@ -60,9 +65,48 @@ const fleetCar = {
   },
 };
 
+@Module({
+  imports: [CommonModule, TeslaModule],
+})
+class TeslaHttpTestModule {}
+
 let url = '';
 registerNestHttpServer(
-  () => listenGuardedNestApp({ module: TeslaModule, driver }),
+  () =>
+    listenGuardedNestApp({
+      module: TeslaHttpTestModule,
+      driver,
+      configureBuilder: (builder) =>
+        builder
+          .overrideProvider(Kysely)
+          .useValue({})
+          .overrideProvider(GetTeslaFleetQuery)
+          .useValue({ execute: mocks.readSnapshot })
+          .overrideProvider(GetTeslaLocationQuery)
+          .useValue({ execute: mocks.location })
+          .overrideProvider(GetTeslaVehicleSuggestionQuery)
+          .useValue({ execute: mocks.suggestion })
+          .overrideProvider(GetNavigationCapabilityQuery)
+          .useValue({ execute: mocks.capability })
+          .overrideProvider(SendItineraryCommand)
+          .useValue({ execute: mocks.sendItinerary })
+          .overrideProvider(GetVehicleQuery)
+          .useValue({ execute: mocks.getVehicle })
+          .overrideProvider(HasVehicleQuery)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(UpdateVehicleCommand)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(DeleteVehicleCommand)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(SaveVehicleIdentityCommand)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(OAuthTokenService)
+          .useValue({ getFreshAccessToken: vi.fn() })
+          .overrideProvider(GetConnectionStatusQuery)
+          .useValue({ execute: vi.fn() })
+          .overrideProvider(TeslaFleetCache)
+          .useValue({}),
+    }),
   '/api/me/tesla',
   (server) => {
     url = server.url;
@@ -81,7 +125,17 @@ beforeEach(() => {
     vehicles: [fleetCar],
     refreshedAt: '2026-05-17T12:00:00.000Z',
   });
-  mocks.capability.mockReturnValue({
+  mocks.location.mockImplementation(async () => {
+    const vehicles = await mocks.readFleet();
+    const car = vehicles[0];
+    if (!car || car.latitude == null || car.longitude == null) return null;
+    return { lat: car.latitude, lng: car.longitude, asOf: car.gpsAsOf };
+  });
+  mocks.suggestion.mockResolvedValue({
+    linked: true,
+    vehicle: { id: '99', make: 'Tesla' },
+  });
+  mocks.capability.mockResolvedValue({
     available: false,
     reason:
       'Send to Tesla is disabled until this deployment verifies command proxy support for navigation waypoints.',
@@ -102,10 +156,10 @@ it('returns a cached fleet snapshot for the current driver without commanding th
     vehicles: [fleetCar],
     refreshedAt: '2026-05-17T12:00:00.000Z',
   });
-  expect(mocks.readSnapshot).toHaveBeenCalledWith(
-    { db: driver.db, userId: 42 },
-    { fresh: false },
-  );
+  expect(mocks.readSnapshot).toHaveBeenCalledWith({
+    userId: 42,
+    fresh: false,
+  });
   expect(mocks.sendWaypoints).not.toHaveBeenCalled();
   expect(mocks.sendItinerary).not.toHaveBeenCalled();
 });
@@ -113,10 +167,10 @@ it('returns a cached fleet snapshot for the current driver without commanding th
 it('reloads Tesla when fresh is the exact string true', async () => {
   const response = await fetch(`${url}/vehicles?fresh=true`);
   expect(response.status).toBe(200);
-  expect(mocks.readSnapshot).toHaveBeenCalledWith(
-    { db: driver.db, userId: 42 },
-    { fresh: true },
-  );
+  expect(mocks.readSnapshot).toHaveBeenCalledWith({
+    userId: 42,
+    fresh: true,
+  });
   expect(mocks.sendWaypoints).not.toHaveBeenCalled();
 });
 
@@ -129,10 +183,10 @@ it('rejects a non-boolean fresh query string', async () => {
 it('scopes fleet reads to the injected driver', async () => {
   driver.userId = 7;
   await fetch(`${url}/vehicles`);
-  expect(mocks.readSnapshot).toHaveBeenCalledWith(
-    { db: driver.db, userId: 7 },
-    { fresh: false },
-  );
+  expect(mocks.readSnapshot).toHaveBeenCalledWith({
+    userId: 7,
+    fresh: false,
+  });
 });
 
 it('maps an unlinked fleet read', async () => {
@@ -180,7 +234,7 @@ it('reports navigation as disabled by default', async () => {
 });
 
 it('returns a confirmed command receipt when navigation succeeds', async () => {
-  mocks.capability.mockReturnValue({ available: true, reason: null });
+  mocks.capability.mockResolvedValue({ available: true, reason: null });
   const result = makePlanResult();
   const response = await fetch(`${url}/navigation-requests`, {
     method: 'POST',
@@ -193,10 +247,10 @@ it('returns a confirmed command receipt when navigation succeeds', async () => {
     command: 'navigation_waypoints_request',
   });
   expect(mocks.sendItinerary).toHaveBeenCalledTimes(1);
-  expect(mocks.sendItinerary).toHaveBeenCalledWith(
-    expect.objectContaining({ userId: 42 }),
-    { result, vehicleId: '99' },
-  );
+  expect(mocks.sendItinerary).toHaveBeenCalledWith({
+    userId: 42,
+    input: { result, vehicleId: '99' },
+  });
 });
 
 it('maps a mocked command failure without retrying', async () => {
