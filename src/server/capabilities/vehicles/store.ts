@@ -154,7 +154,13 @@ function applyOverrideColumns(
   if (!overrides) return;
   for (const [field, column] of Object.entries(OVERRIDE_COLUMN_BY_FIELD)) {
     if (field in overrides) {
-      update[column] = (overrides as Record<string, unknown>)[field] ?? null;
+      const value = (overrides as Record<string, unknown>)[field] ?? null;
+      // node-pg encodes JS arrays as PostgreSQL array literals. The connector
+      // override column is jsonb, so non-null arrays must be JSON text.
+      update[column] =
+        field === 'connectorTypes' && Array.isArray(value)
+          ? JSON.stringify(value)
+          : value;
     }
   }
 }

@@ -45,6 +45,16 @@ describe('HTTP contracts', () => {
         preferences: { targetArrivalSocPercent: 18 },
       }),
     ).toEqual({ preferences: { targetArrivalSocPercent: 18 } });
+    expect(
+      vehiclePatchSchema.safeParse({
+        preferences: { targetArrivalSocPercent: 18.5 },
+      }).success,
+    ).toBe(false);
+    expect(
+      vehiclePatchSchema.safeParse({
+        preferences: { postChargeSocPercent: 85.5 },
+      }).success,
+    ).toBe(false);
     expect(vehicleSelectionSchema.parse({ teslaVehicleId: '99' })).toEqual({
       teslaVehicleId: '99',
     });

@@ -11,6 +11,7 @@ import type {
   Request as ExpressRequest,
   Response as ExpressResponse,
 } from 'express';
+import { invalidate as invalidateTeslaFleetCache } from '#/server/integrations/tesla/fleet/cache';
 import {
   completeAuthorizationCallback,
   connectAuthorization,
@@ -81,6 +82,9 @@ export class OAuthController {
   ) {
     const provider = requireProvider(providerSlug);
     await deleteLinkedAccount(driver.db, provider.slug, driver.userId);
+    if (provider.slug === 'tesla') {
+      invalidateTeslaFleetCache(driver.userId);
+    }
   }
 
   @Get('oauth/:provider/connect')

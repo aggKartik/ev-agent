@@ -38,8 +38,8 @@ export const vehiclePatchSchema = z.strictObject({
     .optional(),
   preferences: z
     .strictObject({
-      targetArrivalSocPercent: z.number().min(0).max(100).optional(),
-      postChargeSocPercent: z.number().min(50).max(100).optional(),
+      targetArrivalSocPercent: z.int().min(0).max(100).optional(),
+      postChargeSocPercent: z.int().min(50).max(100).optional(),
     })
     .optional(),
 });

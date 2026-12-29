@@ -1,12 +1,17 @@
 import type { Kysely } from 'kysely';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
 import { teslaRegion } from '#/server/integrations/tesla/config';
-import { getCached, setCached } from '#/server/integrations/tesla/fleet/cache';
+import {
+  getCached,
+  invalidate,
+  setCached,
+} from '#/server/integrations/tesla/fleet/cache';
 import {
   fetchVehiclesWithState,
   type TeslaVehicleSummary,
 } from '#/server/integrations/tesla/fleet/fleet-api';
-import { getFreshAccessToken } from '#/server/oauth/store';
+import { NotLinkedError } from '#/server/oauth/errors';
+import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
 import type { Database } from '#/server/platform/db/types';
 
 /**
@@ -18,6 +23,12 @@ export async function loadTeslaFleetVehiclesForInternalUser(args: {
   db: Kysely<Database>;
   userId: number;
 }): Promise<TeslaVehicleSummary[]> {
+  const linked = await getLinkedStatus(args.db, teslaProvider, args.userId);
+  if (!linked.linked) {
+    invalidate(args.userId);
+    throw new NotLinkedError(teslaProvider.slug);
+  }
+
   const cached = getCached(args.userId);
   if (cached) return cached;
 

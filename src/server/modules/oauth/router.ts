@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { invalidate as invalidateTeslaFleetCache } from '#/server/integrations/tesla/fleet/cache';
 import { listProviders, tryGetProviderBySlug } from '#/server/oauth/registry';
 import { deleteLinkedAccount, getLinkedStatus } from '#/server/oauth/store';
 import {
@@ -46,6 +47,9 @@ export const oauthRouter = router({
     .mutation(async ({ ctx, input }) => {
       requireProvider(input.provider);
       await deleteLinkedAccount(ctx.db, input.provider, ctx.userId);
+      if (input.provider === 'tesla') {
+        invalidateTeslaFleetCache(ctx.userId);
+      }
       return { ok: true };
     }),
 });
