@@ -1,6 +1,6 @@
 /**
  * Typed errors emitted by the OAuth core. Handlers map these to HTTP
- * responses; tRPC procedures map them to TRPCError codes. Never include
+ * responses. Never include
  * raw token material in an error message.
  */
 

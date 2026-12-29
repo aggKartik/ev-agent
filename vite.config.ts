@@ -1,56 +1,68 @@
 import { fileURLToPath } from 'node:url';
-import { devtools } from '@tanstack/devtools-vite';
-import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
-import { nitro } from 'nitro/vite';
-import { defineConfig } from 'vite';
-import { browserSecurityHeaders } from './src/server/platform/browserSecurity.ts';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { handleCandidateHtmlRequest } from './src/client/candidateHtml.ts';
 
-const pgNativeStub = fileURLToPath(
-  new URL('./src/server/platform/db/pgNativeStub.ts', import.meta.url),
-);
+const nestOrigin = 'http://127.0.0.1:3001';
 
-const config = defineConfig(({ mode }) => ({
-  resolve: {
-    tsconfigPaths: true,
-    dedupe: ['react', 'react-dom'],
-    alias: {
-      'pg-native': pgNativeStub,
+function serveSpaHtml(): Plugin {
+  return {
+    name: 'serve-spa-html',
+    configureServer(server) {
+      server.middlewares.use(handleCandidateHtmlRequest);
     },
-  },
-  test: {
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
-    setupFiles: ['./src/test/setup.ts'],
-    coverage: {
-      // Istanbul-format because fallow's CRAP scoring reads
-      // coverage-final.json (v8 native format isn't supported).
-      provider: 'istanbul',
-      reporter: ['text', 'json'],
-      reportsDirectory: 'coverage',
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: [
-        'src/**/*.test.{ts,tsx}',
-        'src/test/**',
-        'src/routeTree.gen.ts',
-        'src/server/platform/db/migrations/**',
-      ],
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const publishableKey =
+    env.VITE_CLERK_PUBLISHABLE_KEY || env.CLERK_PUBLISHABLE_KEY || '';
+
+  return {
+    appType: 'spa',
+    envPrefix: ['VITE_'],
+    publicDir: 'public',
+    define: {
+      'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY':
+        JSON.stringify(publishableKey),
     },
-  },
-  plugins:
-    mode === 'test'
-      ? [viteReact()]
-      : [
-          devtools(),
-          tanstackStart(),
-          nitro({
-            preset: 'bun',
-            routeRules:
-              mode === 'production'
-                ? { '/**': { headers: browserSecurityHeaders } }
-                : {},
-          }),
-          viteReact(),
+    resolve: {
+      tsconfigPaths: true,
+      dedupe: ['react', 'react-dom'],
+    },
+    plugins: mode === 'test' ? [viteReact()] : [serveSpaHtml(), viteReact()],
+    server: {
+      port: 3000,
+      strictPort: true,
+      host: '127.0.0.1',
+      proxy: {
+        '/api': nestOrigin,
+        '/health': nestOrigin,
+        '/.well-known': nestOrigin,
+      },
+    },
+    build: {
+      outDir: 'dist-client',
+      emptyOutDir: true,
+      rollupOptions: {
+        input: fileURLToPath(new URL('./client.html', import.meta.url)),
+      },
+    },
+    test: {
+      include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+      setupFiles: ['./src/test/setup.ts'],
+      coverage: {
+        provider: 'istanbul',
+        reporter: ['text', 'json'],
+        reportsDirectory: 'coverage',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: [
+          'src/**/*.test.{ts,tsx}',
+          'src/test/**',
+          'src/server/platform/db/migrations/**',
         ],
-}));
-
-export default config;
+      },
+    },
+  };
+});

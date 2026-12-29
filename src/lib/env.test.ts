@@ -12,7 +12,7 @@ describe('envSchema', () => {
   it('parses a minimal valid env using defaults', () => {
     const parsed = envSchema.parse(baseEnv);
     expect(parsed.NODE_ENV).toBe('development');
-    expect(parsed.PORT).toBe('3000');
+    expect(parsed.PORT).toBe('3001');
     expect(parsed.TESLA_REGION).toBe('na');
     expect(parsed.GEMINI_API_KEY).toBe('gemini-test');
     expect(parsed.MAPBOX_TOKEN).toBe('pk.test');

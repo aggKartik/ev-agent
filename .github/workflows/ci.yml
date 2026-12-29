@@ -18,12 +18,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
-      - run: bun install --frozen-lockfile
-      - run: bun run check
-      - run: bun run test
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
 
   render:
     runs-on: ubuntu-latest
@@ -43,27 +41,26 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
-      - run: bun install --frozen-lockfile
+          cache: npm
+      - run: npm ci
       - name: Check the free production Render Blueprint
-        run: bun scripts/render/assertBlueprint.ts
+        run: node --import tsx scripts/render/assertBlueprint.ts
       - name: Check migrations without service credentials
         env:
           DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
         run: |
-          bun run db:migrate
-          bun run db:migrate | grep -F 'No pending migrations.'
+          npm run db:migrate
+          npm run db:migrate | grep -F 'No pending migrations.'
       - name: Run PostgreSQL planner tests
         env:
           PLANNER_TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/ev_test
-        run: bun run test src/server/modules/plan
-      - name: Build the standalone Bun server
+        run: npm test -- src/server/modules/plan
+      - name: Build the Node server and Vite client
         run: |
-          bun run build
-          test -s .output/server/index.mjs
-      - name: Boot the hosted Bun server
+          npm run build
+          test -s dist/server/main.js
+          test -s dist-client/index.html
+      - name: Boot the hosted Node server
         env:
           HOST: 0.0.0.0
           PORT: '3011'
@@ -76,8 +73,8 @@ jobs:
           CLERK_SECRET_KEY: sk_test_ci_dummy_secret_key_value
         run: |
           set -euo pipefail
-          bun run start:bun > /tmp/render-bun.log 2>&1 &
-          echo $! > /tmp/render-bun.pid
+          npm start > /tmp/render-node.log 2>&1 &
+          echo $! > /tmp/render-node.pid
           ok=0
           for i in $(seq 1 30); do
             if curl -fsS -D /tmp/render-health-headers.txt -o /tmp/render-health.json http://127.0.0.1:3011/health; then
@@ -87,11 +84,11 @@ jobs:
             sleep 1
           done
           if [ "$ok" -ne 1 ]; then
-            echo 'Hosted Bun server did not return HTTP 200 for /health'
-            cat /tmp/render-bun.log
+            echo 'Hosted Node server did not return HTTP 200 for /health'
+            cat /tmp/render-node.log
             exit 1
           fi
           grep -F '"ok":true' /tmp/render-health.json
           grep -i 'cache-control: private, no-store' /tmp/render-health-headers.txt
-          bun scripts/render/assertSecurityHeaders.ts
-          kill "$(cat /tmp/render-bun.pid)"
+          node --import tsx scripts/render/assertSecurityHeaders.ts
+          kill "$(cat /tmp/render-node.pid)"

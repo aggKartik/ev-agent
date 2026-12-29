@@ -23,7 +23,7 @@ const errorNames = new Set([
   'TimeoutError',
   'AbortError',
   'ZodError',
-  'TRPCError',
+  'DomainError',
   'AI_APICallError',
   'AI_RetryError',
   'AI_NoObjectGeneratedError',

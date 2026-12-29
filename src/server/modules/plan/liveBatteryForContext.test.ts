@@ -1,28 +1,12 @@
-import { TRPCError } from '@trpc/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import {
   liveBatteryPercentForDriver,
-  liveBatteryPercentForPlanContext,
   type PlanningFleetDriver,
   type PlanningFleetReader,
 } from '#/server/modules/plan/liveBatteryForContext';
-import { loadTeslaFleetVehiclesProtected } from '#/server/modules/tesla/loadFleetTrpc';
-import type { Context } from '#/server/platform/context';
 import type { Driver } from '#/server/platform/http/driver';
-
-vi.mock('#/server/modules/tesla/loadFleetTrpc', () => ({
-  loadTeslaFleetVehiclesProtected: vi.fn(),
-}));
-
-type AuthedCtx = Context & { userId: number };
-
-const loadFleetMock = vi.mocked(loadTeslaFleetVehiclesProtected);
-
-function fakeCtx(): AuthedCtx {
-  return { userId: 1 } as AuthedCtx;
-}
 
 function fakeVehicle(): VehicleRow {
   return {
@@ -66,47 +50,6 @@ function fakeCar(
     ...overrides,
   };
 }
-
-describe('liveBatteryPercentForPlanContext', () => {
-  beforeEach(() => {
-    loadFleetMock.mockReset();
-  });
-
-  it('returns null when vehicle row is missing', async () => {
-    await expect(
-      liveBatteryPercentForPlanContext({ ctx: fakeCtx(), vehicle: null }),
-    ).resolves.toBeNull();
-    expect(loadFleetMock).not.toHaveBeenCalled();
-  });
-
-  for (const code of [
-    'PRECONDITION_FAILED',
-    'PRECONDITION_REQUIRED',
-    'BAD_GATEWAY',
-  ] as const) {
-    it(`returns null on TRPCError ${code}`, async () => {
-      loadFleetMock.mockRejectedValue(new TRPCError({ code, message: 'x' }));
-      await expect(
-        liveBatteryPercentForPlanContext({
-          ctx: fakeCtx(),
-          vehicle: fakeVehicle(),
-        }),
-      ).resolves.toBeNull();
-    });
-  }
-
-  it('rethrows other TRPCError codes', async () => {
-    loadFleetMock.mockRejectedValue(
-      new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'x' }),
-    );
-    await expect(
-      liveBatteryPercentForPlanContext({
-        ctx: fakeCtx(),
-        vehicle: fakeVehicle(),
-      }),
-    ).rejects.toMatchObject({ code: 'INTERNAL_SERVER_ERROR' });
-  });
-});
 
 describe('liveBatteryPercentForDriver', () => {
   it('returns null without reading Fleet when the Driver has no vehicle', async () => {

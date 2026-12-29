@@ -1,18 +1,7 @@
-import { TRPCError } from '@trpc/server';
 import type { VehicleRow } from '#/server/capabilities/vehicles/domain/types';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
-import { loadTeslaFleetVehiclesProtected } from '#/server/modules/tesla/loadFleetTrpc';
-import type { Context } from '#/server/platform/context';
 import type { Driver } from '#/server/platform/http/driver';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
-
-type AuthedCtx = Context & { userId: number };
-
-const LIVE_BATTERY_TRPC_SILENT_CODES = new Set<string>([
-  'PRECONDITION_FAILED',
-  'PRECONDITION_REQUIRED',
-  'BAD_GATEWAY',
-]);
 
 /** Narrow Driver identity used to load Fleet telemetry for planning context. */
 export type PlanningFleetDriver = Pick<Driver, 'db' | 'userId'>;
@@ -60,31 +49,6 @@ function batteryPercentFromFleet(
       ? (pickTeslaVehicleForIdentity(fleet, vehicle) ?? fleet[0] ?? null)
       : null);
   return target?.usableBatteryLevel ?? target?.batteryLevel ?? null;
-}
-
-/**
- * Best-effort pack SOC % from Tesla Fleet for the Driver's persisted vehicle.
- * Returns `null` when Tesla is not linked or telemetry is missing.
- */
-export async function liveBatteryPercentForPlanContext(args: {
-  ctx: AuthedCtx;
-  vehicle: VehicleRow | null;
-}): Promise<number | null> {
-  if (!args.vehicle) return null;
-  try {
-    const fleet = await loadTeslaFleetVehiclesProtected(args.ctx);
-    return batteryPercentFromFleet(fleet, args.vehicle, {
-      fallbackToFirst: true,
-    });
-  } catch (err) {
-    if (
-      err instanceof TRPCError &&
-      LIVE_BATTERY_TRPC_SILENT_CODES.has(err.code)
-    ) {
-      return null;
-    }
-    throw err;
-  }
 }
 
 /**

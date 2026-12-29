@@ -1,5 +1,4 @@
-export {
-  type SendItineraryInput,
-  type SendItineraryResult,
-  sendItineraryInputSchema,
+export type {
+  SendItineraryInput,
+  SendItineraryResult,
 } from '#/shared/http/navigation';

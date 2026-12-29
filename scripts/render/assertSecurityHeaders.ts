@@ -58,8 +58,12 @@ const first = await checkDocument('/');
 assert.notEqual(await checkDocument('/'), first, 'Reused a document nonce');
 await checkDocument('/sign-in');
 await checkDocument('/sign-up');
-await checkDocument('/missing.js', 404);
-await checkResponse('/plan', 307);
-await checkResponse('/api/trpc/tesla.vehicles', 401);
+await checkResponse('/missing.js', 404);
+await checkDocument('/plan');
+const unauthorized = await checkResponse('/api/me', 401);
+assert.match(
+  unauthorized.headers.get('content-type') ?? '',
+  /application\/problem\+json/,
+);
 await checkResponse('/health', 200);
 await checkResponse('/favicon.svg', 200);

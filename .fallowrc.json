@@ -1,25 +1,21 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
-    "src/router.tsx",
-    "src/server.ts",
-    "src/start.ts",
+    "src/main.ts",
     "src/client/main.tsx",
-    "vite.client.config.ts",
-    "src/routes/**/*.{ts,tsx}",
+    "vite.config.ts",
     "src/server/platform/db/migrations/**/*.ts",
     "src/test/setup.ts",
     "scripts/**/main.ts",
     "scripts/**/*.ts"
   ],
   "ignorePatterns": [
-    "src/routeTree.gen.ts",
     "styled-system/**"
   ],
   "duplicates": {
     "enabled": true
   },
-  "ignoreDependencies": ["yaml"],
+  "ignoreDependencies": ["yaml", "styled-system"],
   "health": {
     "maxCognitive": 10
   },

@@ -1,10 +1,9 @@
-import { isTrackedEnvelope } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Database } from '#/server/platform/db/types';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#/shared/plan/testFactories';
-import { claimedPlanRunEvents, planRunStream } from './planRunStream';
+import { claimedPlanRunEvents } from './planRunStream';
 import { claimPlanRun, finishPlanRun, getPlanRunStatus } from './runStore';
 import { runPlanAgentWithProgress } from './streamProgress';
 
@@ -51,14 +50,11 @@ const finish = vi.mocked(finishPlanRun);
 const getStatus = vi.mocked(getPlanRunStatus);
 const runAgent = vi.mocked(runPlanAgentWithProgress);
 
-async function collect(stream: AsyncIterable<unknown>) {
+async function collect(
+  stream: AsyncIterable<PlanStreamEvent>,
+): Promise<PlanStreamEvent[]> {
   const events: PlanStreamEvent[] = [];
-  for await (const entry of stream) {
-    if (!isTrackedEnvelope<PlanStreamEvent>(entry)) {
-      throw new Error('Expected a tracked planner event');
-    }
-    events.push(entry[1]);
-  }
+  for await (const event of stream) events.push(event);
   return events;
 }
 
@@ -74,7 +70,7 @@ function hangUntilAborted(signal: AbortSignal) {
   });
 }
 
-describe('planRunStream', () => {
+describe('claimedPlanRunEvents', () => {
   beforeEach(() => {
     claim.mockReset();
     finish.mockReset();
@@ -89,41 +85,41 @@ describe('planRunStream', () => {
     vi.restoreAllMocks();
   });
 
-  it('yields nothing when the request signal is already aborted', async () => {
+  it('yields interrupted when the request signal is already aborted', async () => {
     const requestSignal = new AbortController();
     requestSignal.abort();
+    finish.mockResolvedValue('interrupted');
 
     await expect(
-      collect(planRunStream(db, identity, requestSignal.signal)),
-    ).resolves.toEqual([]);
-    expect(claim).not.toHaveBeenCalled();
-  });
-
-  it('yields interrupted when the run cannot be claimed', async () => {
-    claim.mockResolvedValue(null);
-
-    await expect(collect(planRunStream(db, identity))).resolves.toEqual([
+      collect(
+        claimedPlanRunEvents(
+          db,
+          identity,
+          result.request,
+          requestSignal.signal,
+        ),
+      ),
+    ).resolves.toEqual([
       {
         type: 'error',
         message: 'Trip planning was interrupted. Start a new plan to retry.',
       },
     ]);
+    expect(claim).not.toHaveBeenCalled();
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('yields interrupted when claiming the run throws', async () => {
-    claim.mockRejectedValue(new Error('claim failed'));
-
-    await expect(collect(planRunStream(db, identity))).resolves.toEqual([
-      {
-        type: 'error',
-        message: 'Trip planning was interrupted. Start a new plan to retry.',
-      },
-    ]);
+  it('yields plain events without claiming the run again', async () => {
+    finish.mockResolvedValue('completed');
+    runAgent.mockResolvedValue(result);
+    const events = await collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
+    expect(claim).not.toHaveBeenCalled();
+    expect(events.at(-1)).toEqual({ type: 'result', result });
   });
 
   it('streams preflight events and the completed result', async () => {
-    claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('completed');
     runAgent.mockImplementation(async ({ emitProgress, emitAgentEvent }) => {
       emitProgress(40, 'Agent started', 'Searching stops and chargers.');
@@ -133,7 +129,9 @@ describe('planRunStream', () => {
       return result;
     });
 
-    const events = await collect(planRunStream(db, identity));
+    const events = await collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
 
     expect(events[0]).toMatchObject({
       type: 'progress',
@@ -145,12 +143,13 @@ describe('planRunStream', () => {
 
   it('emits a canceled error after the cancellation poll stops the run', async () => {
     vi.useFakeTimers();
-    claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('canceled');
     getStatus.mockResolvedValue('canceling');
     runAgent.mockImplementation(({ signal }) => hangUntilAborted(signal));
 
-    const eventsPromise = collect(planRunStream(db, identity));
+    const eventsPromise = collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
     await Promise.resolve();
     await vi.advanceTimersByTimeAsync(0);
     expect(runAgent).toHaveBeenCalledOnce();
@@ -169,11 +168,12 @@ describe('planRunStream', () => {
     const timer = vi
       .spyOn(AbortSignal, 'timeout')
       .mockImplementation((ms) => originalTimeout(ms === 90_000 ? 50 : ms));
-    claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('failed');
     runAgent.mockImplementation(() => new Promise(() => {}));
 
-    const events = await collect(planRunStream(db, identity));
+    const events = await collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
 
     expect(timer).toHaveBeenCalledWith(90_000);
     expect(events.at(-1)).toEqual({
@@ -184,7 +184,6 @@ describe('planRunStream', () => {
   });
 
   it('emits a safe failure error when the agent throws', async () => {
-    claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('failed');
     const cause = Object.assign(new Error('private provider response'), {
       name: 'AI_APICallError',
@@ -193,7 +192,9 @@ describe('planRunStream', () => {
     });
     runAgent.mockRejectedValue(new Error('private trip details', { cause }));
 
-    const events = await collect(planRunStream(db, identity));
+    const events = await collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
 
     expect(events.at(-1)).toEqual({
       type: 'error',
@@ -216,12 +217,11 @@ describe('planRunStream', () => {
 
   it('interrupts the stream when the request signal aborts', async () => {
     const requestSignal = new AbortController();
-    claim.mockResolvedValue(result.request);
     finish.mockResolvedValue('interrupted');
     runAgent.mockImplementation(({ signal }) => hangUntilAborted(signal));
 
     const eventsPromise = collect(
-      planRunStream(db, identity, requestSignal.signal),
+      claimedPlanRunEvents(db, identity, result.request, requestSignal.signal),
     );
     await vi.waitFor(() => {
       expect(runAgent).toHaveBeenCalledOnce();
@@ -237,45 +237,16 @@ describe('planRunStream', () => {
   });
 
   it('reports interrupted when a completed run cannot be persisted', async () => {
-    claim.mockResolvedValue(result.request);
     finish.mockRejectedValue(new Error('status update failed'));
     runAgent.mockResolvedValue(result);
 
-    const events = await collect(planRunStream(db, identity));
+    const events = await collect(
+      claimedPlanRunEvents(db, identity, result.request),
+    );
 
     expect(events.at(-1)).toEqual({
       type: 'error',
       message: 'Trip planning was interrupted. Start a new plan to retry.',
     });
-  });
-});
-
-describe('claimedPlanRunEvents', () => {
-  beforeEach(() => {
-    claim.mockReset();
-    finish.mockReset();
-    getStatus.mockReset();
-    runAgent.mockReset();
-    getStatus.mockResolvedValue('running');
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('yields plain events without claiming the run again', async () => {
-    finish.mockResolvedValue('completed');
-    runAgent.mockResolvedValue(result);
-    const events: PlanStreamEvent[] = [];
-    for await (const event of claimedPlanRunEvents(
-      db,
-      identity,
-      result.request,
-    )) {
-      events.push(event);
-    }
-    expect(claim).not.toHaveBeenCalled();
-    expect(events.at(-1)).toEqual({ type: 'result', result });
   });
 });

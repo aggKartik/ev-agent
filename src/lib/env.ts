@@ -26,7 +26,7 @@ const envFields = {
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
-  PORT: z.string().default('3000'),
+  PORT: z.string().default('3001'),
   DATABASE_URL: z.string().url(),
 
   // Shared OAuth config. Token encryption is provider-agnostic; the base URL

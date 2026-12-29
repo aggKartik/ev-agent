@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { usePlanFlowStore } from '#/features/plan/store';
+import { dispatchStreamEvent } from '#/features/plan/utils/dispatchStreamEvent';
 import type { PlanResult, PlanStop } from '#/shared/plan/contracts';
-import { dispatchStreamEvent } from './usePlanStreamSubscription';
 
 function makeStop(id: string, kind: PlanStop['kind'] = 'activity'): PlanStop {
   return {

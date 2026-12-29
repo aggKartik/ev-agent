@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { TRPCError } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import type { Database } from '#/server/platform/db/types';
+import { DomainError } from '#/server/platform/http/domainError';
 import { logPlan } from '#/server/platform/planLog';
 import { getPlanRunStatus, requestPlanCancellation } from './runStore';
 
@@ -65,9 +65,9 @@ export async function cancelPlanRun(
       ? await waitForPlanCancellation(db, identity, requestSignal, requested)
       : requested;
   if (status === 'canceling') {
-    throw new TRPCError({
-      code: 'TIMEOUT',
-      message: 'Trip cancellation could not be confirmed. Try again.',
-    });
+    throw new DomainError(
+      'TIMEOUT',
+      'Trip cancellation could not be confirmed. Try again.',
+    );
   }
 }

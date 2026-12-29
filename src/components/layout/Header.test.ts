@@ -2,9 +2,13 @@ import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@clerk/tanstack-react-start', () => ({
+vi.mock('@clerk/react', () => ({
   Show: () => null,
   useClerk: () => ({ signOut: vi.fn() }),
+}));
+
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({}),
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -12,12 +16,12 @@ vi.mock('@tanstack/react-router', () => ({
     createElement('a', { href: to, ...props }, children),
 }));
 
-import Header from './Header';
+import CandidateHeader from '#/client/CandidateHeader';
 
 describe('Header', () => {
   it('contains an accessible home link around the logo', () => {
     const markup = renderToStaticMarkup(
-      createElement(Header, { showMeta: false }),
+      createElement(CandidateHeader, { showMeta: false }),
     );
 
     expect(markup).toContain('href="/"');

@@ -8,9 +8,12 @@ import {
   Post,
   Res,
 } from '@nestjs/common';
-import { TRPCError } from '@trpc/server';
 import type { Response } from 'express';
 import { env } from '#/lib/env';
+import {
+  DomainError,
+  domainErrorStatus,
+} from '#/server/platform/http/domainError';
 import { CurrentDriver, type Driver } from '#/server/platform/http/driver';
 import { ApiError } from '#/server/platform/http/problem';
 import { ZodPipe } from '#/server/platform/http/validation';
@@ -72,27 +75,15 @@ export function planRunRepresentation(
   return { runId, status, links };
 }
 
-const TRPC_STATUS: Partial<Record<TRPCError['code'], number>> = {
-  CONFLICT: 409,
-  TOO_MANY_REQUESTS: 429,
-  BAD_REQUEST: 400,
-  TIMEOUT: 504,
-  SERVICE_UNAVAILABLE: 503,
-};
-
-function trpcStatus(code: TRPCError['code']) {
-  return TRPC_STATUS[code] ?? 500;
-}
-
 function plannerFailure(error: unknown, stage: string, runId?: string): never {
   logPlan(stage, 'failed', {
     runId,
     error,
-    reason: error instanceof TRPCError ? error.code : 'database',
+    reason: error instanceof DomainError ? error.code : 'database',
   });
   if (error instanceof ApiError) throw error;
-  if (error instanceof TRPCError) {
-    const status = trpcStatus(error.code);
+  if (error instanceof DomainError) {
+    const status = domainErrorStatus(error.code);
     throw new ApiError(status, error.code, error.message, runId);
   }
   throw new ApiError(

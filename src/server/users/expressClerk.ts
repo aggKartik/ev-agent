@@ -1,11 +1,7 @@
 import { clerkClient } from '@clerk/express';
 import { clerkFirstName } from '#/server/users/clerkFirstName';
 
-/**
- * Nest/Express Clerk Backend API helpers. The TanStack Start release path
- * keeps `#/server/users` on `@clerk/tanstack-react-start/server` so legacy
- * file routes and tRPC continue to resolve Clerk through `auth()`.
- */
+/** Nest/Express Clerk Backend API helpers. */
 
 export class ClerkProfileError extends Error {
   constructor() {

@@ -119,7 +119,7 @@ export default function PlanForm(props: PlanFormProps) {
   return <PlanFormView {...props} currentLocation={currentLocation} />;
 }
 
-export function PlanFormView({
+function PlanFormView({
   context,
   form,
   disabled = false,
