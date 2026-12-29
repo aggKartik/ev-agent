@@ -1,5 +1,5 @@
-import { TRPCError } from '@trpc/server';
 import type { PlanResult } from '#/shared/plan/contracts';
+import { TeslaAccessError } from '../accessError';
 
 export type TeslaNavigationWaypoint = {
   lat: number;
@@ -27,11 +27,10 @@ export function itineraryStopsToTeslaWaypoints(
     }));
 
   if (waypoints.length < 2) {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message:
-        'Tesla navigation needs at least a start and destination waypoint.',
-    });
+    throw new TeslaAccessError(
+      'bad_request',
+      'Tesla navigation needs at least a start and destination waypoint.',
+    );
   }
 
   return waypoints;

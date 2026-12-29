@@ -1,8 +1,8 @@
-import { TRPCError } from '@trpc/server';
 import type { Kysely } from 'kysely';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/fleet-api';
 import type { Database } from '#/server/platform/db/types';
+import { TeslaAccessError } from './accessError';
 import {
   getTeslaCurrentLocation,
   getTeslaVehiclePrefill,
@@ -12,20 +12,17 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getVehicle: vi.fn(),
-  invalidate: vi.fn(),
-  loadFleet: vi.fn(),
+  readFleet: vi.fn(),
+  readSnapshot: vi.fn(),
 }));
 
 vi.mock('#/server/capabilities/vehicles/store', () => ({
   getVehicle: mocks.getVehicle,
 }));
 
-vi.mock('#/server/integrations/tesla/fleet/cache', () => ({
-  invalidate: mocks.invalidate,
-}));
-
-vi.mock('#/server/modules/tesla/loadFleetTrpc', () => ({
-  loadTeslaFleetVehiclesProtected: mocks.loadFleet,
+vi.mock('./fleetReader', () => ({
+  readTeslaFleetForDriver: mocks.readFleet,
+  readTeslaFleetSnapshot: mocks.readSnapshot,
 }));
 
 const vehicleOne: TeslaVehicleSummary = {
@@ -66,11 +63,11 @@ function ctx() {
 describe('tesla fleet procedures', () => {
   beforeEach(() => {
     mocks.getVehicle.mockReset();
-    mocks.invalidate.mockReset();
-    mocks.loadFleet.mockReset();
+    mocks.readFleet.mockReset();
+    mocks.readSnapshot.mockReset();
 
     mocks.getVehicle.mockResolvedValue(null);
-    mocks.loadFleet.mockResolvedValue([vehicleOne, vehicleTwo]);
+    mocks.readFleet.mockResolvedValue([vehicleOne, vehicleTwo]);
   });
 
   it('decorates vehicles for the client list', async () => {
@@ -92,39 +89,38 @@ describe('tesla fleet procedures', () => {
     ]);
   });
 
-  it('invalidates cache before refreshing vehicles', async () => {
+  it('reloads a fresh snapshot when refreshing vehicles', async () => {
+    mocks.readSnapshot.mockResolvedValue({
+      vehicles: [{ id: 'vehicle-1' }, { id: 'vehicle-2' }],
+      refreshedAt: '2026-05-17T12:00:00.000Z',
+    });
+
     await expect(refreshTeslaVehicles(ctx())).resolves.toMatchObject({
       vehicles: [{ id: 'vehicle-1' }, { id: 'vehicle-2' }],
       refreshedAt: expect.any(String),
     });
 
-    expect(mocks.invalidate).toHaveBeenCalledWith(42);
-    expect(mocks.loadFleet).toHaveBeenCalledWith(
+    expect(mocks.readSnapshot).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 42 }),
+      { fresh: true },
     );
   });
 
   it('returns null current location when Tesla is not linked', async () => {
-    mocks.loadFleet.mockRejectedValue(
-      new TRPCError({
-        code: 'PRECONDITION_FAILED',
-        message: 'Tesla account not linked.',
-      }),
+    mocks.readFleet.mockRejectedValue(
+      new TeslaAccessError('precondition_failed', 'Tesla account not linked.'),
     );
 
     await expect(getTeslaCurrentLocation(ctx())).resolves.toBeNull();
   });
 
   it('rethrows current location upstream errors', async () => {
-    mocks.loadFleet.mockRejectedValue(
-      new TRPCError({
-        code: 'BAD_GATEWAY',
-        message: 'Fleet API failed.',
-      }),
+    mocks.readFleet.mockRejectedValue(
+      new TeslaAccessError('bad_gateway', 'Fleet API failed.'),
     );
 
     await expect(getTeslaCurrentLocation(ctx())).rejects.toMatchObject({
-      code: 'BAD_GATEWAY',
+      code: 'bad_gateway',
     });
   });
 
@@ -142,7 +138,7 @@ describe('tesla fleet procedures', () => {
   });
 
   it('returns null current location when the selected vehicle has no GPS fix', async () => {
-    mocks.loadFleet.mockResolvedValue([
+    mocks.readFleet.mockResolvedValue([
       { ...vehicleOne, latitude: null, longitude: -122.1 },
     ]);
 
@@ -150,11 +146,8 @@ describe('tesla fleet procedures', () => {
   });
 
   it('reports vehicle prefill as unlinked for unlinked Tesla accounts', async () => {
-    mocks.loadFleet.mockRejectedValue(
-      new TRPCError({
-        code: 'PRECONDITION_FAILED',
-        message: 'Tesla account not linked.',
-      }),
+    mocks.readFleet.mockRejectedValue(
+      new TeslaAccessError('precondition_failed', 'Tesla account not linked.'),
     );
 
     await expect(getTeslaVehiclePrefill(ctx())).resolves.toEqual({
@@ -163,7 +156,7 @@ describe('tesla fleet procedures', () => {
   });
 
   it('returns linked prefill with no vehicle when Fleet has no vehicles', async () => {
-    mocks.loadFleet.mockResolvedValue([]);
+    mocks.readFleet.mockResolvedValue([]);
 
     await expect(getTeslaVehiclePrefill(ctx())).resolves.toEqual({
       linked: true,
