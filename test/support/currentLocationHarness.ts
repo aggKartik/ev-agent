@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
-import type { CurrentLocation } from '#/client/features/plan/helpers/currentLocation';
+import type { CurrentLocation } from '#/client/plan/helpers/currentLocation';
 
 export function stubDeviceGeolocation() {
   vi.stubGlobal('navigator', {

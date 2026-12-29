@@ -4,19 +4,19 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { parseOnboardingSearch } from '#/client/features/onboarding/helpers/search';
-import { parsePlanSearch } from '#/client/features/plan/helpers/navigation';
+import { SignInPage } from '#/client/auth/sign-in/SignInPage';
+import { SignUpPage } from '#/client/auth/sign-up/SignUpPage';
+import { SsoCallbackPage } from '#/client/auth/sso-callback/SsoCallbackPage';
+import { DashboardPage } from '#/client/dashboard/DashboardPage';
+import { WelcomePage } from '#/client/home/WelcomePage';
+import { parseOnboardingSearch } from '#/client/navigation/onboardingSearch';
+import { parsePlanSearch } from '#/client/navigation/planSearch';
+import { OnboardingPage } from '#/client/onboarding/OnboardingPage';
+import { PlanPage } from '#/client/plan/PlanPage';
 import { CandidatePending } from './CandidatePending';
 import { CandidateRoot } from './CandidateRoot';
 import { waitForClerkReady } from './clerkSession';
 import { requireOnboarded, requireOnboardingAccess } from './guards';
-import { DashboardPage } from './pages/DashboardPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { PlanPage } from './pages/PlanPage';
-import { SignInPage } from './pages/SignInPage';
-import { SignUpPage } from './pages/SignUpPage';
-import { SsoCallbackPage } from './pages/SsoCallbackPage';
-import { WelcomePage } from './pages/WelcomePage';
 
 type CandidateRouterContext = {
   queryClient: QueryClient;
