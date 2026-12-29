@@ -74,6 +74,55 @@ async function readEvents(response: Response) {
     .map((line) => JSON.parse(line) as PlanStreamEvent);
 }
 
+function appendNdjsonEvents(
+  buffer: string,
+  chunk: string,
+  events: PlanStreamEvent[],
+  predicate: (event: PlanStreamEvent) => boolean,
+) {
+  const next = buffer + chunk;
+  const lines = next.split('\n');
+  const rest = lines.pop() ?? '';
+  for (const line of lines) {
+    if (!line) continue;
+    const event = JSON.parse(line) as PlanStreamEvent;
+    events.push(event);
+    if (predicate(event)) return { rest, matched: true };
+  }
+  return { rest, matched: false };
+}
+
+async function hangUntilAborted(
+  signal: AbortSignal | undefined,
+  abortObserved: () => void,
+): Promise<never> {
+  try {
+    await delay(10_000, undefined, { signal });
+    throw new Error('Expected the upstream call to abort');
+  } finally {
+    if (signal?.aborted) abortObserved();
+  }
+}
+
+async function drainNdjson(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+): Promise<PlanStreamEvent[]> {
+  const rest: PlanStreamEvent[] = [];
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      if (line) rest.push(JSON.parse(line) as PlanStreamEvent);
+    }
+  }
+  return rest;
+}
+
 async function readUntil(
   response: Response,
   predicate: (event: PlanStreamEvent) => boolean,
@@ -87,16 +136,15 @@ async function readUntil(
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop() ?? '';
-    for (const line of lines) {
-      if (!line) continue;
-      const event = JSON.parse(line) as PlanStreamEvent;
-      events.push(event);
-      if (predicate(event)) {
-        return { events, reader, firstEventMs: performance.now() - started };
-      }
+    const parsed = appendNdjsonEvents(
+      buffer,
+      decoder.decode(value, { stream: true }),
+      events,
+      predicate,
+    );
+    buffer = parsed.rest;
+    if (parsed.matched) {
+      return { events, reader, firstEventMs: performance.now() - started };
     }
   }
   return { events, reader, firstEventMs: performance.now() - started };
@@ -430,23 +478,8 @@ describe.skipIf(!databaseUrl)(
       'generation',
     ] as const)('cancels during %s within five seconds and makes the slot usable again', async (phase) => {
       const abortObserved = vi.fn();
-      const waitForCancel = async (signal: AbortSignal | undefined) => {
-        try {
-          await delay(10_000, undefined, { signal });
-          throw new Error('Expected the upstream call to abort');
-        } finally {
-          if (signal?.aborted) abortObserved();
-        }
-      };
-      if (phase === 'prefetch') {
-        prefetch.mockImplementation((_request, signal) =>
-          waitForCancel(signal),
-        );
-      } else {
-        model.mockImplementation((_request, _emit, opts) =>
-          waitForCancel(opts?.signal),
-        );
-      }
+      const waitForCancel = (signal: AbortSignal | undefined) =>
+        hangUntilAborted(signal, abortObserved);
 
       let release!: () => void;
       const started = new Promise<void>((resolve) => {
@@ -492,19 +525,7 @@ describe.skipIf(!databaseUrl)(
       expect(canceled.status).toBe(200);
       expect(performance.now() - beforeCancel).toBeLessThan(5000);
       expect(abortObserved).toHaveBeenCalledOnce();
-      const rest: PlanStreamEvent[] = [];
-      const decoder = new TextDecoder();
-      let buffer = '';
-      while (true) {
-        const { done, value } = await progress.reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-        for (const line of lines) {
-          if (line) rest.push(JSON.parse(line) as PlanStreamEvent);
-        }
-      }
+      const rest = await drainNdjson(progress.reader);
       expect([...progress.events, ...rest].at(-1)).toEqual({
         type: 'error',
         message: 'Trip planning was canceled.',

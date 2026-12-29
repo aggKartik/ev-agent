@@ -107,6 +107,120 @@ function plannerFailure(error: unknown, stage: string, runId?: string): never {
   );
 }
 
+function missingRun(): never {
+  throw new ApiError(404, 'NOT_FOUND', 'Trip plan was not found.');
+}
+
+function conflict(runId: string, detail: string): never {
+  throw new ApiError(409, 'CONFLICT', detail, runId);
+}
+
+async function claimPendingPayload(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+): Promise<PlanRequest> {
+  const status = await getOwnedPlanRunStatus(driver.db, identity);
+  if (!status) missingRun();
+  if (status !== 'pending') {
+    conflict(identity.runId, 'This trip plan is no longer available to start.');
+  }
+  const payload = await claimPlanRun(driver.db, identity);
+  if (payload) return payload;
+  const current = await getOwnedPlanRunStatus(driver.db, identity);
+  if (!current) missingRun();
+  conflict(identity.runId, 'This trip plan is no longer available to start.');
+}
+
+async function streamClaimedRun(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+  payload: PlanRequest,
+  response: Response,
+) {
+  response.status(200);
+  response.set({
+    'Content-Type': 'application/x-ndjson',
+    'Cache-Control': 'private, no-store',
+    'X-Accel-Buffering': 'no',
+  });
+  response.flushHeaders();
+
+  const closing = abortWhenClientLeaves(response);
+  try {
+    for await (const event of claimedPlanRunEvents(
+      driver.db,
+      identity,
+      payload,
+      closing.signal,
+    )) {
+      if (closing.signal.aborted) break;
+      await writeNdjson(response, event);
+    }
+  } catch (error) {
+    logPlan('execution', 'failed', { runId: identity.runId, error });
+    if (!response.writableEnded) {
+      await finishPlanRun(driver.db, identity, 'failed').catch(() => {});
+      await writeNdjson(response, {
+        type: 'error',
+        message: INTERRUPTED_MESSAGE,
+      }).catch(() => {});
+    }
+  } finally {
+    closing.dispose();
+    if (!response.writableEnded) response.end();
+  }
+}
+
+function cancelConflict(runId: string): never {
+  conflict(runId, 'This trip plan can no longer be canceled.');
+}
+
+async function requireCancelableRun(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+) {
+  const current = await getOwnedPlanRunStatus(driver.db, identity);
+  if (!current) missingRun();
+  if (current === 'canceled') return 'canceled' as const;
+  if (!CANCELABLE.has(current)) cancelConflict(identity.runId);
+  return current;
+}
+
+async function requestCancelOrCurrent(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+): Promise<PlanRun['status']> {
+  const requested = await requestPlanCancellation(driver.db, identity);
+  if (requested) return requested;
+  const latest = await getOwnedPlanRunStatus(driver.db, identity);
+  if (!latest) missingRun();
+  if (latest === 'canceled') return 'canceled';
+  cancelConflict(identity.runId);
+}
+
+async function representationAfterCancelWait(
+  driver: Driver,
+  identity: { userId: number; runId: string },
+  confirmed: PlanRun['status'] | undefined,
+  response: Response,
+) {
+  logPlan('cancel', confirmed === 'canceled' ? 'completed' : 'pending', {
+    runId: identity.runId,
+  });
+  if (confirmed === 'canceled' || confirmed === undefined) {
+    const latest =
+      confirmed ?? (await getOwnedPlanRunStatus(driver.db, identity));
+    if (latest === 'canceled') {
+      return planRunRepresentation(identity.runId, 'canceled');
+    }
+  }
+  if (confirmed === 'canceling') {
+    response.status(202);
+    return planRunRepresentation(identity.runId, 'canceling');
+  }
+  cancelConflict(identity.runId);
+}
+
 function abortWhenClientLeaves(response: Response) {
   const closing = new AbortController();
   const onClose = () => {
@@ -180,78 +294,14 @@ export class PlanRunsController {
     requirePlannerEnabled();
     const runId = requireRunId(runIdParam);
     const identity = { userId: driver.userId, runId };
-    let payload: PlanRequest | null | undefined;
+    let payload: PlanRequest;
     try {
-      const status = await getOwnedPlanRunStatus(driver.db, identity);
-      if (!status) {
-        throw new ApiError(404, 'NOT_FOUND', 'Trip plan was not found.');
-      }
-      if (status !== 'pending') {
-        throw new ApiError(
-          409,
-          'CONFLICT',
-          'This trip plan is no longer available to start.',
-          runId,
-        );
-      }
-      payload = await claimPlanRun(driver.db, identity);
-      if (!payload) {
-        const current = await getOwnedPlanRunStatus(driver.db, identity);
-        if (!current) {
-          throw new ApiError(404, 'NOT_FOUND', 'Trip plan was not found.');
-        }
-        throw new ApiError(
-          409,
-          'CONFLICT',
-          'This trip plan is no longer available to start.',
-          runId,
-        );
-      }
+      payload = await claimPendingPayload(driver, identity);
     } catch (error) {
       if (error instanceof ApiError) throw error;
       plannerFailure(error, 'claim', runId);
     }
-    if (!payload) {
-      throw new ApiError(
-        409,
-        'CONFLICT',
-        'This trip plan is no longer available to start.',
-        runId,
-      );
-    }
-
-    response.status(200);
-    response.set({
-      'Content-Type': 'application/x-ndjson',
-      'Cache-Control': 'private, no-store',
-      'X-Accel-Buffering': 'no',
-    });
-    response.flushHeaders();
-
-    const closing = abortWhenClientLeaves(response);
-    try {
-      for await (const event of claimedPlanRunEvents(
-        driver.db,
-        identity,
-        payload,
-        closing.signal,
-      )) {
-        if (closing.signal.aborted) break;
-        await writeNdjson(response, event);
-      }
-    } catch (error) {
-      logPlan('execution', 'failed', { runId, error });
-      if (!response.writableEnded) {
-        await finishPlanRun(driver.db, identity, 'failed').catch(() => {});
-        await writeNdjson(response, {
-          type: 'error',
-          message: INTERRUPTED_MESSAGE,
-        }).catch(() => {});
-      }
-    } finally {
-      closing.dispose();
-      if (!response.writableEnded) response.end();
-    }
+    await streamClaimedRun(driver, identity, payload, response);
   }
 
   @Patch(':runId')
@@ -267,72 +317,25 @@ export class PlanRunsController {
       throw new ApiError(422, 'UNPROCESSABLE_ENTITY', 'Invalid request data.');
     }
     try {
-      const current = await getOwnedPlanRunStatus(driver.db, identity);
-      if (!current) {
-        throw new ApiError(404, 'NOT_FOUND', 'Trip plan was not found.');
-      }
+      const current = await requireCancelableRun(driver, identity);
       if (current === 'canceled') {
         return planRunRepresentation(runId, 'canceled');
       }
-      if (!CANCELABLE.has(current)) {
-        throw new ApiError(
-          409,
-          'CONFLICT',
-          'This trip plan can no longer be canceled.',
-          runId,
-        );
+      const requested = await requestCancelOrCurrent(driver, identity);
+      if (requested === 'canceled') {
+        return planRunRepresentation(runId, 'canceled');
       }
-
-      const requested = await requestPlanCancellation(driver.db, identity);
-      if (!requested) {
-        const latest = await getOwnedPlanRunStatus(driver.db, identity);
-        if (!latest) {
-          throw new ApiError(404, 'NOT_FOUND', 'Trip plan was not found.');
-        }
-        if (latest === 'canceled') {
-          return planRunRepresentation(runId, 'canceled');
-        }
-        throw new ApiError(
-          409,
-          'CONFLICT',
-          'This trip plan can no longer be canceled.',
-          runId,
-        );
-      }
-
       const confirmed = await waitForPlanCancellation(
         driver.db,
         identity,
         undefined,
         requested,
       );
-      logPlan('cancel', confirmed === 'canceled' ? 'completed' : 'pending', {
-        runId,
-      });
-      if (confirmed === 'canceled' || confirmed === undefined) {
-        const latest =
-          confirmed ?? (await getOwnedPlanRunStatus(driver.db, identity));
-        if (latest === 'canceled') {
-          return planRunRepresentation(runId, 'canceled');
-        }
-      }
-      if (confirmed === 'canceling') {
-        response.status(202);
-        return planRunRepresentation(runId, 'canceling');
-      }
-      if (confirmed && !CANCELABLE.has(confirmed) && confirmed !== 'canceled') {
-        throw new ApiError(
-          409,
-          'CONFLICT',
-          'This trip plan can no longer be canceled.',
-          runId,
-        );
-      }
-      throw new ApiError(
-        409,
-        'CONFLICT',
-        'This trip plan can no longer be canceled.',
-        runId,
+      return representationAfterCancelWait(
+        driver,
+        identity,
+        confirmed,
+        response,
       );
     } catch (error) {
       if (error instanceof ApiError) throw error;
