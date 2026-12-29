@@ -106,6 +106,8 @@ export type RetrieveArgs = {
 export type ReverseGeocodeArgs = {
   coordinate: { lat: number; lng: number };
   signal?: AbortSignal;
+  /** REST callers set this so provider HTTP errors are not treated as no-match. */
+  failOnHttpError?: boolean;
 };
 
 export async function mapboxSuggest({
@@ -231,6 +233,7 @@ export async function mapboxRetrieve({
 export async function mapboxReverseGeocode({
   coordinate,
   signal,
+  failOnHttpError = false,
 }: ReverseGeocodeArgs): Promise<MapboxRetrievedAddress | null> {
   const params = new URLSearchParams({
     access_token: env.MAPBOX_TOKEN,
@@ -239,7 +242,12 @@ export async function mapboxReverseGeocode({
   });
   const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${coordinate.lng},${coordinate.lat}.json?${params.toString()}`;
   const response = await mapboxFetch(url, { signal });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    if (failOnHttpError) {
+      throw new Error(`Mapbox reverse geocode failed (${response.status})`);
+    }
+    return null;
+  }
   const data = (await response.json()) as {
     features?: Array<{
       place_name?: string;
