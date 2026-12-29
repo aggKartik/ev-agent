@@ -178,6 +178,7 @@ it('reverse geocodes coordinates and serializes a missing result as JSON null', 
   expect(reverseGeocodeViaMapbox).toHaveBeenCalledWith({
     coordinate,
     signal: expect.any(AbortSignal),
+    failOnHttpError: true,
   });
 });
 

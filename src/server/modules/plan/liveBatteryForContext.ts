@@ -27,12 +27,38 @@ export type PlanningFleetReader = (
 
 export const PLANNING_FLEET_READER = Symbol('PLANNING_FLEET_READER');
 
+function teslaVehicleMatchingSavedIdentity(
+  fleet: TeslaVehicleSummary[],
+  vehicle: VehicleRow,
+): TeslaVehicleSummary | null {
+  const teslaVehicleId = vehicle.teslaVehicleId?.trim();
+  if (teslaVehicleId) {
+    const byId = fleet.find((entry) => entry.id === teslaVehicleId);
+    if (byId) return byId;
+  }
+
+  const vin = vehicle.vin?.trim().toUpperCase();
+  if (vin) {
+    const byVin = fleet.find(
+      (entry) => entry.vin && entry.vin.toUpperCase() === vin,
+    );
+    if (byVin) return byVin;
+  }
+
+  return null;
+}
+
 function batteryPercentFromFleet(
   fleet: TeslaVehicleSummary[],
   vehicle: VehicleRow,
+  options: { fallbackToFirst?: boolean } = {},
 ): number | null {
+  const matched = teslaVehicleMatchingSavedIdentity(fleet, vehicle);
   const target =
-    pickTeslaVehicleForIdentity(fleet, vehicle) ?? fleet[0] ?? null;
+    matched ??
+    (options.fallbackToFirst
+      ? (pickTeslaVehicleForIdentity(fleet, vehicle) ?? fleet[0] ?? null)
+      : null);
   return target?.usableBatteryLevel ?? target?.batteryLevel ?? null;
 }
 
@@ -47,7 +73,9 @@ export async function liveBatteryPercentForPlanContext(args: {
   if (!args.vehicle) return null;
   try {
     const fleet = await loadTeslaFleetVehiclesProtected(args.ctx);
-    return batteryPercentFromFleet(fleet, args.vehicle);
+    return batteryPercentFromFleet(fleet, args.vehicle, {
+      fallbackToFirst: true,
+    });
   } catch (err) {
     if (
       err instanceof TRPCError &&

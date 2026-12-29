@@ -20,9 +20,11 @@ export async function retrieveAddressViaMapbox(args: {
 export async function reverseGeocodeViaMapbox(args: {
   coordinate: { lat: number; lng: number };
   signal?: AbortSignal;
+  failOnHttpError?: boolean;
 }): Promise<ResolvedAddress | null> {
   return mapboxReverseGeocode({
     coordinate: args.coordinate,
     signal: args.signal,
+    failOnHttpError: args.failOnHttpError,
   });
 }

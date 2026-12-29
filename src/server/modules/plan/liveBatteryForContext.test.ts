@@ -151,6 +151,21 @@ describe('liveBatteryPercentForDriver', () => {
     ).resolves.toBe(61);
   });
 
+  it('returns null when the fleet has no car matching the saved vehicle', async () => {
+    const loadFleet = vi
+      .fn<PlanningFleetReader>()
+      .mockResolvedValue([
+        fakeCar({ id: 'other', vin: 'OTHERVIN', usableBatteryLevel: 80 }),
+      ]);
+    await expect(
+      liveBatteryPercentForDriver({
+        driver: fakeDriver,
+        vehicle: fakeVehicle(),
+        loadFleet,
+      }),
+    ).resolves.toBeNull();
+  });
+
   it('returns null when the vehicle is asleep or unreported', async () => {
     const loadFleet = vi.fn<PlanningFleetReader>().mockResolvedValue([
       fakeCar({

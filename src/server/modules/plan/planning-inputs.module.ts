@@ -122,7 +122,11 @@ class PlanningInputsController {
     const address = await requestAddress(response, (signal) =>
       'providerId' in input
         ? retrieveAddressViaMapbox({ ...input, signal })
-        : reverseGeocodeViaMapbox({ ...input, signal }),
+        : reverseGeocodeViaMapbox({
+            ...input,
+            signal,
+            failOnHttpError: true,
+          }),
     );
     // Nest otherwise sends an empty response when there is no match.
     response.json(address);
