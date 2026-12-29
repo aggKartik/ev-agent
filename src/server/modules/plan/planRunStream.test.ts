@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Database } from '#/server/platform/db/types';
 import type { PlanStreamEvent } from '#/shared/plan/contracts';
 import { makePlanResult } from '#/shared/plan/testFactories';
-import { planRunStream } from './planRunStream';
+import { claimedPlanRunEvents, planRunStream } from './planRunStream';
 import { claimPlanRun, finishPlanRun, getPlanRunStatus } from './runStore';
 import { runPlanAgentWithProgress } from './streamProgress';
 
@@ -247,5 +247,35 @@ describe('planRunStream', () => {
       type: 'error',
       message: 'Trip planning was interrupted. Start a new plan to retry.',
     });
+  });
+});
+
+describe('claimedPlanRunEvents', () => {
+  beforeEach(() => {
+    claim.mockReset();
+    finish.mockReset();
+    getStatus.mockReset();
+    runAgent.mockReset();
+    getStatus.mockResolvedValue('running');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('yields plain events without claiming the run again', async () => {
+    finish.mockResolvedValue('completed');
+    runAgent.mockResolvedValue(result);
+    const events: PlanStreamEvent[] = [];
+    for await (const event of claimedPlanRunEvents(
+      db,
+      identity,
+      result.request,
+    )) {
+      events.push(event);
+    }
+    expect(claim).not.toHaveBeenCalled();
+    expect(events.at(-1)).toEqual({ type: 'result', result });
   });
 });
