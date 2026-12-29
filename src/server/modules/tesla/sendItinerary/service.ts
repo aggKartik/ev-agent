@@ -1,4 +1,3 @@
-import { TRPCError } from '@trpc/server';
 import { getVehicle } from '#/server/capabilities/vehicles/store';
 import { teslaProvider } from '#/server/integrations/tesla/auth/provider';
 import { sendTeslaNavigationWaypoints } from '#/server/integrations/tesla/commands/navigation';
@@ -6,7 +5,8 @@ import type { TeslaVehicleSummary } from '#/server/integrations/tesla/fleet/flee
 import { OAuthError } from '#/server/oauth/errors';
 import { getFreshAccessToken, getLinkedStatus } from '#/server/oauth/store';
 import { pickTeslaVehicleForIdentity } from '#/shared/vehicles/teslaPick';
-import { loadTeslaFleetVehiclesProtected } from '../loadFleetTrpc';
+import { TeslaAccessError } from '../accessError';
+import { readTeslaFleetForDriver } from '../fleetReader';
 import type { TeslaAuthedContext } from '../types';
 import { getSendItineraryCapability } from './capability';
 import type { SendItineraryInput, SendItineraryResult } from './contracts';
@@ -24,17 +24,16 @@ function vinSuffix(vin: string): string {
 async function assertTeslaCommandScope(ctx: TeslaAuthedContext): Promise<void> {
   const status = await getLinkedStatus(ctx.db, teslaProvider, ctx.userId);
   if (!status.linked) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: 'Tesla account not linked.',
-    });
+    throw new TeslaAccessError(
+      'precondition_failed',
+      'Tesla account not linked.',
+    );
   }
   if (!hasOAuthScope(status.scope, 'vehicle_cmds')) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message:
-        'Tesla account must be reconnected with vehicle command access before sending navigation.',
-    });
+    throw new TeslaAccessError(
+      'precondition_failed',
+      'Tesla account must be reconnected with vehicle command access before sending navigation.',
+    );
   }
 }
 
@@ -42,7 +41,10 @@ async function resolveCommandVehicle(
   ctx: TeslaAuthedContext,
   vehicleId: string | undefined,
 ): Promise<TeslaVehicleSummary & { vin: string }> {
-  const vehicles = await loadTeslaFleetVehiclesProtected(ctx);
+  const vehicles = await readTeslaFleetForDriver({
+    db: ctx.db,
+    userId: ctx.userId,
+  });
   const persistedVehicle = await getVehicle(ctx.db, ctx.userId);
   let target: TeslaVehicleSummary | null;
   if (vehicleId) {
@@ -54,16 +56,16 @@ async function resolveCommandVehicle(
       null;
   }
   if (!target) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: 'No Tesla vehicle found for this account.',
-    });
+    throw new TeslaAccessError(
+      'precondition_failed',
+      'No Tesla vehicle found for this account.',
+    );
   }
   if (!target.vin) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: 'Selected Tesla vehicle is missing a VIN.',
-    });
+    throw new TeslaAccessError(
+      'precondition_failed',
+      'Selected Tesla vehicle is missing a VIN.',
+    );
   }
   return { ...target, vin: target.vin };
 }
@@ -74,12 +76,10 @@ export async function sendItineraryToTesla(
 ): Promise<SendItineraryResult> {
   const capability = getSendItineraryCapability();
   if (!capability.available) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message:
-        capability.reason ??
-        'Send to Tesla is not enabled for this deployment.',
-    });
+    throw new TeslaAccessError(
+      'precondition_failed',
+      capability.reason ?? 'Send to Tesla is not enabled for this deployment.',
+    );
   }
 
   await assertTeslaCommandScope(ctx);

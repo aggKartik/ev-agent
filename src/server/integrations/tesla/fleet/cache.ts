@@ -22,14 +22,20 @@ type Entry = {
 
 const cache = new Map<number, Entry>();
 
-export function getCached(userId: number): TeslaVehicleSummary[] | null {
+export function getCachedEntry(
+  userId: number,
+): { fetchedAt: number; value: TeslaVehicleSummary[] } | null {
   const entry = cache.get(userId);
   if (!entry) return null;
   if (Date.now() - entry.fetchedAt > TESLA_TELEMETRY_TTL_MS) {
     cache.delete(userId);
     return null;
   }
-  return entry.value;
+  return entry;
+}
+
+export function getCached(userId: number): TeslaVehicleSummary[] | null {
+  return getCachedEntry(userId)?.value ?? null;
 }
 
 function sweepExpiredEntries(): void {
