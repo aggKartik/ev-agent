@@ -5,14 +5,26 @@ This client is isolated from TanStack Start. Start keeps `vite.config.ts`,
 
 ## Run
 
-Nest candidate host listens on port **3001**. Start the candidate UI with:
+Nest candidate host listens on port **3001**. The sample `.env` sets
+`PORT=3000` for Start, so start Nest with an explicit port:
 
 ```bash
-bunx vite --config vite.client.config.ts --port 3000 --host 127.0.0.1
+PORT=3001 bun --bun src/main.ts
 ```
 
-Open `client.html` through that Vite server. Do not replace the Start HTML
-shell.
+Start the candidate UI on port **3000**:
+
+```bash
+bunx vite --config vite.client.config.ts
+```
+
+Open the Vite server on port 3000 using either loopback host.
+`/client.html` redirects to `/`. Do not replace the Start HTML shell.
+
+Tesla linking must start on the same browser host as `OAUTH_BASE_URL`.
+Open the same host that `OAUTH_BASE_URL` uses before connecting Tesla. A connect started on `127.0.0.1` sets a host-only
+state cookie that the `localhost` callback cannot read. Clerk authorized
+parties still allow both local origins outside production.
 
 ## Proxy assumptions
 

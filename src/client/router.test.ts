@@ -27,7 +27,7 @@ describe('candidate client router', () => {
   it('keeps a pending shell during route loads', () => {
     const router = createCandidateRouter(createCandidateQueryClient());
     expect(router.options.defaultPendingComponent).toBeTypeOf('function');
-    expect(router.options.defaultPendingMs).toBe(0);
+    expect(router.options.defaultPendingMs).toBe(200);
     expect(router.routesById.__root__.options.pendingComponent).toBeTypeOf(
       'function',
     );

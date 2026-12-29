@@ -119,6 +119,33 @@ describe('usePlanCancelRest', () => {
     });
   });
 
+  it('waits for a 202 canceling run to become canceled', async () => {
+    await reserveActiveRun();
+    let reads = 0;
+    stubPlanFetch(async (path, init) => {
+      if (path === `/api/plan-runs/${runId}` && init?.method === 'PATCH') {
+        return jsonResponse(
+          { ...p1Fixtures.planRun(runId), status: 'canceling' },
+          202,
+        );
+      }
+      if (path === `/api/plan-runs/${runId}` && init?.method === 'GET') {
+        reads += 1;
+        return jsonResponse({
+          ...p1Fixtures.planRun(runId),
+          status: reads > 1 ? 'canceled' : 'canceling',
+        });
+      }
+      return jsonResponse({}, 500);
+    });
+
+    await cancelReservedRun();
+    await waitFor(() => {
+      expect(usePlanFlowStore.getState().status).toBe('draft');
+    });
+    expect(reads).toBeGreaterThan(1);
+  });
+
   it('keeps a cancel failure visible', async () => {
     await reserveActiveRun();
     stubPlanFetch(async (path, init) => {

@@ -150,7 +150,32 @@ describe('REST callers against P1 fixtures', () => {
       return new Response(null, { status: 204 });
     });
     vi.stubGlobal('fetch', fetchMock);
-    await cancelPlanRunRequest('11111111-1111-4111-8111-111111111111');
+    await expect(
+      cancelPlanRunRequest('11111111-1111-4111-8111-111111111111'),
+    ).resolves.toBeNull();
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a 202 canceling representation instead of treating it as done', async () => {
+    const runId = '11111111-1111-4111-8111-111111111111';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              ...p1Fixtures.planRun(runId),
+              status: 'canceling',
+            }),
+            {
+              status: 202,
+              headers: { 'content-type': 'application/json' },
+            },
+          ),
+      ),
+    );
+    await expect(cancelPlanRunRequest(runId)).resolves.toMatchObject({
+      status: 'canceling',
+    });
   });
 });

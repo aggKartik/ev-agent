@@ -1,37 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { handleCandidateHtmlRequest } from './src/client/candidateHtml';
 
 const nestOrigin = 'http://127.0.0.1:3001';
-
-const ASSET_PREFIXES = [
-  '/src/',
-  '/@',
-  '/node_modules/',
-  '/api',
-  '/health',
-  '/.well-known',
-];
-
-function isCandidateHtmlNavigation(url: string, accept: string) {
-  return (
-    accept.includes('text/html') &&
-    ASSET_PREFIXES.every((prefix) => !url.startsWith(prefix))
-  );
-}
 
 function serveCandidateHtml(): Plugin {
   return {
     name: 'serve-candidate-html',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        const url = req.url ?? '/';
-        const accept = req.headers.accept ?? '';
-        if (isCandidateHtmlNavigation(url, accept)) {
-          req.url = '/client.html';
-        }
-        next();
-      });
+      server.middlewares.use(handleCandidateHtmlRequest);
     },
   };
 }

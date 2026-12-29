@@ -3,7 +3,11 @@ import { useMemo } from 'react';
 import { composeDashboardSummary } from '#/features/dashboard/hooks/composeDashboardSummary';
 import type { DashboardSummary } from '#/features/dashboard/types/contracts';
 import { getConnection, getMe, getTeslaFleet, getVehicle } from '#/lib/api';
-import { invalidateFleet, queryKeys } from '#/lib/queryKeys';
+import {
+  invalidateFleet,
+  invalidatePlanContext,
+  queryKeys,
+} from '#/lib/queryKeys';
 
 export function useDashboardSummaryRest(userId: string): {
   summary: DashboardSummary;
@@ -65,6 +69,7 @@ export function useDashboardSummaryRest(userId: string): {
     const snapshot = await getTeslaFleet({ fresh: true });
     queryClient.setQueryData(queryKeys.fleet(userId), snapshot);
     await invalidateFleet(queryClient, userId);
+    await invalidatePlanContext(queryClient, userId);
   };
 
   return {

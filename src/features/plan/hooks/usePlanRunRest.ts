@@ -8,6 +8,7 @@ import { dispatchStreamEvent } from '#/features/plan/utils/dispatchStreamEvent';
 import {
   cancelPlanRunRequest,
   executePlanRun,
+  getPlanRun,
   HttpError,
   reservePlanRun,
 } from '#/lib/api';
@@ -37,10 +38,26 @@ function planStartErrorMessage(error: unknown) {
   return 'Could not start planning. Try again.';
 }
 
+async function waitForCanceledRun(runId: string, signal: AbortSignal) {
+  let run = await getPlanRun(runId, signal);
+  while (run.status === 'canceling') {
+    if (signal.aborted) throw new Error('cancel wait aborted');
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    run = await getPlanRun(runId, signal);
+  }
+  if (run.status !== 'canceled') throw new Error('cancel unconfirmed');
+}
+
 async function cancelReservedRun(runId: string, attempt: symbol) {
   let error: string | undefined;
+  const signal = AbortSignal.timeout(10_000);
   try {
-    await cancelPlanRunRequest(runId, AbortSignal.timeout(10_000));
+    const canceled = await cancelPlanRunRequest(runId, signal);
+    if (canceled?.status === 'canceling') {
+      await waitForCanceledRun(runId, signal);
+    } else if (canceled && canceled.status !== 'canceled') {
+      throw new Error('cancel unconfirmed');
+    }
   } catch {
     error = PLAN_CANCEL_FAILED_MESSAGE;
   }

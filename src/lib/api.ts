@@ -264,17 +264,34 @@ export async function reservePlanRun(
   return parse(planRunSchema, await response.json());
 }
 
+export async function getPlanRun(
+  runId: string,
+  signal?: AbortSignal,
+): Promise<PlanRun> {
+  return parse(
+    planRunSchema,
+    await apiRequest(apiPaths.planRun(runId), { signal }),
+  );
+}
+
 export async function cancelPlanRunRequest(
   runId: string,
   signal?: AbortSignal,
-): Promise<void> {
+): Promise<PlanRun | null> {
   const body = cancelRunSchema.parse({ status: 'canceled' });
-  await apiRequest(apiPaths.planRun(runId), {
+  const response = await fetch(apiPaths.planRun(runId), {
     method: 'PATCH',
-    body,
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json, application/problem+json',
+      'Content-Type': 'application/merge-patch+json',
+    },
+    body: JSON.stringify(body),
     signal,
-    allowEmpty: true,
   });
+  if (response.status === 204) return null;
+  await throwIfNotOk(response);
+  return parse(planRunSchema, await response.json());
 }
 
 export async function executePlanRun(
